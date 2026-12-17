@@ -30,7 +30,7 @@ La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si
 
 ## Langues
 
-Le bouton drapeau, en haut à droite, change la langue du jeu : français, anglais, italien, allemand ou espagnol (touche <kbd>L</kbd> pour passer à la suivante). Au premier lancement, le jeu prend la langue du navigateur. Tous les textes sont dans `js/i18n.js`.
+Le bouton drapeau, en haut à droite, change la langue du jeu : français, anglais, italien, allemand ou espagnol (touche <kbd>L</kbd> pour passer à la suivante). Le jeu démarre en français ; la langue choisie est ensuite gardée sur l'appareil. Tous les textes sont dans `js/i18n.js`.
 
 ## Difficulté progressive
 

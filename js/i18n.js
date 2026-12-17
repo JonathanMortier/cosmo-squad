@@ -314,8 +314,7 @@ const STR = { fr, en, it, de, es };
 
 function initial() {
   try { const l = localStorage.getItem(KEYS.lang); if (LANGS.includes(l)) return l; } catch (e) {}
-  const nav = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-  return LANGS.includes(nav) ? nav : 'fr';
+  return 'fr'; // français par défaut, tant que le joueur n'a pas choisi une autre langue
 }
 
 export let lang = initial();
