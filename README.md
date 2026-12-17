@@ -4,7 +4,15 @@ Jeu de plateforme spatial dans le navigateur : 8 héros, des sbires extraterrest
 
 ## Jouer
 
-Ouvrir `index.html` dans un navigateur (ordinateur ou téléphone). Tout le jeu tient dans ce seul fichier, sans dépendance.
+En ligne : https://jonathanmortier.github.io/cosmo-squad/ (une fois GitHub Pages activé). L'écran d'accueil affiche un QR code vers cette adresse pour ouvrir le jeu sur un téléphone.
+
+En local, le jeu utilise des modules JavaScript, que les navigateurs refusent d'ouvrir directement depuis le disque (`file://`). Il faut lancer un petit serveur dans le dossier du projet :
+
+```bash
+python3 -m http.server 8000
+```
+
+puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est nécessaire.
 
 ## Commandes
 
@@ -25,12 +33,46 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 
 Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
 
+## Organisation du code
+
+```
+index.html            page : structure HTML uniquement
+css/style.css         mise en page, écrans, boutons tactiles
+js/
+  main.js             point d'entrée : initialisation et boucle de jeu
+  config.js           constantes : physique, héros, armes, mondes
+  state.js            état partagé de la partie (objet S)
+  utils.js            outils : hasard à graine, collisions, stockage local
+  level.js            génération des niveaux et des arènes de boss
+  physics.js          déplacement avec collisions, particules, textes
+  game.js             mise à jour d'une image : bonus, pièces, fusée, caméra
+  player.js           héros : course, sauts, pouvoirs, blocs frappés
+  weapons.js          tirs et épée
+  enemies.js          sbires, boss et plasma
+  combat.js           dégâts, explosions, bonus lâchés
+  audio.js            musique et sons (WebAudio)
+  input.js            clavier et boutons tactiles
+  render/
+    canvas.js         canevas et adaptation à l'écran
+    world.js          dessin du décor et du niveau
+    sprites.js        dessin des héros, des sbires et des armes
+    hud.js            barre d'infos en jeu
+  ui/
+    screens.js        écrans titre, fin de niveau, game over, enchaînement
+    choosers.js       choix du héros et de l'arme
+    scores.js         meilleurs scores
+    qr.js             QR code de l'écran d'accueil
+  vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)
+```
+
+Toutes les données de la partie vivent dans l'objet `S` de `state.js` ; les modules le lisent et le modifient. Pour ajouter un héros ou une arme, on commence par `config.js`, puis on ajoute son dessin dans `render/sprites.js`.
+
 ## Captures
 
 Voir le dossier `shots/`.
 
 ## Notes techniques
 
-- HTML5 Canvas et JavaScript sans bibliothèque, niveaux générés à partir d'une graine.
+- HTML5 Canvas et JavaScript (modules ES), sans compilation ; seule bibliothèque : le générateur de QR code. Niveaux générés à partir d'une graine.
 - Musique et sons synthétisés en direct avec WebAudio.
 - Les meilleurs scores utilisent la base de données des artifacts Claude quand elle est disponible, sinon le `localStorage` du navigateur.
