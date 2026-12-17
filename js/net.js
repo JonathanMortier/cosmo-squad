@@ -55,21 +55,34 @@ function opts() {
 }
 // Délai pour relier les deux appareils une fois le code trouvé
 const LINK_TIMEOUT = 20000;
-let linkTimer = 0;
+let linkTimer = 0, hostCode = '';
 const clearLinkTimer = () => { clearTimeout(linkTimer); linkTimer = 0; };
 
 // Détail technique affiché quand la liaison échoue : réponse reçue ou non, état ICE,
 // types d'adresses trouvées de chaque côté (host : réseau local, srflx : adresse publique, relay : relais TURN)
-async function diag(c) {
-  const pc = c && c.peerConnection;
-  if (!pc) return 'pc: —';
-  const loc = new Set(), rem = new Set();
-  try { (await pc.getStats()).forEach(r => {
-    if (r.type === 'local-candidate') loc.add(r.candidateType);
-    if (r.type === 'remote-candidate') rem.add(r.candidateType);
-  }); } catch (e) {}
-  const l = [...loc].join('+') || '0', r = [...rem].join('+') || '0';
-  return 'sdp: ' + (pc.remoteDescription ? 'ok' : '—') + ' · ice: ' + pc.iceConnectionState + ' · local: ' + l + ' · distant: ' + r;
+function watch(c) {
+  const d = c.diag = { loc: new Set(), rem: new Set(), ice: '', sdp: false, err: '' };
+  const hook = () => {
+    const pc = c.peerConnection;
+    if (!pc || pc.cosmoWatched) return !!pc;
+    pc.cosmoWatched = true;
+    pc.addEventListener('icecandidate', e => { if (e.candidate && e.candidate.type) d.loc.add(e.candidate.type); });
+    pc.addEventListener('iceconnectionstatechange', () => { d.ice = pc.iceConnectionState; if (pc.remoteDescription) d.sdp = true; });
+    const add = pc.addIceCandidate.bind(pc); // candidats reçus de l'autre appareil
+    pc.addIceCandidate = (x, ...r) => { const m = / typ (\w+)/.exec((x && x.candidate) || ''); if (m) d.rem.add(m[1]); d.sdp = d.sdp || !!pc.remoteDescription; return add(x, ...r); };
+    return true;
+  };
+  if (!hook()) { let n = 0; const iv = setInterval(() => { if (hook() || ++n > 50) clearInterval(iv); }, 100); }
+  c.on('error', e => { d.err = (e && (e.type || e.message)) || 'error'; });
+}
+// Ligne de diagnostic : réponse reçue (sdp), état ICE, types d'adresses trouvées de chaque côté
+// (host : réseau local, srflx : adresse publique, relay : relais TURN), erreur éventuelle
+function diag(c) {
+  const d = c && c.diag; if (!d) return 'diag: —';
+  const pc = c.peerConnection;
+  if (pc) { try { if (pc.remoteDescription) d.sdp = true; if (pc.iceConnectionState) d.ice = pc.iceConnectionState; } catch (e) {} }
+  return 'sdp: ' + (d.sdp ? 'ok' : '—') + ' · ice: ' + (d.ice || '—') + ' · local: ' + ([...d.loc].join('+') || '0') +
+    ' · distant: ' + ([...d.rem].join('+') || '0') + (d.err ? ' · err: ' + String(d.err).slice(0, 60) : '');
 }
 const idOf = code => 'cosmo-squad-' + (BETA ? 'beta-' : '') + code.toLowerCase();
 const newCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
@@ -79,7 +92,7 @@ export async function hostGame() {
   stop();
   netStatus('netStarting');
   try { await loadLib(); } catch (e) { netStatus('netError'); return; }
-  const code = newCode(), p = peer = new Peer(idOf(code), opts());
+  const code = hostCode = newCode(), p = peer = new Peer(idOf(code), opts());
   p.on('open', () => { if (peer === p) netStatus('netWaiting', code); });
   p.on('error', e => {
     if (peer !== p) return;
@@ -93,7 +106,7 @@ export async function hostGame() {
     link(c, 'host');
     clearLinkTimer();
     linkTimer = setTimeout(() => { // la liaison n'aboutit pas : on attend un nouvel essai
-      if (peer === p && conn === c && !S.net) diag(c).then(d => { conn = null; try { c.close(); } catch (e) {} netStatus('netFailHost', code, d); });
+      if (peer === p && conn === c && !S.net) { const d = diag(c); conn = null; try { c.close(); } catch (e) {} netStatus('netFailHost', code, d); }
     }, LINK_TIMEOUT);
   });
 }
@@ -106,30 +119,39 @@ export async function joinGame(code) {
   netStatus('netConnecting');
   try { await loadLib(); } catch (e) { netStatus('netError'); return; }
   const p = peer = new Peer(opts());
+  let c = null;
   p.on('open', () => {
     if (peer !== p) return;
     netStatus('netLinking'); // serveur joint : on relie maintenant les deux appareils
-    const c = p.connect(idOf(code), { reliable: true });
+    c = p.connect(idOf(code), { reliable: true });
     link(c, 'guest');
     clearLinkTimer();
-    linkTimer = setTimeout(() => { if (peer === p && !S.net) diag(c).then(d => { if (peer !== p) return; stop(); netStatus('netFail', '', d); }); }, LINK_TIMEOUT);
+    linkTimer = setTimeout(() => { if (peer === p && !S.net) { const d = diag(c); stop(); netStatus('netFail', '', d); } }, LINK_TIMEOUT);
   });
   p.on('error', e => {
     if (peer !== p || S.net) return;
     clearLinkTimer();
-    netStatus(e.type === 'peer-unavailable' ? 'netNotFound' : 'netError');
+    if (e.type === 'peer-unavailable') netStatus('netNotFound');
+    else if (c) netStatus('netFail', '', diag(c) + ' · peer: ' + e.type); // échec pendant la liaison
+    else netStatus('netError', '', 'peer: ' + e.type);
   });
 }
 
 function link(c, mode) {
   conn = c; seenJumps = seenShots = 0; lastIn = '';
+  watch(c);
   c.on('open', () => { if (conn !== c) return; clearLinkTimer(); S.net = mode; lastRecv = performance.now(); netConnected(mode); });
   c.on('data', m => { lastRecv = performance.now(); try { (mode === 'host' ? onHostData : onGuestData)(m); } catch (e) { console.error(e); } });
   const lost = () => {
     if (conn !== c) return;
     conn = null; const was = S.net; S.net = null;
     if (was) dropped(was);
-    else if (mode === 'guest') { clearLinkTimer(); netStatus('netFail'); } // refusée avant d'être ouverte
+    else { // fermée avant d'être ouverte (liaison impossible)
+      clearLinkTimer();
+      setTimeout(() => { // laisse arriver le message d'erreur éventuel
+        if (mode === 'guest') netStatus('netFail', '', diag(c)); else if (peer) netStatus('netFailHost', hostCode, diag(c));
+      }, 50);
+    }
   };
   c.on('close', lost); c.on('error', lost);
 }
