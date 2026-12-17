@@ -44,10 +44,12 @@ export function renderHS() {
     const li = document.createElement('li');
     if (myAt && e.at === myAt) li.className = 'me'; // le score qu'on vient d'enregistrer
     const n = document.createElement('span'); n.className = 'n'; n.textContent = e.name;
-    const lv = document.createElement('span'); lv.className = 'l'; lv.textContent = (e.hero ? e.hero + ' · ' : '') + t('lvl') + ' ' + e.level;
+    // une colonne par information (alignées d'une ligne à l'autre, voir #hs dans style.css)
+    const h = document.createElement('span'); h.className = 'h'; h.textContent = e.hero;
+    const lv = document.createElement('span'); lv.className = 'l'; lv.textContent = t('lvl') + ' ' + e.level;
     const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = e.time ? clock(e.time) : '';
-    const s = document.createElement('span'); s.textContent = num(e.score);
-    li.append(n, lv, tm, s); hsEl.append(li);
+    const s = document.createElement('span'); s.className = 's'; s.textContent = num(e.score);
+    li.append(n, h, lv, tm, s); hsEl.append(li);
   }
 }
 

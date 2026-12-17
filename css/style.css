@@ -22,14 +22,18 @@ canvas{display:block;width:100%;height:100%}
 #nm{font:16px 'Press Start 2P',monospace;text-transform:uppercase;width:min(260px,100%);padding:12px;border-radius:12px;border:2px solid #5a4fb0;background:#120d33;color:#fff;min-height:48px}
 #hsw{margin:0 0 16px;background:#120d33;border:2px solid var(--line);border-radius:16px;padding:12px 16px}
 #hsw h3{margin:0 0 6px;font:400 15px Bungee,sans-serif;color:#ffd34d}
-#hs{list-style:none;margin:0;padding:0;font:12px/1 'Press Start 2P',monospace;counter-reset:r}
-#hs li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid #241d55;counter-increment:r}
+#hs{list-style:none;margin:0;padding:0;font:12px/1 'Press Start 2P',monospace;counter-reset:r;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:12px}
+/* chaque ligne reprend les colonnes de la liste : rang, nom, niveau, temps, score ; le héros va sous le nom */
+#hs li{row-gap:6px;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;padding:7px 0;border-top:1px solid #241d55;counter-increment:r}
 #hs li:first-child{border-top:0}
-#hs li::before{content:counter(r);color:#8f7cff;width:1.2em;text-align:left}
-#hs .n{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hs .l{color:#8f7cff;font-size:10px}
+#hs li::before{content:counter(r);color:#8f7cff;text-align:left}
+#hs .n{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hs .h{grid-row:2;grid-column:2/-1;color:#8f7cff;font-size:10px;text-align:left}
+#hs .l{color:#8f7cff;font-size:10px;text-align:right}
+#hs .s{text-align:right}
 #hs li.me{color:#ffd34d}
 #hs li.empty::before{content:none}
+#hs li.empty{display:block}
 #hsnote{margin:8px 0 0;font-size:13px;color:#b9b2e6}
 .hint{font:10px/1 "Press Start 2P",monospace;background:#0003;border:1px solid #0004;border-radius:5px;padding:3px 5px;margin-left:8px;vertical-align:2px}
 #sel .hint{position:absolute;top:8px;right:8px;margin:0;background:#221b52;border-color:#3d347e;color:#b9b2e6}
@@ -107,10 +111,9 @@ body.touch #qr{display:none}
 #langm button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:9px;background:none;color:#fff;font:600 15px Rubik,system-ui,sans-serif;cursor:pointer;text-align:left}
 #langm button:hover,#langm button:focus-visible{background:#2a2160;outline:none}
 #langm button[aria-checked=true]{background:#2a2160;box-shadow:inset 0 0 0 2px #5cf2c8}
-#hs .tm{color:#5cf2c8;font-size:10px;min-width:3.6em;text-align:right}
+#hs .tm{color:#5cf2c8;font-size:10px;text-align:right}
 @media (max-width:520px){
- #hs li{flex-wrap:wrap;row-gap:6px}
- #hs .l{order:5;flex-basis:100%;padding-left:calc(1.2em + 10px);text-align:left}
+ #hs{column-gap:10px}
 }
 #fire{font-size:12px}
 #mb4{background:#5cf2c8!important;box-shadow:0 5px 0 #2a9f86!important}
