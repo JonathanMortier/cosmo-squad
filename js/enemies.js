@@ -1,10 +1,10 @@
 // Les sbires Glorb, le boss Méga-Glorb et ses tirs de plasma.
-import { T, ROWS, G } from './config.js';
+import { T, ROWS, G, FOES } from './config.js';
 import { S } from './state.js';
 import { hit } from './utils.js';
 import { solid } from './level.js';
 import { keys } from './input.js';
-import { move, burst } from './physics.js';
+import { move, burst, say } from './physics.js';
 import { snd } from './audio.js';
 import { hurt, damageFoe, hitBoss } from './combat.js';
 
@@ -13,15 +13,12 @@ export function updateEnemies(dt) {
   for (const e of S.enemies) {
     if (e.dead) { e.dead -= dt; continue; }
     // un sbire ne s'active qu'en arrivant à l'écran
-    if (!e.act && e.x - S.cam.x < S.view.w + 60) e.act = true;
+    if (!e.act && e.x - S.cam.x < S.view.w + 60) { e.act = true; announce(e); }
     if (!e.act) continue;
-    e.vx = e.dir * e.spd; e.vy += G * dt;
-    const r = move(e, dt);
-    if (r.wall) e.dir *= -1;
-    else if (e.on) { // demi-tour au bord du vide
-      const ax = Math.floor((e.dir > 0 ? e.x + e.w + 2 : e.x - 2) / T), ay = Math.floor((e.y + e.h + 4) / T);
-      if (!solid(ax, ay)) e.dir *= -1;
-    }
+    if (e.kind === 'fly') fly(e, dt);
+    else if (e.kind === 'bounce') bounce(e, dt);
+    else if (e.kind === 'spit') spit(e, dt);
+    else walk(e, dt);
     if (e.y > ROWS * T + 50) { e.dead = -1; continue; }
     const p = S.p;
     if (hit(p, e)) {
@@ -34,6 +31,74 @@ export function updateEnemies(dt) {
   }
   S.enemies = S.enemies.filter(e => e.dead >= 0);
   return true;
+}
+
+// Première rencontre avec un nouveau type de sbire : son nom s'affiche au-dessus de lui.
+function announce(e) {
+  const k = e.kind || 'walk';
+  if (k === 'walk' || S.seen.has(k)) return;
+  S.seen.add(k);
+  say(e.x + 13, e.y - 26, 'NOUVEAU : ' + FOES[k].n.toUpperCase(), FOES[k].col);
+}
+
+// Y a-t-il du vide devant ce sbire ?
+function edgeAhead(e) {
+  const ax = Math.floor((e.dir > 0 ? e.x + e.w + 2 : e.x - 2) / T), ay = Math.floor((e.y + e.h + 4) / T);
+  return !solid(ax, ay);
+}
+
+// Glorb marcheur : avance, fait demi-tour contre un mur ou au bord du vide.
+function walk(e, dt, speed = 1) {
+  e.vx = e.dir * e.spd * speed; e.vy += G * dt;
+  const r = move(e, dt);
+  if (r.wall) e.dir *= -1;
+  else if (e.on && edgeAhead(e)) e.dir *= -1;
+}
+
+// Glorb ailé : vole sans gravité, ondule de haut en bas, patrouille sur 4 cases de part et d'autre.
+function fly(e, dt) {
+  e.x += e.dir * e.spd * dt;
+  const ahead = Math.floor((e.dir > 0 ? e.x + e.w : e.x) / T), row = Math.floor((e.y + e.h / 2) / T);
+  if (solid(ahead, row) || Math.abs(e.x - e.x0) > 4 * T) {
+    e.dir *= -1;
+    e.x = Math.max(e.x0 - 4 * T, Math.min(e.x0 + 4 * T, e.x));
+  }
+  e.y = e.y0 + Math.sin(S.t * 2.6 + e.ph) * e.amp;
+}
+
+// Glorb ressort : rebondit sans arrêt en avançant.
+function bounce(e, dt) {
+  e.vx = e.dir * e.spd * .75; e.vy += G * dt;
+  const r = move(e, dt);
+  if (r.wall) e.dir *= -1;
+  e.squash = Math.max(0, e.squash - dt);
+  if (e.on) {
+    if (edgeAhead(e)) e.dir *= -1;
+    e.vy = -(430 + Math.random() * 180); e.squash = .12;
+    if (Math.abs(e.x - S.p.x) < S.view.w / 2) snd(240, .12, 'sine', 520, .03);
+  }
+}
+
+// Glorb cracheur : marche lentement ; quand le joueur est proche, s'arrête, se charge
+// puis crache une boule de feu vers lui.
+function spit(e, dt) {
+  const p = S.p, dx = p.x + 10 - (e.x + 13);
+  const near = Math.abs(dx) < 460 && Math.abs(p.y - e.y) < 220;
+  if (near) e.fireT -= dt;
+  if (near && e.fireT < .6) {
+    e.dir = Math.sign(dx) || e.dir;
+    e.charge = 1 - Math.max(0, e.fireT) / .6;
+    e.vx = 0; e.vy += G * dt; move(e, dt);
+    if (e.fireT <= 0) {
+      S.plasma.push({ k: 'fire', x: e.x + 13 + e.dir * 12, y: e.y + 8, vx: e.dir * (200 + Math.min(120, S.level * 6)), vy: -260, life: 5, n: 0 });
+      snd(180, .22, 'sawtooth', 70, .07); burst(e.x + 13 + e.dir * 12, e.y + 8, '#ff7a1a', 6, 80);
+      e.fireT = Math.max(1.4, 3 - S.level * .06) + Math.random() * .8;
+      e.charge = 0;
+    }
+  } else {
+    e.charge = 0;
+    walk(e, dt, .55);
+  }
 }
 
 export function updateBoss(dt) {
@@ -75,11 +140,19 @@ export function updateBoss(dt) {
   }
 }
 
+// Tirs ennemis : plasma du boss et boules de feu (qui rebondissent 3 fois sur le sol).
 // Renvoie false si le joueur est mort.
 export function updatePlasma(dt) {
   for (const b of S.plasma) {
-    b.vy += 160 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (solid(Math.floor(b.x / T), Math.floor(b.y / T))) { b.life = 0; burst(b.x, b.y, '#ff6b8a', 6, 90); continue; }
+    const fire = b.k === 'fire', py = b.y;
+    b.vy += (fire ? 900 : 160) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    if (fire && Math.random() < .5)
+      S.parts.push({ x: b.x, y: b.y, vx: -b.vx * .1 + (Math.random() - .5) * 30, vy: -20 - Math.random() * 30, life: .3, c: Math.random() < .5 ? '#ff7a1a' : '#ffd34d', s: 2 + Math.random() * 2 });
+    const tx = Math.floor(b.x / T), ty = Math.floor(b.y / T);
+    if (solid(tx, ty)) {
+      if (fire && b.vy > 0 && !solid(tx, Math.floor(py / T)) && b.n < 3) { b.y = ty * T - 1; b.vy = -330; b.n++; }
+      else { b.life = 0; burst(b.x, b.y, fire ? '#ff7a1a' : '#ff6b8a', 6, 90); continue; }
+    }
     const p = S.p;
     if (Math.abs(b.x - (p.x + 10)) < 16 && Math.abs(b.y - (p.y + 15)) < 20) { b.life = 0; hurt(); if (S.state !== 'play') return false; }
   }

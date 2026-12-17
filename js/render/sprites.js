@@ -77,17 +77,19 @@ export function drawHero(c,id,o){
   }
 }
 
-// Sbire Glorb : sc = taille (2.6 pour le boss), angry = œil rouge, flash = touché.
-export function drawGlorb(ctx,dir,dead,phase,armored,sc,angry,flash){
+// Sbire Glorb. Options : armored (casque), sc (taille, 2.6 pour le boss), angry (œil rouge),
+// flash (touché), body (couleur du corps), feet (pieds visibles), tip (bout de l'antenne).
+export function drawGlorb(ctx,dir,phase,o={}){
+  const {armored=false,sc=1,angry=false,flash=false,body=null,feet=true,tip='#c6ff4d'}=o;
   ctx.save();ctx.scale(sc,sc);
-  const w=Math.sin(S.t*10+phase)*2,d=dir;
-  ctx.fillStyle='#3a1f73';ctx.fillRect(-10+w,-4,7,4);ctx.fillRect(3-w,-4,7,4);
-  ctx.fillStyle=flash?'#ffffff':sc>1?'#6a2fd0':'#8f4dff';ctx.beginPath();ctx.moveTo(-13,-3);ctx.quadraticCurveTo(-15,-26,0,-26);ctx.quadraticCurveTo(15,-26,13,-3);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#b07cff';ctx.beginPath();ctx.ellipse(-5,-18,4,6,-.4,0,7);ctx.fill();
+  const w=Math.sin(S.t*10+phase)*2,d=dir,col=body||(sc>1?'#6a2fd0':'#8f4dff');
+  if(feet){ctx.fillStyle='#3a1f73';ctx.fillRect(-10+w,-4,7,4);ctx.fillRect(3-w,-4,7,4)}
+  ctx.fillStyle=flash?'#ffffff':col;ctx.beginPath();ctx.moveTo(-13,-3);ctx.quadraticCurveTo(-15,-26,0,-26);ctx.quadraticCurveTo(15,-26,13,-3);ctx.closePath();ctx.fill();
+  ctx.fillStyle=body?'#ffffff40':'#b07cff';ctx.beginPath();ctx.ellipse(-5,-18,4,6,-.4,0,7);ctx.fill();
   if(armored){ctx.fillStyle='#aab4c8';ctx.beginPath();ctx.moveTo(-14,-17);ctx.quadraticCurveTo(-14,-30,0,-30);ctx.quadraticCurveTo(14,-30,14,-17);ctx.closePath();ctx.fill();
     ctx.fillStyle='#e6ecf5';ctx.fillRect(-8,-27,6,3)}
-  else{ctx.strokeStyle='#8f4dff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-25);ctx.quadraticCurveTo(d*4,-33,d*7,-36);ctx.stroke();
-    ctx.fillStyle='#c6ff4d';ctx.beginPath();ctx.arc(d*7,-37,3+Math.sin(S.t*6)*.8,0,7);ctx.fill()}
+  else{ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-25);ctx.quadraticCurveTo(d*4,-33,d*7,-36);ctx.stroke();
+    ctx.fillStyle=tip;ctx.beginPath();ctx.arc(d*7,-37,3+Math.sin(S.t*6)*.8,0,7);ctx.fill()}
   if(sc>1){ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.moveTo(-9,-26);ctx.lineTo(-7,-34);ctx.lineTo(-3,-29);ctx.lineTo(0,-36);ctx.lineTo(3,-29);ctx.lineTo(7,-34);ctx.lineTo(9,-26);ctx.fill()}
   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(d*2,-14,7,7.5,0,0,7);ctx.fill();
   ctx.fillStyle=angry?'#ff3b5c':'#1b9e4b';ctx.beginPath();ctx.arc(d*4,-14,4,0,7);ctx.fill();
@@ -95,6 +97,40 @@ export function drawGlorb(ctx,dir,dead,phase,armored,sc,angry,flash){
   ctx.strokeStyle='#2a0f5c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(d*-5,-24+(armored?3:0));ctx.lineTo(d*9,-21+(armored?2:0));ctx.stroke();
   ctx.fillStyle='#2a0f5c';ctx.fillRect(-4+d*2,-6,8,2);ctx.fillStyle='#fff';ctx.fillRect(-2+d*2,-6,2,2);ctx.fillRect(2+d*2,-6,2,2);
   ctx.restore();
+}
+
+// Glorb ailé : corps bleu, sans pieds, deux ailes qui battent.
+export function drawFlyer(c,e){
+  const flap=Math.sin(S.t*22+e.x)*.55;
+  c.fillStyle='#d8f1ffcc';
+  for(const s of[-1,1]){c.save();c.translate(s*8,-17);c.rotate(s*(flap-.35));c.beginPath();c.ellipse(s*10,0,12,5,0,0,7);c.fill();c.restore()}
+  drawGlorb(c,e.dir,e.x,{body:'#3fa9f5',feet:false,tip:'#ffffff'});
+}
+
+// Glorb ressort : corps rose posé sur un ressort qui s'écrase à chaque atterrissage.
+export function drawBouncer(c,e){
+  const sq=e.squash>0?e.squash/.12:0, h=11-sq*7;
+  c.strokeStyle='#c8d0e0';c.lineWidth=2.5;c.lineJoin='round';c.beginPath();c.moveTo(-6,0);
+  for(let i=1;i<=4;i++)c.lineTo(i%2?6:-6,-h*i/4);
+  c.stroke();
+  c.save();c.translate(0,-h);c.scale(1+sq*.18,1-sq*.18);
+  drawGlorb(c,e.dir,e.x,{body:'#ff5fa2',feet:false,tip:'#ffd34d'});
+  c.restore();
+}
+
+// Glorb cracheur : corps orange, antenne en flamme, bouche qui rougeoie avant de tirer.
+export function drawSpitter(c,e){
+  const ch=e.charge||0;
+  drawGlorb(c,e.dir,e.x,{body:'#ff6a2a',tip:Math.floor(S.t*12)%2?'#ffd34d':'#ff3b1a',angry:ch>0});
+  if(ch>0){c.fillStyle=`rgba(255,211,77,${.4+.6*ch})`;c.beginPath();c.arc(e.dir*6,-6,3+ch*4,0,7);c.fill()}
+}
+
+// Boule de feu des Glorbs cracheurs
+export function drawFireball(c,b){
+  const f=1+Math.sin(S.t*30+b.x)*.12;
+  c.fillStyle='#ff7a1a55';c.beginPath();c.arc(b.x,b.y,11*f,0,7);c.fill();
+  c.fillStyle='#ff5a1a';c.beginPath();c.arc(b.x,b.y,7*f,0,7);c.fill();
+  c.fillStyle='#ffd34d';c.beginPath();c.arc(b.x,b.y,3.5,0,7);c.fill();
 }
 
 // Icône d'arme centrée sur l'origine

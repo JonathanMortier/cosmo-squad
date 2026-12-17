@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { solid } from '../level.js';
 import { ctx, rr, dpr } from './canvas.js';
-import { drawHero, drawGlorb, drawWeapon } from './sprites.js';
+import { drawHero, drawGlorb, drawFlyer, drawBouncer, drawSpitter, drawFireball, drawWeapon } from './sprites.js';
 import { hud } from './hud.js';
 
 // Trois couches d'étoiles pour la parallaxe
@@ -83,12 +83,16 @@ function drawPlayer(){
 function drawFoe(e){
   ctx.save();ctx.translate(Math.round(e.x+e.w/2),Math.round(e.y+e.h));
   if(e.dead>0){ctx.scale(1.3,.25);ctx.globalAlpha=Math.min(1,e.dead*2)}
-  drawGlorb(ctx,e.dir,e.dead,e.x,e.hp>1,1,false,false);ctx.restore();
+  if(e.kind==='fly')drawFlyer(ctx,e);
+  else if(e.kind==='bounce')drawBouncer(ctx,e);
+  else if(e.kind==='spit')drawSpitter(ctx,e);
+  else drawGlorb(ctx,e.dir,e.x,{armored:e.hp>1});
+  ctx.restore();
 }
 function drawBoss(){
   const b=S.boss;ctx.save();ctx.translate(Math.round(b.x+b.w/2),Math.round(b.y+b.h));
   if(b.dead){ctx.globalAlpha=Math.max(0,b.dead/1.2);ctx.rotate((1.2-b.dead)*.5)}
-  drawGlorb(ctx,b.dir,0,0,false,2.6,b.hp<b.max/2,b.flash>0||(b.inv>0&&Math.floor(S.t*20)%2));
+  drawGlorb(ctx,b.dir,0,{sc:2.6,angry:b.hp<b.max/2,flash:b.flash>0||(b.inv>0&&Math.floor(S.t*20)%2)});
   ctx.restore();
 }
 function drawItem(it){
@@ -141,7 +145,7 @@ export function draw(){
     if(b.k===2){ctx.fillRect(b.x-26,b.y-2,52,4);ctx.fillStyle='#fff';ctx.fillRect(b.x-26,b.y-.5,52,1)}
     else if(b.k===3){ctx.fillStyle='#2a2140';ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.fillStyle=Math.floor(S.t*12)%2?'#ffd34d':'#ff3b5c';ctx.beginPath();ctx.arc(b.x+3,b.y-7,2.5,0,7);ctx.fill()}
     else ctx.fillRect(b.x-7,b.y-2,14,4)}
-  for(const b of S.plasma){ctx.fillStyle='#ff3b5c66';ctx.beginPath();ctx.arc(b.x,b.y,10,0,7);ctx.fill();ctx.fillStyle='#ffd0dc';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}
+  for(const b of S.plasma){if(b.k==='fire'){drawFireball(ctx,b);continue}ctx.fillStyle='#ff3b5c66';ctx.beginPath();ctx.arc(b.x,b.y,10,0,7);ctx.fill();ctx.fillStyle='#ffd0dc';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}
   for(const q of S.parts){ctx.globalAlpha=Math.min(1,q.life*2);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
   ctx.globalAlpha=1;
   ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='middle';

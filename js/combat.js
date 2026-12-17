@@ -1,4 +1,5 @@
 // Dégâts : joueur touché, sbires et boss blessés, explosions, bonus lâchés.
+import { FOES } from './config.js';
 import { S, startAmmo } from './state.js';
 import { burst, say } from './physics.js';
 import { snd, boom, music, JINGLES } from './audio.js';
@@ -29,8 +30,9 @@ function dropFrom(x, y) {
 }
 
 function killFoe(e) {
-  e.dead = .5; S.score += 200;
-  say(e.x + 13, e.y, '+200'); snd(520, .15, 'square', 140, .08); burst(e.x + 13, e.y + 12, '#b07cff', 12, 150);
+  const f = FOES[e.kind] || FOES.walk;
+  e.dead = .5; S.score += f.pts;
+  say(e.x + 13, e.y, '+' + f.pts); snd(520, .15, 'square', 140, .08); burst(e.x + 13, e.y + 12, f.col, 12, 150);
   dropFrom(e.x + 13, e.y);
 }
 

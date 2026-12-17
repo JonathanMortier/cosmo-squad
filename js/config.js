@@ -31,6 +31,15 @@ export const WPN = [
   {n:'Bombes', k:'5 bombes', d:'Lancées en cloche, elles explosent et touchent tout autour.', start:5, refill:5, max:15, col:'#ff7a1a'}
 ];
 
+// Types de sbires : nom (annoncé à la première rencontre), points, couleur des débris,
+// niveau d'apparition.
+export const FOES = {
+  walk:   {n:'Glorb', pts:200, col:'#b07cff', from:1},
+  fly:    {n:'Glorb ailé', pts:250, col:'#5ec8ff', from:2},
+  bounce: {n:'Glorb ressort', pts:250, col:'#ff7ab8', from:3},
+  spit:   {n:'Glorb cracheur', pts:300, col:'#ff8a3d', from:4}
+};
+
 // Les mondes changent tous les 5 niveaux.
 export const WORLDS = [
   {name:'Lune', sky:['#07051a','#1c1250','#3a2178'], hills:['#2a2160','#3b2f7c'], top:'#e2def2', top2:'#c0bad8', body:'#8e88ad', crater:'#736c95', rock:['#5e567f','#7a729e','#463f66'], planet:'#2d6fe0', earth:1},

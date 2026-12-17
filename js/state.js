@@ -26,7 +26,8 @@ export const S = {
 
   // Temps et effets
   t: 0, timer: 0, winT: 0, shake: 0, banner: null,
-  overAt: 0 // moment d'affichage du dernier écran (anti double appui)
+  overAt: 0, // moment d'affichage du dernier écran (anti double appui)
+  seen: new Set() // types de sbires déjà annoncés
 };
 
 export function setHero(i) {

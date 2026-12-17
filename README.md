@@ -29,6 +29,18 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 
 Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munitions doublées), Kiko (super saut), Orion (épée), Octo (aimant et bonus doublés).
 
+## Monstres
+
+| Monstre | Dès le niveau | Comportement | Points |
+|---|---|---|---|
+| Glorb (violet) | 1 | Marche et fait demi-tour au bord du vide ; version casquée (2 coups) dès le niveau 3 | 200 |
+| Glorb ailé (bleu) | 2 | Vole en ondulant au-dessus des trous et des plateformes | 250 |
+| Glorb ressort (rose) | 3 | Rebondit sans arrêt sur son ressort | 250 |
+| Glorb cracheur (orange) | 4 | S'arrête, se charge, puis crache des boules de feu qui rebondissent 3 fois | 300 |
+| Méga-Glorb (boss) | 5, 10, 15… | Saute, tire du plasma, appelle des renforts | 5 000 × numéro |
+
+Chaque nouveau monstre est présenté par son nom la première fois qu'on le croise. Plus on avance, plus ils sont nombreux. L'épée d'Orion renvoie les boules de feu, et les bombes les éteignent.
+
 ## Armes
 
 Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.

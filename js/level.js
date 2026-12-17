@@ -1,5 +1,5 @@
 // Génération procédurale des niveaux et des arènes de boss.
-import { T, ROWS, SOLID, WORLDS } from './config.js';
+import { T, ROWS, SOLID, WORLDS, FOES } from './config.js';
 import { S } from './state.js';
 import { rng } from './utils.js';
 
@@ -33,8 +33,23 @@ export function buildLevel(n) {
 
   // Difficulté : sbires plus rapides, et blindés (2 coups) à partir du niveau 3
   const spd = Math.min(135, 55 + n * 5), armor = n >= 3 ? Math.min(.55, (n - 2) * .06) : 0;
-  const foe = x => S.enemies.push({ x: x * T + 3, y: 11 * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false,
-    hp: R() < armor ? 2 : 1, spd: spd * (.85 + R() * .3) });
+  // Au sol : Glorb marcheur, ou (selon le niveau) Glorb ressort ou Glorb cracheur
+  const pBounce = n >= 3 ? Math.min(.25, .1 + (n - 3) * .025) : 0;
+  const pSpit = n >= 4 ? Math.min(.22, .08 + (n - 4) * .025) : 0;
+  const foe = x => {
+    const e = { kind: 'walk', x: x * T + 3, y: 11 * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false,
+      hp: R() < armor ? 2 : 1, spd: spd * (.85 + R() * .3) };
+    if (n >= 3) {
+      const r = R();
+      if (r < pBounce) Object.assign(e, { kind: 'bounce', hp: 1, y: 11 * T + 2, h: 30, squash: 0 });
+      else if (r < pBounce + pSpit) Object.assign(e, { kind: 'spit', hp: 1, fireT: 1.5 + R() * 1.5, charge: 0 });
+    }
+    S.enemies.push(e);
+  };
+  // En l'air : Glorb ailé qui patrouille en ondulant
+  const pFly = Math.min(.6, .2 + n * .04);
+  const flyer = (x, y) => S.enemies.push({ kind: 'fly', x: x * T + 3, y: y * T + 4, x0: x * T + 3, y0: y * T + 4, w: 26, h: 24, vx: 0, vy: 0,
+    dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .7, ph: R() * 6, amp: 22 + R() * 18 });
 
   if (isBoss) {
     ground(0, COLS - 1); plat(8, 8, 4); plat(34, 8, 4); plat(19, 5, 7); coin(19, 4, 7);
@@ -61,13 +76,17 @@ export function buildLevel(n) {
       for (let i = 0; i < k; i++) foe(x + 2 + ri(0, len - 4));
       if (R() < .5) coin(x + 2, ri(8, 10), ri(3, 5));
       if (R() < .55) { const bx = x + ri(2, len - 6); q(bx, 8); plat(bx + 1, 8, 1); if (R() < .6) q(bx + 2, 8); }
+      if (n >= 5 && R() < pFly * .5) flyer(x + Math.floor(len / 2), 6);
       x += len;
     } else if (s < .52) { // trou à sauter
-      const g = ri(2, maxGap); coin(x, 9, g); x += g; ground(x, x + 3); x += 4;
+      const g = ri(2, maxGap); coin(x, 9, g);
+      if (n >= 2 && R() < pFly) flyer(x + Math.floor(g / 2), 7);
+      x += g; ground(x, x + 3); x += 4;
     } else if (s < .66) { // grand trou avec plateforme au milieu
       const g = ri(5, 7), px = x + Math.floor(g / 2) - 1, py = ri(8, 9);
       plat(px, py, 2); coin(px, py - 1, 2);
-      if (n > 4 && R() < .4) S.enemies.push({ x: px * T + 3, y: (py - 1) * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .6 });
+      if (n >= 6 && R() < pFly * .6) flyer(px, 4);
+      if (n > 4 && R() < .4) S.enemies.push({ kind: 'walk', x: px * T + 3, y: (py - 1) * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .6 });
       x += g; ground(x, x + 3); x += 4;
     } else if (s < .8) { // escalier de roches
       ground(x, x + 9); pillar(x + 3, 1); pillar(x + 4, 2); pillar(x + 5, 3); coin(x + 4, 7, 2);
@@ -82,6 +101,19 @@ export function buildLevel(n) {
     }
   }
   if (!cp) S.checkpoint = { x: (x + 2) * T, hit: false };
+
+  // Au moins un sbire de chaque type débloqué à ce niveau
+  const walkers = () => S.enemies.filter(e => e.kind === 'walk' && e.y === 11 * T + 8 && e.x > 20 * T);
+  if (n >= FOES.fly.from && !S.enemies.some(e => e.kind === 'fly')) {
+    const w = walkers(); if (w.length) flyer(Math.floor(w[Math.floor(R() * w.length)].x / T), 7);
+  }
+  for (const k of ['bounce', 'spit']) {
+    if (n < FOES[k].from || S.enemies.some(e => e.kind === k)) continue;
+    const w = walkers(); if (!w.length) continue;
+    const e = w[Math.floor(R() * w.length)];
+    if (k === 'bounce') Object.assign(e, { kind: 'bounce', hp: 1, y: 11 * T + 2, h: 30, squash: 0 });
+    else Object.assign(e, { kind: 'spit', hp: 1, fireT: 1.5 + R() * 1.5, charge: 0 });
+  }
   ground(x, COLS - 1); pillar(COLS - 16, 1); pillar(COLS - 15, 2); pillar(COLS - 14, 3); coin(COLS - 15, 7, 2);
   S.rocket = { x: (COLS - 9) * T, y: 12 * T - 150, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: true };
 }
