@@ -21,7 +21,7 @@ export function takeJump() {
   return j;
 }
 
-function press(k) {
+export function press(k) {
   if (k === 'jump' && !keys.jump) jumpEdge = true;
   keys[k] = true;
 }

@@ -6,6 +6,7 @@ import { newPlayer } from './player.js';
 import { update, camera } from './game.js';
 import { initAudioUI } from './audio.js';
 import { initInput } from './input.js';
+import { initGamepad, pollGamepad } from './gamepad.js';
 import { initCanvas, resize } from './render/canvas.js';
 import { draw } from './render/world.js';
 import { initChoosers } from './ui/choosers.js';
@@ -17,6 +18,7 @@ let last = 0, acc = 0;
 function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0);
   last = ts; acc += dt;
+  pollGamepad();
   while (acc >= STEP) { update(STEP); acc -= STEP; }
   camera(dt); draw();
   requestAnimationFrame(loop);
@@ -42,7 +44,7 @@ if (BETA) {
 }
 
 initAudioUI();
-initInput();
+initInput(); initGamepad();
 initCanvas();
 initChoosers();
 initScores();

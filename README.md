@@ -16,14 +16,17 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 
 ## Commandes
 
-| Action | Clavier | Téléphone |
-|---|---|---|
-| Se déplacer | Flèches, Q/D ou A/D | Boutons ◀ ▶ |
-| Sauter | Espace, Haut, W ou Z | Saut |
-| Tirer | X, K ou J | Tir |
-| Son (musique+sons / sons / muet) | M | Bouton « Musique et sons » |
-| Choisir héros / arme | 1–8 / 1–4, flèches + Entrée | Toucher la carte |
-| Fin de niveau | Entrée = suivant, H = changer de héros | Boutons |
+| Action | Clavier | Manette Xbox | Téléphone |
+|---|---|---|---|
+| Se déplacer | Flèches, Q/D ou A/D | Stick gauche ou croix | Boutons ◀ ▶ |
+| Sauter | Espace, Haut, W ou Z | A | Saut |
+| Tirer | X, K ou J | X, B ou gâchette droite | Tir |
+| Son (musique+sons / sons / muet) | M | View | Bouton « Musique et sons » |
+| Choisir héros / arme | 1–8 / 1–4, flèches + Entrée | Croix ou stick + A | Toucher la carte |
+| Fin de niveau | Entrée = suivant, H = changer de héros | A ou Start = suivant, Y = changer de héros | Boutons |
+| Nom du record | Clavier | Haut/bas = lettre, droite = lettre suivante, gauche = effacer, A = valider | Clavier |
+
+La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
 ## Héros
 
@@ -76,6 +79,7 @@ js/
   combat.js           dégâts, explosions, bonus lâchés
   audio.js            musique et sons (WebAudio)
   input.js            clavier et boutons tactiles
+  gamepad.js          manette (API Gamepad)
   render/
     canvas.js         canevas et adaptation à l'écran
     world.js          dessin du décor et du niveau

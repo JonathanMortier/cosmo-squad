@@ -98,3 +98,4 @@ body.touch #qr{display:none}
 
 /* Badge de la version bêta */
 .beta{display:inline-block;margin-left:12px;padding:4px 10px;border-radius:10px;background:#5cf2c8;color:#0d0a24;font:400 14px/1 'Press Start 2P',monospace;text-shadow:none;vertical-align:middle}
+#padmsg{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;padding:10px 16px;border-radius:12px;background:#120d33ee;border:2px solid #5cf2c8;color:#fff;font:12px 'Press Start 2P',monospace;pointer-events:none;white-space:nowrap}
