@@ -1,0 +1,14 @@
+# Quand develop change, ce signal relance « Déployer le site » depuis main.
+# (Le déploiement part toujours de main : GitHub n'autorise par défaut
+# que la branche principale à publier sur Pages.)
+name: Signaler develop
+
+on:
+  push:
+    branches: [develop]
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "develop a changé, le site va être redéployé."

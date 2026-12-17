@@ -1,0 +1,58 @@
+# Déploie le site GitHub Pages :
+#   main    → https://jonathanmortier.github.io/cosmo-squad/
+#   develop → https://jonathanmortier.github.io/cosmo-squad/beta/
+# Il se lance quand main change, après « Signaler develop » (quand develop change),
+# ou à la main depuis l'onglet Actions.
+name: Déployer le site
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Signaler develop"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# un seul déploiement à la fois, sans annuler celui en cours
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+      - name: Récupérer develop
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+          path: develop
+      - name: Assembler le site (main à la racine, develop dans beta/)
+        run: |
+          mkdir -p _site/beta
+          rsync -a --exclude '.git*' --exclude '.github' main/ _site/
+          rsync -a --exclude '.git*' --exclude '.github' develop/ _site/beta/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -33,22 +33,17 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 
 Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
 
-## Version bêta
+## Version bêta (branche develop)
 
-Le dossier `beta/` contient une copie complète du jeu, servie à https://jonathanmortier.github.io/cosmo-squad/beta/. On y essaie les nouveautés sans toucher à la version principale.
+| Branche | Adresse |
+|---|---|
+| `main` | https://jonathanmortier.github.io/cosmo-squad/ |
+| `develop` | https://jonathanmortier.github.io/cosmo-squad/beta/ |
 
-- Le même code détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- On modifie les fichiers de `beta/`, on teste, puis on publie la bêta comme version principale en copiant ses fichiers à la racine :
-
-```bash
-cp -r beta/index.html beta/css beta/js .
-```
-
-- Pour repartir d'une bêta identique à la version principale :
-
-```bash
-cp -r index.html css js beta/
-```
+- Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
+- Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
+- Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
+- Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
 
