@@ -33,6 +33,23 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 
 Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
 
+## Version bêta
+
+Le dossier `beta/` contient une copie complète du jeu, servie à https://jonathanmortier.github.io/cosmo-squad/beta/. On y essaie les nouveautés sans toucher à la version principale.
+
+- Le même code détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
+- On modifie les fichiers de `beta/`, on teste, puis on publie la bêta comme version principale en copiant ses fichiers à la racine :
+
+```bash
+cp -r beta/index.html beta/css beta/js .
+```
+
+- Pour repartir d'une bêta identique à la version principale :
+
+```bash
+cp -r index.html css js beta/
+```
+
 ## Organisation du code
 
 ```

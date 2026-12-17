@@ -1,0 +1,55 @@
+// Point d'entrée : initialise les modules puis lance la boucle de jeu.
+import { HEROES, WPN, STEP, BETA } from './config.js';
+import { S, setHero } from './state.js';
+import { buildLevel } from './level.js';
+import { newPlayer } from './player.js';
+import { update, camera } from './game.js';
+import { initAudioUI } from './audio.js';
+import { initInput } from './input.js';
+import { initCanvas, resize } from './render/canvas.js';
+import { draw } from './render/world.js';
+import { initChoosers } from './ui/choosers.js';
+import { initScores } from './ui/scores.js';
+import { initScreens, showTitle, startLevel } from './ui/screens.js';
+
+// Boucle : simulation à pas fixe (1/120 s), dessin à chaque image de l'écran.
+let last = 0, acc = 0;
+function loop(ts) {
+  const dt = Math.min(.05, (ts - last) / 1000 || 0);
+  last = ts; acc += dt;
+  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  camera(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+// d : état sauvegardé par Claude (rechargement à chaud) ou état de test.
+function start(d) {
+  buildLevel(1); newPlayer(); resize(); // niveau 1 en fond de l'écran titre
+  if (d && d.hero >= 0 && d.hero < HEROES.length) setHero(d.hero | 0);
+  if (d && d.wpn >= 0 && d.wpn < WPN.length) S.wpn = d.wpn | 0;
+  if (d && d.state === 'play' && d.level > 0) {
+    S.score = d.score | 0; S.coinN = d.coins | 0; S.lives = d.lives || 3; S.ammo = d.ammo | 0;
+    startLevel(d.level | 0);
+  } else showTitle();
+  requestAnimationFrame(loop);
+}
+
+// Badge « BÊTA » quand le jeu tourne depuis /beta/
+if (BETA) {
+  const b = document.createElement('span'); b.className = 'beta'; b.textContent = 'Bêta';
+  document.querySelector('h1').append(b);
+  document.title = 'Cosmo Squad (bêta)';
+}
+
+initAudioUI();
+initInput();
+initCanvas();
+initChoosers();
+initScores();
+initScreens();
+
+// Dans Claude : garde la partie en cours quand la page est mise à jour.
+window.claude?.hot?.snapshot?.(() => ({ state: S.state, hero: S.hero, wpn: S.wpn, level: S.level, score: S.score, coins: S.coinN, lives: S.lives, ammo: S.ammo }));
+const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+// attend la police pixel pour que le HUD s'affiche bien dès la première image
+(document.fonts?.load('12px "Press Start 2P"') || Promise.resolve()).catch(() => {}).finally(boot);

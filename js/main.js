@@ -1,5 +1,5 @@
 // Point d'entrée : initialise les modules puis lance la boucle de jeu.
-import { HEROES, WPN, STEP } from './config.js';
+import { HEROES, WPN, STEP, BETA } from './config.js';
 import { S, setHero } from './state.js';
 import { buildLevel } from './level.js';
 import { newPlayer } from './player.js';
@@ -32,6 +32,13 @@ function start(d) {
     startLevel(d.level | 0);
   } else showTitle();
   requestAnimationFrame(loop);
+}
+
+// Badge « BÊTA » quand le jeu tourne depuis /beta/
+if (BETA) {
+  const b = document.createElement('span'); b.className = 'beta'; b.textContent = 'Bêta';
+  document.querySelector('h1').append(b);
+  document.title = 'Cosmo Squad (bêta)';
 }
 
 initAudioUI();
