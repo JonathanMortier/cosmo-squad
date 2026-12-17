@@ -75,11 +75,11 @@ function bumpBlock([hx, hy]) {
   const grid = S.grid;
   snd(150, .08, 'square', 120, .06);
   if (grid[hy] && grid[hy][hx] === '!') {
-    grid[hy][hx] = 'B';
+    grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']);
     S.items.push({ x: hx * T + 6, y: hy * T - 22, w: 20, h: 20, vx: 0, vy: -300, t: 0, type: 'gun', on: false });
     snd(700, .15, 'square', 1100, .06); burst(hx * T + 16, hy * T, '#5cf2c8', 10, 140);
   } else if (grid[hy] && grid[hy][hx] === '?') {
-    grid[hy][hx] = 'B'; S.coinN++; S.score += 100;
+    grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']); S.coinN++; S.score += 100;
     say(hx * T + 16, hy * T - 8, '+100', '#ffd34d'); snd(990, .12, 'square', 1320, .06); burst(hx * T + 16, hy * T, '#ffd34d', 10, 140);
   }
 }

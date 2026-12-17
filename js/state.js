@@ -19,6 +19,8 @@ export const S = {
   // Joueurs. S.cur désigne le joueur « courant » : S.p, S.hero, S.H, S.wpn et S.ammo
   // renvoient vers son emplacement (voir use() dans input.js).
   coop: false, players: [slot1], cur: 0,
+  net: null, // jeu sur 2 téléphones : 'host' (téléphone 1, fait tourner la partie), 'guest' (téléphone 2) ou null
+  mods: [],  // cases du niveau modifiées en jeu (blocs frappés), envoyées au téléphone 2
   get pl() { return this.players[this.cur]; },
   get p() { return this.pl.p; },         set p(v) { this.pl.p = v; },
   get hero() { return this.pl.hero; },   set hero(v) { this.pl.hero = v; },

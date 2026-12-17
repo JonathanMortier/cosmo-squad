@@ -30,10 +30,16 @@ export function takeJump() {
   return j;
 }
 
+// nombre d'appuis sur Saut et sur Tir (envoyés au téléphone 1 en jeu à 2 téléphones :
+// un appui très bref, entre deux envois, n'est ainsi pas perdu)
+export const jumps = [0, 0], shots = [0, 0];
 export function press(k, i = 0) {
-  if (k === 'jump' && !sets[i].jump) jumpEdge[i] = true;
+  if (k === 'jump' && !sets[i].jump) { jumpEdge[i] = true; jumps[i]++; }
+  if (k === 'fire' && !sets[i].fire) shots[i]++;
   sets[i][k] = true;
 }
+// Saut venu de l'autre téléphone
+export function remoteJump(i) { jumpEdge[i] = true; }
 
 // Bouton tactile maintenu (plusieurs doigts gérés)
 function hold(id, k) {

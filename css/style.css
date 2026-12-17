@@ -113,3 +113,11 @@ body.touch #qr{display:none}
  #hs .l{order:5;flex-basis:100%;padding-left:calc(1.2em + 10px);text-align:left}
 }
 #fire{font-size:12px}
+#mb4{background:#5cf2c8!important;box-shadow:0 5px 0 #2a9f86!important}
+#netw{margin:0 0 16px;display:grid;justify-items:center;gap:8px}
+#netqr{width:min(200px,52vw);height:auto;image-rendering:pixelated;border-radius:10px}
+#netcode{margin:0;font:18px 'Press Start 2P',monospace;color:#5cf2c8;letter-spacing:2px}
+#netst{margin:0;color:#b9b2e6;min-height:1.5em}
+#jf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#jf label{flex-basis:100%}
+#jc{font:20px 'Press Start 2P',monospace;text-transform:uppercase;width:7em;text-align:center;padding:12px;border-radius:12px;border:2px solid #5a4fb0;background:#120d33;color:#fff;letter-spacing:4px}

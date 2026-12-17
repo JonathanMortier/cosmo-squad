@@ -84,7 +84,7 @@ function release() {
 
 // Quelles manettes pilotent chaque joueur
 function route(pads) {
-  if (!S.coop) return [pads, []];
+  if (!S.coop || S.net) return [pads, []]; // à 2 téléphones, chaque téléphone a son joueur 1 local
   if (pads.length >= 2) return [[pads[0]], pads.slice(1)];
   return [[], pads];
 }
@@ -124,7 +124,7 @@ export function pollGamepad() {
     if (edge('ok')) { if (!nm.value.trim()) nm.value = 'JOUEUR'; $('hf').requestSubmit(); }
   } else {
     if (edge('ok')) key('Enter');
-    if (edge('hero')) key($('mb3').hidden ? 'KeyH' : 'Digit2');
+    if (edge('hero')) { if (!$('mb2').hidden) $('mb2').click(); else if (!$('mb3').hidden) key('Digit2'); }
   }
   if (edge('audio')) key('KeyM');
   prev = a;

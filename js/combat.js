@@ -16,7 +16,7 @@ export function hurt(fall) {
     burst(p.x + 10, p.y + 15, '#5cf2c8', 18, 200); snd(700, .25, 'square', 200, .07); say(p.x + 10, p.y - 10, t('shield'), '#5cf2c8');
     return;
   }
-  for (const [cx, cy] of S.crates) S.grid[cy][cx] = '!'; // les caisses du boss reviennent
+  for (const [cx, cy] of S.crates) { S.grid[cy][cx] = '!'; S.mods.push([cx, cy, '!']); } // les caisses du boss reviennent
   S.lives = Math.max(0, S.lives - 1); S.ammo = startAmmo();
   boom(false); snd(300, .4, 'sawtooth', 60, .1); burst(p.x + 10, p.y + 15, '#fff', 16, 200); S.shake = .3;
   S.plasma = [];

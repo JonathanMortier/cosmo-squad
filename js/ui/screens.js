@@ -1,5 +1,4 @@
-// Écrans (titre, fin de niveau, game over) et enchaînement des niveaux.
-import { WPN } from '../config.js';
+// Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
 import { $ } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
@@ -7,29 +6,40 @@ import { newPlayer } from '../player.js';
 import { music, JINGLES, cycleAudio } from '../audio.js';
 import { KM, use } from '../input.js';
 import { t, num, clock, onLang, nextLang } from '../i18n.js';
+import { hostGame, joinGame, stop as stopNet, sendLevel, sendScreen, askPick } from '../net.js';
 import { showSelect, showWeapons, hideChoosers } from './choosers.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
-import { showQR } from './qr.js';
+import { showQR, drawQR, gameUrl } from './qr.js';
 
-const msg = $('msg'), mt = $('mt'), mp = $('mp'), mb = $('mb'), mb2 = $('mb2'), mb3 = $('mb3');
+const msg = $('msg'), mt = $('mt'), mp = $('mp'), mb = $('mb'), mb2 = $('mb2'), mb3 = $('mb3'), mb4 = $('mb4');
 const hf = $('hf'), nm = $('nm'), hsw = $('hsw'), hsnote = $('hsnote');
-let action = newGame; // action du bouton principal
+const netw = $('netw'), netqr = $('netqr'), netcode = $('netcode'), netst = $('netst'), jf = $('jf'), jc = $('jc');
+let action = newGame;  // action du bouton principal
+let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 
 // ---------- Déroulé de la partie ----------
 
-// coop : 2 joueurs sur le même écran (vies communes : 5 au lieu de 3)
+// coop : 2 joueurs (même écran, ou 2 téléphones si S.net) ; vies communes : 5 au lieu de 3
 export function newGame(coop = S.coop) {
   setTeam(coop);
   S.score = 0; S.coinN = 0; S.lives = coop ? 5 : 3; S.total = 0;
   nextLevel(1, true);
 }
 
-// héros (si demandé) → arme → niveau, pour chaque joueur à tour de rôle
+// héros (si demandé) → arme → niveau, pour chaque joueur à tour de rôle.
+// À 2 téléphones, le joueur 2 choisit sur son propre téléphone.
 function nextLevel(n, pickHero) {
   const who = i => S.coop ? i + 1 : 0; // numéro du joueur affiché en coop
+  const remote = i => i === 1 && S.net === 'host';
+  const step = (i, k) => next => {
+    if (!S.players[i]) return next(); // joueur 2 parti entre-temps
+    if (remote(i)) return askPick(k, n, next);
+    use(i);
+    k === 'hero' ? showSelect(next, who(i)) : showWeapons(n, next, who(i));
+  };
   const steps = [];
-  S.players.forEach((q, i) => { if (pickHero) steps.push(next => { use(i); showSelect(next, who(i)); }); });
-  S.players.forEach((q, i) => steps.push(next => { use(i); showWeapons(n, next, who(i)); }));
+  if (pickHero) S.players.forEach((q, i) => steps.push(step(i, 'hero')));
+  S.players.forEach((q, i) => steps.push(step(i, 'wpn')));
   const run = k => k < steps.length ? steps[k](() => run(k + 1)) : (use(0), startLevel(n));
   run(0);
 }
@@ -52,6 +62,7 @@ export function startLevel(n) {
   S.banner.c = t('diff'); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
   music(n % 5 === 0 ? 'boss' : 'w' + (Math.floor((n - 1) / 5) % 5));
   JINGLES.start();
+  sendLevel(n);
 }
 
 // ---------- Écrans ----------
@@ -66,25 +77,33 @@ function hint(el, txt, k) {
 // Textes de l'écran affiché, redessinés quand on change de langue
 let paint = null;
 function labels() {
-  hint(mb2, t('changeHero'), 'H');
   hint(mb3, t('play2'), '2');
+  hint(mb4, t('play3'), '3');
 }
 onLang(() => { labels(); if (paint && !msg.hidden) paint(); renderHS(); });
 
 // title, text : fonctions qui renvoient le texte dans la langue en cours ; btn : clé du bouton
-function overlay(title, text, btn, fn, showHS) {
-  paint = () => { mt.textContent = title(); mp.textContent = text(); hint(mb, t(btn), t('enter')); };
-  paint(); mb.hidden = false; mb2.hidden = true; mb3.hidden = true;
-  action = fn; hf.hidden = true; hsnote.hidden = true;
+// (null : pas de bouton) ; b2 : 2e bouton facultatif { k, key, fn }
+function overlay(title, text, btn, fn, showHS, b2 = null) {
+  second = b2;
+  paint = () => {
+    mt.textContent = title(); mp.textContent = text();
+    if (btn) hint(mb, t(btn), t('enter'));
+    if (b2) hint(mb2, t(b2.k), b2.key);
+  };
+  paint(); mb.hidden = !btn; mb2.hidden = !b2; mb3.hidden = true; mb4.hidden = true;
+  action = fn; hf.hidden = true; hsnote.hidden = true; netw.hidden = true;
   hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0;
-  showQR(false); // seulement sur l'écran titre
+  hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
   S.overAt = performance.now();
 }
 
 export function showTitle() {
+  stopNet();
+  if (S.state !== 'title') { S.state = 'title'; setTeam(false); }
   clearMine(); renderHS(); music('title');
   overlay(() => 'Cosmo Squad', () => t('story'), 'play', () => newGame(false), true);
-  mb3.hidden = false;
+  mb3.hidden = false; mb4.hidden = false;
   showQR(true);
 }
 
@@ -93,8 +112,9 @@ export function showWin() {
   const next = S.level + 1;
   overlay(() => t('levelDone', S.level),
     () => t('coinsScore', S.coinN, num(S.score)) + ' · ' + t('timeIs', clock(S.timer)) + (next % 5 === 0 ? t('bossNext') : ''),
-    'nextLevel', () => nextLevel(next, false), false);
-  mb2.hidden = false;
+    'nextLevel', () => nextLevel(next, false), false,
+    { k: 'changeHero', key: 'H', fn: () => nextLevel(next, true) });
+  sendScreen('win');
 }
 
 export function gameOver() {
@@ -105,13 +125,85 @@ export function gameOver() {
     hf.hidden = false; mb.hidden = true; nm.value = '';
     setTimeout(() => nm.focus({ preventScroll: true }), 50);
   }
+  sendScreen('over');
+}
+
+// ---------- Jeu à 2 téléphones ----------
+
+let netKey = null, netArg = ''; // dernier état de connexion affiché (pour le changement de langue)
+onLang(() => { if (netKey) netStatus(netKey, netArg); });
+
+// Téléphone 1 : crée la partie, affiche le QR code et le code à taper
+function netMenu() {
+  S.state = 'net';
+  overlay(() => t('netTitle'), () => t('netHostText'), 'back', showTitle, false,
+    { k: 'netJoinBtn', key: 'J', fn: () => joinMenu() });
+  netw.hidden = false; jf.hidden = true; netqr.hidden = true; netcode.textContent = '';
+  hostGame();
+}
+
+// Téléphone 2 : saisie du code (ou code venu du QR code)
+export function joinMenu(code = '') {
+  S.state = 'net';
+  overlay(() => t('netJoinTitle'), () => t('netJoinText'), 'back', showTitle, false);
+  netw.hidden = false; jf.hidden = false; netqr.hidden = true; netcode.textContent = ''; netst.textContent = '';
+  jc.value = code;
+  if (code) joinGame(code);
+  else setTimeout(() => jc.focus({ preventScroll: true }), 50);
+}
+
+// Message d'état de la connexion ; avec le code de la partie, affiche aussi le QR code
+export function netStatus(key, code = '') {
+  netKey = key; netArg = code;
+  netst.textContent = t(key);
+  if (code) {
+    const url = gameUrl() + '?join=' + code;
+    netcode.textContent = t('netCode', code);
+    try { drawQR(netqr, url); netqr.hidden = false; netqr.setAttribute('aria-label', t('qrTo', url)); } catch (e) {}
+  }
+}
+
+// Les deux téléphones sont reliés
+export function netConnected(mode) {
+  netKey = null;
+  if (mode === 'host') newGame(true);
+  else netWait('netWaitP1', 'netConnected');
+}
+
+// Écran d'attente (sans bouton) : l'autre téléphone choisit ou décide
+export function netWait(key, title = 'netTitle') {
+  S.state = 'wait';
+  overlay(() => t(title), () => t(key), null, null, false);
+}
+
+// Téléphone 2 : fin de niveau ou game over décidés sur le téléphone 1
+export function netGuestScreen(m) {
+  S.state = 'wait';
+  if (m.k === 'win') {
+    overlay(() => t('levelDone', m.n), () => t('coinsScore', m.c, num(m.s)) + ' · ' + t('timeIs', clock(m.tm)) + ' · ' + t('waitHost'), null, null, false);
+  } else {
+    music(null); JINGLES.over();
+    overlay(() => t('gameOver'), () => t('scoreLevel', num(m.s), m.n) + ' · ' + t('timeIs', clock(m.tot)) + ' · ' + t('waitHost'), null, null, false);
+  }
+}
+
+// Connexion perdue
+export function netLost(mode) {
+  if (mode === 'host') { // le joueur 1 continue seul
+    const box = $('padmsg'); box.textContent = t('p2Left'); box.hidden = false;
+    setTimeout(() => { box.hidden = true; }, 3000);
+    return;
+  }
+  S.state = 'wait';
+  overlay(() => t('netLost'), () => t('netLostText'), 'back', () => { location.href = location.pathname; }, false);
 }
 
 export function initScreens() {
   labels();
   mb3.addEventListener('click', () => newGame(true));
-  mb2.addEventListener('click', () => nextLevel(S.level + 1, true));
-  mb.addEventListener('click', () => action());
+  mb4.addEventListener('click', () => netMenu());
+  mb2.addEventListener('click', () => second && second.fn());
+  mb.addEventListener('click', () => action && action());
 
   hf.addEventListener('submit', async e => {
     e.preventDefault();
@@ -122,16 +214,21 @@ export function initScreens() {
     mb.hidden = false; S.overAt = performance.now(); mb.focus({ preventScroll: true });
   });
 
-  // Raccourcis des menus : M (son), Entrée/Espace (bouton principal), H (changer de héros)
+  jf.addEventListener('submit', e => { e.preventDefault(); jc.blur(); joinGame(jc.value); });
+  jc.addEventListener('input', () => { jc.value = jc.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
+
+  // Raccourcis des menus : M (son), L (langue), Entrée/Espace (bouton principal),
+  // touche du 2e bouton (H : changer de héros, J : rejoindre), 2 (jouer à 2), 3 (2 téléphones)
   addEventListener('keydown', e => {
-    if (e.target === nm) return;
+    if (e.target === nm || e.target === jc) return;
     if (S.state === 'play' && KM[e.code]) return; // touche de jeu
     if (e.code === 'KeyM' && !e.repeat) { cycleAudio(); return; }
     if (e.code === 'KeyL' && !e.repeat) { nextLang(); return; }
     if (e.repeat) return;
     if (msg.hidden || performance.now() - S.overAt < 600) return;
     if ((e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !mb.hidden) { e.preventDefault(); mb.click(); }
-    else if (e.code === 'KeyH' && !mb2.hidden) { e.preventDefault(); mb2.click(); }
+    else if (second && !mb2.hidden && e.code === 'Key' + second.key) { e.preventDefault(); mb2.click(); }
     else if ((e.code === 'Digit2' || e.code === 'Numpad2') && !mb3.hidden) { e.preventDefault(); mb3.click(); }
+    else if ((e.code === 'Digit3' || e.code === 'Numpad3') && !mb4.hidden) { e.preventDefault(); mb4.click(); }
   });
 }

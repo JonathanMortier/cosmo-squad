@@ -29,7 +29,9 @@ export function hud(){
   ctx.textAlign='right';ctx.fillStyle='#fff';
   const lab=(S.level%5===0?t('hudBoss'):t('hudLvl'))+' '+S.level;
   if(S.view.w>=x+230){ctx.fillText(String(S.score).padStart(7,'0'),S.view.w-pd-100,pd+3);ctx.fillStyle='#d6d0ff';ctx.fillText(lab,S.view.w-pd,pd+3)}
-  else{ctx.fillText(String(S.score).padStart(7,'0'),S.view.w-pd,pd+3);ctx.fillStyle='#d6d0ff';ctx.fillText(lab,S.view.w-pd,pd+30)}
+  else{const sc=String(S.score).padStart(7,'0');
+    if(x+ctx.measureText(sc).width+8<=S.view.w-pd){ctx.fillText(sc,S.view.w-pd,pd+3);ctx.fillStyle='#d6d0ff';ctx.fillText(lab,S.view.w-pd,pd+30)}
+    else{ctx.fillText(sc,S.view.w-pd,pd+30);ctx.fillStyle='#d6d0ff';ctx.fillText(lab,S.view.w-pd-ctx.measureText(sc).width-24,pd+30)}} // trop serré (coop sur téléphone) : score sur la 2e ligne
   if(S.boss&&!S.boss.dead&&S.boss.wake<=0){
     const bw=Math.min(320,S.view.w-80),bx=(S.view.w-bw)/2,by=S.view.w<560?92:66;
     ctx.fillStyle='#08061cbb';rr(ctx,bx-8,by-22,bw+16,44,8);ctx.fill();

@@ -54,7 +54,7 @@ function each(fn) {
 function respawn(dt) {
   if (!S.coop) return;
   S.players.forEach((q, i) => {
-    if (q.out && S.lives > 0) { q.out = false; q.wait = .6; S.lives--; }
+    if (q.out && !q.gone && S.lives > 0) { q.out = false; q.wait = .6; S.lives--; }
     if (q.wait <= 0 || (q.wait -= dt) > 0) return;
     const mate = alive()[0];
     if (mate && !mate.p.on) { q.wait = .05; return; } // attend que le coéquipier soit posé
@@ -74,6 +74,19 @@ function tether() {
   if (r.x - l.x <= max) return;
   if (l.vx < 0 && !(r.vx > 0)) { l.x = r.x - max; l.vx = 0; }
   else { r.x = l.x + max; r.vx = Math.min(0, r.vx); }
+}
+
+// Téléphone 2 : pas de simulation, seulement les animations (la partie vient du téléphone 1).
+export function updateGuest(dt) {
+  S.t += dt;
+  S.shake = Math.max(0, S.shake - dt);
+  if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
+  if (S.state === 'play') S.timer += dt;
+  updateEffects(dt);
+  const r = S.rocket;
+  if (S.state === 'win' && r && r.go)
+    S.parts.push({ x: r.x + 32 + (Math.random() - .5) * 16, y: r.y + r.h, vx: (Math.random() - .5) * 80, vy: 200 + Math.random() * 100,
+      life: .7, c: Math.random() < .5 ? '#ff7a1a' : '#ffd34d', s: 4 + Math.random() * 4 });
 }
 
 // Particules, textes flottants, rotation des pièces

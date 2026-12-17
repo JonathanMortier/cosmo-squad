@@ -62,6 +62,24 @@ Sur l'écran titre, choisis **Jouer à 2** (touche <kbd>2</kbd>, ou <kbd>Y</kbd>
 
 ![Deux joueurs](shots/11-coop.png)
 
+## Jouer sur 2 téléphones (bêta)
+
+Chaque joueur joue sur son propre téléphone, et les deux écrans montrent la même partie.
+
+1. Sur le téléphone 1, choisis **2 téléphones** sur l'écran titre (touche <kbd>3</kbd>). Un QR code et un code à 4 caractères s'affichent.
+2. Sur le téléphone 2, scanne le QR code avec l'appareil photo. Ou ouvre le jeu, choisis **2 téléphones**, puis **Rejoindre une partie**, et tape le code.
+3. Chaque joueur choisit son héros et son arme sur son téléphone, puis la partie commence. Les règles sont celles de la coop locale.
+
+Fonctionnement :
+
+- Le téléphone 1 fait tourner la partie. Il envoie l'état du jeu au téléphone 2 environ 20 fois par seconde.
+- Le téléphone 2 envoie seulement ses commandes.
+- La liaison est directe entre les deux appareils (WebRTC, avec la bibliothèque PeerJS). Le service public de PeerJS (0.peerjs.com) ne sert qu'à mettre les deux téléphones en relation : il voit leurs adresses IP, pas la partie. Si la liaison directe échoue, les relais TURN de PeerJS prennent le relais, par exemple sur certains réseaux mobiles.
+- Si un téléphone ne donne plus de nouvelles pendant 6 secondes, la partie continue en solo sur le téléphone 1. Sur le téléphone 2, un message invite à revenir au menu.
+- Il y a un léger décalage sur le téléphone 2, surtout en 4G/5G. Les bruitages se jouent sur le téléphone 1 ; le téléphone 2 a la musique et les jingles.
+
+![Deux téléphones](shots/12-deux-telephones.png)
+
 ## Héros
 
 Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munitions doublées), Kiko (super saut), Orion (épée), Octo (aimant et bonus doublés).
@@ -116,6 +134,7 @@ js/
   input.js            clavier et boutons tactiles
   gamepad.js          manette (API Gamepad)
   i18n.js             langues et traductions
+  net.js              jeu sur 2 téléphones (WebRTC)
   render/
     canvas.js         canevas et adaptation à l'écran
     world.js          dessin du décor et du niveau
@@ -125,8 +144,9 @@ js/
     screens.js        écrans titre, fin de niveau, game over, enchaînement
     choosers.js       choix du héros et de l'arme
     scores.js         meilleurs scores
-    qr.js             QR code de l'écran d'accueil
+    qr.js             QR codes (écran d'accueil, jeu sur 2 téléphones)
   vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)
+  vendor/peerjs.min.js  PeerJS 1.5.5, liaison WebRTC (licence MIT, voir peerjs.LICENSE)
 ```
 
 Toutes les données de la partie vivent dans l'objet `S` de `state.js` ; les modules le lisent et le modifient. Pour ajouter un héros ou une arme, on commence par `config.js`, puis on ajoute son dessin dans `render/sprites.js`.
@@ -137,6 +157,6 @@ Voir le dossier `shots/`.
 
 ## Notes techniques
 
-- HTML5 Canvas et JavaScript (modules ES), sans compilation ; seule bibliothèque : le générateur de QR code. Niveaux générés à partir d'une graine.
+- HTML5 Canvas et JavaScript (modules ES), sans compilation ; bibliothèques : le générateur de QR code et PeerJS (chargé seulement pour le jeu sur 2 téléphones). Niveaux générés à partir d'une graine.
 - Musique et sons synthétisés en direct avec WebAudio.
 - Les meilleurs scores utilisent la base de données des artifacts Claude quand elle est disponible, sinon le `localStorage` du navigateur.

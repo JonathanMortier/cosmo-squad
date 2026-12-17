@@ -3,7 +3,8 @@ import { HEROES, WPN, STEP, BETA } from './config.js';
 import { S, setHero } from './state.js';
 import { buildLevel } from './level.js';
 import { newPlayer } from './player.js';
-import { update, camera } from './game.js';
+import { update, updateGuest, camera } from './game.js';
+import { netFrame } from './net.js';
 import { initAudioUI } from './audio.js';
 import { initInput } from './input.js';
 import { initGamepad, pollGamepad } from './gamepad.js';
@@ -12,7 +13,7 @@ import { initCanvas, resize } from './render/canvas.js';
 import { draw } from './render/world.js';
 import { initChoosers } from './ui/choosers.js';
 import { initScores } from './ui/scores.js';
-import { initScreens, showTitle, startLevel } from './ui/screens.js';
+import { initScreens, showTitle, startLevel, joinMenu } from './ui/screens.js';
 
 // Boucle : simulation à pas fixe (1/120 s), dessin à chaque image de l'écran.
 let last = 0, acc = 0;
@@ -20,7 +21,9 @@ function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0);
   last = ts; acc += dt;
   pollGamepad();
-  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  if (S.net === 'guest') { updateGuest(dt); acc = 0; } // téléphone 2 : la partie vient du téléphone 1
+  else while (acc >= STEP) { update(STEP); acc -= STEP; }
+  netFrame(dt);
   camera(dt); draw();
   requestAnimationFrame(loop);
 }
@@ -34,6 +37,9 @@ function start(d) {
     S.score = d.score | 0; S.coinN = d.coins | 0; S.lives = d.lives || 3; S.ammo = d.ammo | 0;
     startLevel(d.level | 0);
   } else showTitle();
+  // ouvert depuis le QR code d'une partie à 2 téléphones : on la rejoint
+  const code = new URLSearchParams(location.search).get('join');
+  if (code) joinMenu(code);
   requestAnimationFrame(loop);
 }
 
