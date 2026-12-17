@@ -52,6 +52,8 @@ export const WORLDS = [
   {name:'Vaisseau-mère', sky:['#0a0210','#2a0a3a','#5a1060'], hills:['#2c0c3a','#40124e'], top:'#ff9de0', top2:'#d060b0', body:'#5a2a6a', crater:'#40204e', rock:['#4a1a5a','#6a2a7a','#300c3c'], planet:'#ff7a1a'}
 ];
 
+WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
+
 // Version bêta : même code, servi depuis le dossier /beta/ du site.
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 
@@ -63,5 +65,6 @@ export const KEYS = {
   hero2: PREFIX + 'hero2',
   weapon2: PREFIX + 'wpn2',
   audio: PREFIX + 'audio',
+  lang: PREFIX + 'lang',
   scores: PREFIX + 'hs'
 };

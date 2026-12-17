@@ -29,16 +29,20 @@ export function buildLevel(n) {
   const pillar = (x, h) => fill(x, x, 12 - h, 11, 'R');
   const coin = (x, y, k = 1) => { for (let i = 0; i < k; i++) S.coins.push({ x: (x + i) * T + 16, y: y * T + 16, t: R() * 6 }); };
   // Bloc à frapper : pièce (« ? ») ou, dès le niveau 2, parfois une caisse de munitions (« ! »)
-  const q = (x, y) => grid[y][x] = n >= 2 && R() < .12 ? '!' : '?';
+  // (les caisses se font plus rares avec les niveaux)
+  const pCrate = Math.max(.06, .12 - Math.max(0, n - 10) * .003);
+  const q = (x, y) => grid[y][x] = n >= 2 && R() < pCrate ? '!' : '?';
 
-  // Difficulté : sbires plus rapides, et blindés (2 coups) à partir du niveau 3
-  const spd = Math.min(135, 55 + n * 5), armor = n >= 3 ? Math.min(.55, (n - 2) * .06) : 0;
-  // Au sol : Glorb marcheur, ou (selon le niveau) Glorb ressort ou Glorb cracheur
-  const pBounce = n >= 3 ? Math.min(.25, .1 + (n - 3) * .025) : 0;
-  const pSpit = n >= 4 ? Math.min(.22, .08 + (n - 4) * .025) : 0;
+  // ---------- Difficulté progressive (voir aussi difficulty() plus bas) ----------
+  // sbires plus rapides, plus souvent blindés (2 coups), plus de ressorts, de cracheurs et de chasseurs
+  const spd = Math.min(175, 55 + n * 5), armor = n >= 3 ? Math.min(.7, (n - 2) * .05) : 0;
+  const pBounce = n >= 3 ? Math.min(.3, .1 + (n - 3) * .02) : 0;
+  const pSpit = n >= 4 ? Math.min(.3, .08 + (n - 4) * .02) : 0;
+  const pHunt = n >= 8 ? Math.min(.5, .12 + (n - 8) * .025) : 0; // Glorb chasseur : fonce vers le joueur
   const foe = x => {
     const e = { kind: 'walk', x: x * T + 3, y: 11 * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false,
       hp: R() < armor ? 2 : 1, spd: spd * (.85 + R() * .3) };
+    if (pHunt && R() < pHunt) e.hunt = true;
     if (n >= 3) {
       const r = R();
       if (r < pBounce) Object.assign(e, { kind: 'bounce', hp: 1, y: 11 * T + 2, h: 30, squash: 0 });
@@ -49,7 +53,7 @@ export function buildLevel(n) {
   // En l'air : Glorb ailé qui patrouille en ondulant
   const pFly = Math.min(.6, .2 + n * .04);
   const flyer = (x, y) => S.enemies.push({ kind: 'fly', x: x * T + 3, y: y * T + 4, x0: x * T + 3, y0: y * T + 4, w: 26, h: 24, vx: 0, vy: 0,
-    dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .7, ph: R() * 6, amp: 22 + R() * 18 });
+    dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .7, ph: R() * 6, amp: 22 + R() * (18 + Math.min(24, n)) });
 
   if (isBoss) {
     ground(0, COLS - 1); plat(8, 8, 4); plat(34, 8, 4); plat(19, 5, 7); coin(19, 4, 7);
@@ -65,7 +69,7 @@ export function buildLevel(n) {
 
   ground(0, 12); coin(6, 9, 3);
   let x = 13, cp = false;
-  const maxFoes = Math.min(4, 1 + Math.floor(n / 3)), maxGap = Math.min(4, 2 + Math.floor(n / 4));
+  const maxFoes = Math.min(6, 1 + Math.floor(n / 3)), maxGap = Math.min(5, 2 + Math.floor(n / 4));
   while (x < COLS - 24) {
     // Point de sauvegarde au milieu du niveau
     if (!cp && x > COLS / 2) { ground(x, x + 5); S.checkpoint = { x: (x + 2) * T, hit: false }; x += 6; cp = true; continue; }
@@ -117,3 +121,6 @@ export function buildLevel(n) {
   ground(x, COLS - 1); pillar(COLS - 16, 1); pillar(COLS - 15, 2); pillar(COLS - 14, 3); coin(COLS - 15, 7, 2);
   S.rocket = { x: (COLS - 9) * T, y: 12 * T - 150, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: true };
 }
+
+// Niveau de difficulté affiché (1 à 5 étoiles) : une étoile de plus à chaque monde.
+export const difficulty = n => Math.min(5, 1 + Math.floor((n - 1) / 5));

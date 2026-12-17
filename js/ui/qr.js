@@ -1,6 +1,7 @@
 // QR code de l'écran d'accueil : permet d'ouvrir le jeu sur un téléphone.
 import qrcode from '../vendor/qrcode.mjs';
 import { $ } from '../utils.js';
+import { t, onLang } from '../i18n.js';
 
 // Adresse publique du jeu (GitHub Pages)
 const SITE = 'https://jonathanmortier.github.io/cosmo-squad/';
@@ -28,7 +29,8 @@ function build() {
   x.fillStyle = '#0d0a24';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
     if (qr.isDark(r, k)) x.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
-  c.setAttribute('aria-label', 'QR code vers ' + url);
+  c.setAttribute('aria-label', t('qrTo', url));
+  onLang(() => c.setAttribute('aria-label', t('qrTo', url)));
   $('qr').title = url;
   built = true;
 }

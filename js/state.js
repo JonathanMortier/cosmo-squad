@@ -37,7 +37,8 @@ export const S = {
   view: { w: 800, h: 448, s: 1 },
 
   // Temps et effets
-  t: 0, timer: 0, winT: 0, shake: 0, banner: null,
+  t: 0, timer: 0, total: 0, winT: 0, // timer : chrono du niveau ; total : temps de la partie
+  shake: 0, banner: null,
   overAt: 0, // moment d'affichage du dernier écran (anti double appui)
   seen: new Set() // types de sbires déjà annoncés
 };

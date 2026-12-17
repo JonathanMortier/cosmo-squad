@@ -7,6 +7,7 @@ import { update, camera } from './game.js';
 import { initAudioUI } from './audio.js';
 import { initInput } from './input.js';
 import { initGamepad, pollGamepad } from './gamepad.js';
+import { t, onLang, initLang } from './i18n.js';
 import { initCanvas, resize } from './render/canvas.js';
 import { draw } from './render/world.js';
 import { initChoosers } from './ui/choosers.js';
@@ -38,11 +39,13 @@ function start(d) {
 
 // Badge « BÊTA » quand le jeu tourne depuis /beta/
 if (BETA) {
-  const b = document.createElement('span'); b.className = 'beta'; b.textContent = 'Bêta';
+  const b = document.createElement('span'); b.className = 'beta'; b.dataset.i18n = 'beta';
   document.querySelector('h1').append(b);
-  document.title = 'Cosmo Squad (bêta)';
+  const title = () => { document.title = t('docBeta'); };
+  title(); onLang(title);
 }
 
+initLang();
 initAudioUI();
 initInput(); initGamepad();
 initCanvas();

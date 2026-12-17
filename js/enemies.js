@@ -7,6 +7,7 @@ import { keys } from './input.js';
 import { move, burst, say } from './physics.js';
 import { snd } from './audio.js';
 import { hurt, damageFoe, hitBoss } from './combat.js';
+import { t } from './i18n.js';
 
 // Déplacement des sbires (une fois par image, quel que soit le nombre de joueurs).
 export function updateEnemies(dt) {
@@ -39,10 +40,12 @@ export function foeContact() {
 
 // Première rencontre avec un nouveau type de sbire : son nom s'affiche au-dessus de lui.
 function announce(e) {
-  const k = e.kind || 'walk';
+  const k = e.kind === 'walk' && e.hunt ? 'hunt' : e.kind || 'walk';
   if (k === 'walk' || S.seen.has(k)) return;
   S.seen.add(k);
-  say(e.x + 13, e.y - 26, 'NOUVEAU : ' + FOES[k].n.toUpperCase(), FOES[k].col);
+  const up = S.texts.filter(x => x.ann).length * 18; // plusieurs annonces à la fois : empilées
+  say(e.x + 13, e.y - 26 - up, t('newFoe') + t('foes')[k].toUpperCase(), k === 'hunt' ? '#ff3b5c' : FOES[k].col);
+  S.texts[S.texts.length - 1].ann = true;
 }
 
 // Y a-t-il du vide devant ce sbire ?
@@ -52,11 +55,20 @@ function edgeAhead(e) {
 }
 
 // Glorb marcheur : avance, fait demi-tour contre un mur ou au bord du vide.
+// Glorb chasseur (yeux rouges, dès le niveau 8) : repère le joueur proche et fonce vers lui,
+// sans sauter dans le vide.
 function walk(e, dt, speed = 1) {
-  e.vx = e.dir * e.spd * speed; e.vy += G * dt;
+  let chase = false;
+  if (e.hunt && e.kind !== 'spit') {
+    const p = nearest(e.x), dx = p.x + 10 - (e.x + 13);
+    chase = Math.abs(dx) < 260 && Math.abs(p.y - e.y) < 90;
+    if (chase) e.dir = Math.sign(dx) || e.dir;
+  }
+  e.vx = e.dir * (chase ? Math.min(220, e.spd * 1.45) : e.spd * speed); e.vy += G * dt; // un chasseur reste moins rapide que les héros
+  if (chase && e.on && edgeAhead(e)) e.vx = 0; // attend au bord
   const r = move(e, dt);
   if (r.wall) e.dir *= -1;
-  else if (e.on && edgeAhead(e)) e.dir *= -1;
+  else if (!chase && e.on && edgeAhead(e)) e.dir *= -1;
 }
 
 // Glorb ailé : vole sans gravité, ondule de haut en bas, patrouille sur 4 cases de part et d'autre.

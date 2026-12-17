@@ -28,6 +28,25 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 
 La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
+## Langues
+
+Le bouton drapeau, en haut à droite, change la langue du jeu : français, anglais, italien, allemand ou espagnol (touche <kbd>L</kbd> pour passer à la suivante). Au premier lancement, le jeu prend la langue du navigateur. Tous les textes sont dans `js/i18n.js`.
+
+## Difficulté progressive
+
+Chaque niveau est un peu plus dur que le précédent, et la bannière de début de niveau affiche la difficulté (1 à 5 étoiles, une de plus à chaque monde) :
+
+- niveaux plus longs, trous plus larges ;
+- sbires plus nombreux (jusqu'à 6 par zone), plus rapides et plus souvent blindés ;
+- plus de Glorbs ressorts, cracheurs et ailés, qui ondulent plus haut ;
+- dès le niveau 8, des **Glorbs chasseurs** (œil rouge) foncent vers le joueur proche, sans sauter dans le vide ;
+- caisses de munitions et bonus lâchés un peu plus rares ;
+- boss plus résistants, plus rapides et qui tirent plus souvent.
+
+## Chronomètre
+
+Un chronomètre tourne pendant chaque niveau (en haut, à côté du score). Plus on finit vite, plus le bonus en entrant dans la fusée est grand. L'écran de fin de niveau rappelle le temps du niveau. Au game over, le temps total de la partie s'affiche avec le score et il est enregistré dans le tableau des meilleurs scores.
+
 ## Jouer à 2 (coop locale)
 
 Sur l'écran titre, choisis **Jouer à 2** (touche <kbd>2</kbd>, ou <kbd>Y</kbd> à la manette).
@@ -55,6 +74,7 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 | Glorb ailé (bleu) | 2 | Vole en ondulant au-dessus des trous et des plateformes | 250 |
 | Glorb ressort (rose) | 3 | Rebondit sans arrêt sur son ressort | 250 |
 | Glorb cracheur (orange) | 4 | S'arrête, se charge, puis crache des boules de feu qui rebondissent 3 fois | 300 |
+| Glorb chasseur (œil rouge) | 8 | Repère le joueur proche et fonce vers lui, mais s'arrête au bord du vide | 200 |
 | Méga-Glorb (boss) | 5, 10, 15… | Saute, tire du plasma, appelle des renforts | 5 000 × numéro |
 
 Chaque nouveau monstre est présenté par son nom la première fois qu'on le croise. Plus on avance, plus ils sont nombreux. L'épée d'Orion renvoie les boules de feu, et les bombes les éteignent.
@@ -95,6 +115,7 @@ js/
   audio.js            musique et sons (WebAudio)
   input.js            clavier et boutons tactiles
   gamepad.js          manette (API Gamepad)
+  i18n.js             langues et traductions
   render/
     canvas.js         canevas et adaptation à l'écran
     world.js          dessin du décor et du niveau

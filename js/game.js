@@ -9,6 +9,7 @@ import { updatePlayer, newPlayer } from './player.js';
 import { updateBullets } from './weapons.js';
 import { updateEnemies, updateBoss, updatePlasma, foeContact, bossContact, plasmaContact } from './enemies.js';
 import { showWin } from './ui/screens.js';
+import { t } from './i18n.js';
 
 export function update(dt) {
   S.t += dt;
@@ -19,7 +20,7 @@ export function update(dt) {
 
   if (S.state === 'win') { updateWin(dt); return; }
   if (S.state !== 'play') return;
-  S.timer += dt;
+  S.timer += dt; S.total += dt;
 
   respawn(dt);
   each(() => updatePlayer(dt));
@@ -118,7 +119,7 @@ function updateCoins(dt) {
     if (Math.abs(p.x + 10 - c.x) < 20 && Math.abs(p.y + 15 - c.y) < 24) {
       S.coins.splice(i, 1); S.coinN++; S.score += 50;
       snd(1100, .1, 'square', 1600, .05); burst(c.x, c.y, '#ffd34d', 6, 90);
-      if (S.coinN % 100 === 0) { S.lives = Math.min(9, S.lives + 1); JINGLES.life(); say(c.x, c.y - 20, '+1 VIE', '#5cf2c8'); }
+      if (S.coinN % 100 === 0) { S.lives = Math.min(9, S.lives + 1); JINGLES.life(); say(c.x, c.y - 20, t('life'), '#5cf2c8'); }
     }
   }
 }
@@ -137,9 +138,9 @@ function pickItems() {
       if (it.type === 'gun') {
         const w = WPN[S.wpn];
         S.ammo = Math.min(w.max, S.ammo + w.refill);
-        say(it.x + 10, it.y, '+' + w.refill + ' ' + w.n.toUpperCase(), w.col); JINGLES.power();
+        say(it.x + 10, it.y, '+' + w.refill + ' ' + t('weapons')[S.wpn][0].toUpperCase(), w.col); JINGLES.power();
       } else if (it.type === 'life') {
-        S.lives = Math.min(9, S.lives + 1); say(it.x + 10, it.y, '+1 VIE', '#ff6b8a'); JINGLES.life();
+        S.lives = Math.min(9, S.lives + 1); say(it.x + 10, it.y, t('life'), '#ff6b8a'); JINGLES.life();
       } else {
         S.score += 500; say(it.x + 10, it.y, '+500', '#ffd34d'); snd(880, .25, 'square', 1760, .06);
       }
@@ -152,7 +153,7 @@ function checkCheckpoint() {
   const cp = S.checkpoint;
   if (cp && !cp.hit && S.p.x > cp.x - 10) {
     cp.hit = true; JINGLES.check();
-    burst(cp.x + 8, 12 * T - 64, '#5cf2c8', 16, 160); say(cp.x + 8, 12 * T - 80, 'SAUVEGARDE', '#5cf2c8');
+    burst(cp.x + 8, 12 * T - 64, '#5cf2c8', 16, 160); say(cp.x + 8, 12 * T - 80, t('checkpoint'), '#5cf2c8');
   }
 }
 

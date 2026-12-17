@@ -6,6 +6,7 @@ import { solid } from '../level.js';
 import { ctx, rr, dpr } from './canvas.js';
 import { drawHero, drawGlorb, drawFlyer, drawBouncer, drawSpitter, drawFireball, drawWeapon } from './sprites.js';
 import { hud } from './hud.js';
+import { t } from '../i18n.js';
 
 // Trois couches d'étoiles pour la parallaxe
 const stars = [[], [], []];
@@ -80,7 +81,7 @@ function drawPlayer(q,i){
   if(S.coop){ // repère J1 / J2
     const y=-30+Math.sin(S.t*4+i*2)*2;
     ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='bottom';
-    ctx.fillStyle='#000a';ctx.fillText('J'+(i+1),1,y-5);ctx.fillStyle=PCOL[i];ctx.fillText('J'+(i+1),0,y-6);
+    ctx.fillStyle='#000a';const lb=t('p')+(i+1);ctx.fillText(lb,1,y-5);ctx.fillStyle=PCOL[i];ctx.fillText(lb,0,y-6);
     ctx.beginPath();ctx.moveTo(-4,y-3);ctx.lineTo(4,y-3);ctx.lineTo(0,y+1);ctx.fill();
   }
   ctx.scale(p.face,1);
@@ -93,7 +94,7 @@ function drawFoe(e){
   if(e.kind==='fly')drawFlyer(ctx,e);
   else if(e.kind==='bounce')drawBouncer(ctx,e);
   else if(e.kind==='spit')drawSpitter(ctx,e);
-  else drawGlorb(ctx,e.dir,e.x,{armored:e.hp>1});
+  else drawGlorb(ctx,e.dir,e.x,{armored:e.hp>1,angry:!!e.hunt});
   ctx.restore();
 }
 function drawBoss(){
@@ -123,7 +124,7 @@ function drawRocket(){
   ctx.fillStyle='#5ee6ff';ctx.fillRect(26,52,5,4);
   ctx.fillStyle='#c8c3e0';ctx.fillRect(14,100,36,4);ctx.fillRect(18,140,28,10);
   ctx.restore();
-  if(S.state==='play'&&S.rocket.y>=S.rocket.ty){ctx.fillStyle='#ffffffcc';ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('ARRIVÉE',x+32,y-12+Math.sin(S.t*3)*3)}
+  if(S.state==='play'&&S.rocket.y>=S.rocket.ty){ctx.fillStyle='#ffffffcc';ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(t('arrival'),x+32,y-12+Math.sin(S.t*3)*3)}
 }
 
 function drawCheckpoint(){

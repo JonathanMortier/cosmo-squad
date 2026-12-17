@@ -12,6 +12,7 @@
 import { S } from './state.js';
 import { $ } from './utils.js';
 import { keysOf, press } from './input.js';
+import { t } from './i18n.js';
 
 // Boutons de la disposition standard (manette Xbox)
 const A = 0, B = 1, X = 2, Y = 3, RT = 7, VIEW = 8, START = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
@@ -140,12 +141,12 @@ function toast(text) {
 export function initGamepad() {
   addEventListener('gamepadconnected', e => {
     document.body.classList.add('pad');
-    toast('🎮 Manette connectée');
+    toast(t('padOn'));
     if (e.gamepad) console.info('Manette :', e.gamepad.id);
   });
   addEventListener('gamepaddisconnected', () => {
     if (!connected().length) document.body.classList.remove('pad');
     release();
-    toast('Manette déconnectée');
+    toast(t('padOff'));
   });
 }

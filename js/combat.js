@@ -5,6 +5,7 @@ import { burst, say } from './physics.js';
 import { snd, boom, music, JINGLES } from './audio.js';
 import { newPlayer } from './player.js';
 import { gameOver } from './ui/screens.js';
+import { t } from './i18n.js';
 
 // Le joueur est touché (fall = tombé dans le vide : le bouclier ne protège pas).
 export function hurt(fall) {
@@ -12,7 +13,7 @@ export function hurt(fall) {
   if (p.inv > 0 && !fall) return;
   if (!fall && H.shield && p.shield) {
     p.shield = false; p.shT = 8; p.inv = 1.2; S.shake = .2;
-    burst(p.x + 10, p.y + 15, '#5cf2c8', 18, 200); snd(700, .25, 'square', 200, .07); say(p.x + 10, p.y - 10, 'BOUCLIER !', '#5cf2c8');
+    burst(p.x + 10, p.y + 15, '#5cf2c8', 18, 200); snd(700, .25, 'square', 200, .07); say(p.x + 10, p.y - 10, t('shield'), '#5cf2c8');
     return;
   }
   for (const [cx, cy] of S.crates) S.grid[cy][cx] = '!'; // les caisses du boss reviennent
@@ -22,7 +23,7 @@ export function hurt(fall) {
   if (S.coop) { // en coop : le joueur revient près de son coéquipier, ou attend une vie
     p.hidden = true;
     if (S.lives > 0) S.pl.wait = 1.2;
-    else { S.pl.out = true; say(p.x + 10, p.y - 10, 'J' + (S.cur + 1) + ' ÉLIMINÉ', '#ff6b8a'); }
+    else { S.pl.out = true; say(p.x + 10, p.y - 10, t('p') + (S.cur + 1) + ' ' + t('out'), '#ff6b8a'); }
     if (!alive().length && S.players.every(q => q.out)) gameOver();
     return;
   }
@@ -32,7 +33,8 @@ export function hurt(fall) {
 
 // Bonus aléatoire : 35 % de chance (70 % avec Octo) → arme, points ou vie.
 function dropFrom(x, y) {
-  if (Math.random() > (S.H.magnet ? .7 : .35)) return;
+  const base = Math.max(.22, .35 - Math.max(0, S.level - 10) * .006); // plus rares au fil des niveaux
+  if (Math.random() > (S.H.magnet ? base * 2 : base)) return;
   const r = Math.random(), type = r < .45 ? 'gun' : r < .78 ? 'pts' : 'life';
   S.items.push({ x: x - 10, y: y - 14, w: 20, h: 20, vx: (Math.random() - .5) * 80, vy: -340, t: 0, type, on: false });
 }

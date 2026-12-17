@@ -2,6 +2,7 @@
 import { KEYS } from './config.js';
 import { S } from './state.js';
 import { rng, loadInt, save, $ } from './utils.js';
+import { t, onLang } from './i18n.js';
 
 let ac = null, master, musG, sfxG, leadBus, noiseBuf, cur = null, wantSong = null;
 let audioMode = loadInt(KEYS.audio, 0, 2, 2); // 2 = musique + sons, 1 = sons seuls, 0 = muet
@@ -23,9 +24,9 @@ function applyVol() {
   }
   const b = $('sndb');
   if (!b) return;
-  const lab = ['Muet', 'Sons seuls', 'Musique et sons'][audioMode];
-  b.setAttribute('aria-label', 'Son : ' + lab + ' (touche M)');
-  b.title = 'Son : ' + lab + ' (touche M)';
+  const lab = t(['mute', 'sfx', 'all'][audioMode]);
+  b.setAttribute('aria-label', t('sound', lab));
+  b.title = t('sound', lab);
   b.dataset.m = audioMode;
   b.querySelector('span').textContent = lab;
 }
@@ -60,7 +61,7 @@ function initAudio() {
 export function initAudioUI() {
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, initAudio, { capture: true, passive: true });
   $('sndb').addEventListener('click', cycleAudio);
-  applyVol();
+  applyVol(); onLang(applyVol);
   // coupe le son quand l'onglet est caché
   document.addEventListener('visibilitychange', () => {
     if (!ac) return;
