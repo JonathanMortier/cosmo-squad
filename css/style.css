@@ -124,3 +124,8 @@ body.touch #qr{display:none}
 #jf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 #jf label{flex-basis:100%}
 #jc{font:20px 'Press Start 2P',monospace;text-transform:uppercase;width:7em;text-align:center;padding:12px;border-radius:12px;border:2px solid #5a4fb0;background:#120d33;color:#fff;letter-spacing:4px}
+/* jeu à 2 téléphones : bouton Annuler toujours visible en haut de l'écran */
+#netx{position:absolute;top:10px;left:10px;z-index:6;font:400 14px Bungee,sans-serif;color:#fff;background:#2a2160;border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:40px;cursor:pointer}
+#netx:active{transform:translateY(2px)}
+#netx:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#msg.netm{padding-top:62px}

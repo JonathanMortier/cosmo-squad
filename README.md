@@ -75,6 +75,8 @@ Fonctionnement :
 - Le téléphone 1 fait tourner la partie. Il envoie l'état du jeu au téléphone 2 environ 20 fois par seconde.
 - Le téléphone 2 envoie seulement ses commandes.
 - La liaison est directe entre les deux appareils (WebRTC, avec la bibliothèque PeerJS). Le service public de PeerJS (0.peerjs.com) ne sert qu'à mettre les deux téléphones en relation : il voit leurs adresses IP, pas la partie. Si la liaison directe échoue, les relais TURN de PeerJS prennent le relais, par exemple sur certains réseaux mobiles.
+- Le bouton **Annuler** (en haut à gauche, ou <kbd>Échap</kbd>) ramène à l'écran titre à tout moment.
+- Si les deux appareils n'arrivent pas à se relier en 20 secondes, un message le dit ; le téléphone 2 peut réessayer avec le même code.
 - Si un téléphone ne donne plus de nouvelles pendant 6 secondes, la partie continue en solo sur le téléphone 1. Sur le téléphone 2, un message invite à revenir au menu.
 - Il y a un léger décalage sur le téléphone 2, surtout en 4G/5G. Les bruitages se jouent sur le téléphone 1 ; le téléphone 2 a la musique et les jingles.
 

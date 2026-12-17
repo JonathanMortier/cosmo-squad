@@ -13,7 +13,7 @@ import { showQR, drawQR, gameUrl } from './qr.js';
 
 const msg = $('msg'), mt = $('mt'), mp = $('mp'), mb = $('mb'), mb2 = $('mb2'), mb3 = $('mb3'), mb4 = $('mb4');
 const hf = $('hf'), nm = $('nm'), hsw = $('hsw'), hsnote = $('hsnote');
-const netw = $('netw'), netqr = $('netqr'), netcode = $('netcode'), netst = $('netst'), jf = $('jf'), jc = $('jc');
+const netx = $('netx'), netw = $('netw'), netqr = $('netqr'), netcode = $('netcode'), netst = $('netst'), jf = $('jf'), jc = $('jc');
 let action = newGame;  // action du bouton principal
 let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 
@@ -95,7 +95,24 @@ function overlay(title, text, btn, fn, showHS, b2 = null) {
   action = fn; hf.hidden = true; hsnote.hidden = true; netw.hidden = true;
   hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0;
   hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
+  showCancel(null);
   S.overAt = performance.now();
+}
+
+// Bouton « Annuler » / « Quitter la partie » des écrans à 2 téléphones, en haut à gauche :
+// toujours visible, même quand le QR code pousse les autres boutons hors de l'écran du téléphone
+let cancelKey = null, cancelFn = null;
+function showCancel(k, fn = leaveNet) {
+  cancelKey = k; cancelFn = k ? fn : null;
+  netx.hidden = !k; msg.classList.toggle('netm', !!k);
+  if (k) netx.textContent = '✕ ' + t(k);
+}
+onLang(() => { if (cancelKey) netx.textContent = '✕ ' + t(cancelKey); });
+
+// Abandonne le jeu à 2 téléphones et revient à l'écran titre
+function leaveNet() {
+  if (location.search) history.replaceState(null, '', location.pathname); // retire ?join=CODE
+  showTitle();
 }
 
 export function showTitle() {
@@ -136,8 +153,9 @@ onLang(() => { if (netKey) netStatus(netKey, netArg); });
 // Téléphone 1 : crée la partie, affiche le QR code et le code à taper
 function netMenu() {
   S.state = 'net';
-  overlay(() => t('netTitle'), () => t('netHostText'), 'back', showTitle, false,
+  overlay(() => t('netTitle'), () => t('netHostText'), null, null, false,
     { k: 'netJoinBtn', key: 'J', fn: () => joinMenu() });
+  showCancel('cancel');
   netw.hidden = false; jf.hidden = true; netqr.hidden = true; netcode.textContent = '';
   hostGame();
 }
@@ -145,7 +163,8 @@ function netMenu() {
 // Téléphone 2 : saisie du code (ou code venu du QR code)
 export function joinMenu(code = '') {
   S.state = 'net';
-  overlay(() => t('netJoinTitle'), () => t('netJoinText'), 'back', showTitle, false);
+  overlay(() => t('netJoinTitle'), () => t('netJoinText'), null, null, false);
+  showCancel('cancel');
   netw.hidden = false; jf.hidden = false; netqr.hidden = true; netcode.textContent = ''; netst.textContent = '';
   jc.value = code;
   if (code) joinGame(code);
@@ -174,6 +193,7 @@ export function netConnected(mode) {
 export function netWait(key, title = 'netTitle') {
   S.state = 'wait';
   overlay(() => t(title), () => t(key), null, null, false);
+  showCancel('quit');
 }
 
 // Téléphone 2 : fin de niveau ou game over décidés sur le téléphone 1
@@ -185,6 +205,7 @@ export function netGuestScreen(m) {
     music(null); JINGLES.over();
     overlay(() => t('gameOver'), () => t('scoreLevel', num(m.s), m.n) + ' · ' + t('timeIs', clock(m.tot)) + ' · ' + t('waitHost'), null, null, false);
   }
+  showCancel('quit');
 }
 
 // Connexion perdue
@@ -204,6 +225,7 @@ export function initScreens() {
   mb4.addEventListener('click', () => netMenu());
   mb2.addEventListener('click', () => second && second.fn());
   mb.addEventListener('click', () => action && action());
+  netx.addEventListener('click', () => cancelFn && cancelFn());
 
   hf.addEventListener('submit', async e => {
     e.preventDefault();
@@ -226,6 +248,7 @@ export function initScreens() {
     if (e.code === 'KeyL' && !e.repeat) { nextLang(); return; }
     if (e.repeat) return;
     if (msg.hidden || performance.now() - S.overAt < 600) return;
+    if (cancelFn && (e.code === 'Escape' || ((e.code === 'Enter' || e.code === 'NumpadEnter') && mb.hidden))) { e.preventDefault(); netx.click(); return; } // Échap (ou A à la manette) : annuler
     if ((e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !mb.hidden) { e.preventDefault(); mb.click(); }
     else if (second && !mb2.hidden && e.code === 'Key' + second.key) { e.preventDefault(); mb2.click(); }
     else if ((e.code === 'Digit2' || e.code === 'Numpad2') && !mb3.hidden) { e.preventDefault(); mb3.click(); }

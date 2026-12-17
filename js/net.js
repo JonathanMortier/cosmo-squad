@@ -41,10 +41,22 @@ function loadLib() {
 }
 
 // Serveur de mise en relation : celui de PeerJS, ou un serveur local pour les tests (?peerhost=…)
+// Serveurs ICE : plusieurs STUN (adresse publique de chaque appareil) et les relais TURN de PeerJS
+// (quand la liaison directe est impossible). Les trouver tous les deux sur le même Wi-Fi ne suffit
+// pas toujours : certains navigateurs cachent l'adresse locale, et certaines box bloquent le retour.
+const ICE = { iceServers: [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+], sdpSemantics: 'unified-plan' };
 function opts() {
   const q = new URLSearchParams(location.search), h = q.get('peerhost');
-  return h ? { host: h, port: +q.get('peerport') || 9000, path: q.get('peerpath') || '/', secure: false } : {};
+  return h ? { host: h, port: +q.get('peerport') || 9000, path: q.get('peerpath') || '/', secure: false, config: ICE } : { config: ICE };
 }
+// Délai pour relier les deux appareils une fois le code trouvé
+const LINK_TIMEOUT = 20000;
+let linkTimer = 0;
+const clearLinkTimer = () => { clearTimeout(linkTimer); linkTimer = 0; };
 const idOf = code => 'cosmo-squad-' + (BETA ? 'beta-' : '') + code.toLowerCase();
 const newCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
 
@@ -58,9 +70,18 @@ export async function hostGame() {
   p.on('error', e => {
     if (peer !== p) return;
     if (e.type === 'unavailable-id') hostGame(); // code déjà pris : on en tire un autre
-    else if (!conn) netStatus('netError');
+    else if (!S.net) netStatus('netError');
   });
-  p.on('connection', c => { if (conn) { c.close(); return; } link(c, 'host'); });
+  p.on('connection', c => {
+    if (S.net) { c.close(); return; } // déjà en partie avec un autre téléphone
+    if (conn) try { conn.close(); } catch (e) {} // tentative précédente restée bloquée : on la remplace
+    netStatus('netLinking', code);
+    link(c, 'host');
+    clearLinkTimer();
+    linkTimer = setTimeout(() => { // la liaison n'aboutit pas : on attend un nouvel essai
+      if (peer === p && conn === c && !S.net) { conn = null; try { c.close(); } catch (e) {} netStatus('netFailHost', code); }
+    }, LINK_TIMEOUT);
+  });
 }
 
 // Téléphone 2 : rejoint la partie dont on a le code.
@@ -71,15 +92,30 @@ export async function joinGame(code) {
   netStatus('netConnecting');
   try { await loadLib(); } catch (e) { netStatus('netError'); return; }
   const p = peer = new Peer(opts());
-  p.on('open', () => { if (peer === p) link(p.connect(idOf(code), { reliable: true }), 'guest'); });
-  p.on('error', e => { if (peer === p && !conn) netStatus(e.type === 'peer-unavailable' ? 'netNotFound' : 'netError'); });
+  p.on('open', () => {
+    if (peer !== p) return;
+    netStatus('netLinking'); // serveur joint : on relie maintenant les deux appareils
+    link(p.connect(idOf(code), { reliable: true }), 'guest');
+    clearLinkTimer();
+    linkTimer = setTimeout(() => { if (peer === p && !S.net) { stop(); netStatus('netFail'); } }, LINK_TIMEOUT);
+  });
+  p.on('error', e => {
+    if (peer !== p || S.net) return;
+    clearLinkTimer();
+    netStatus(e.type === 'peer-unavailable' ? 'netNotFound' : 'netError');
+  });
 }
 
 function link(c, mode) {
   conn = c; seenJumps = seenShots = 0; lastIn = '';
-  c.on('open', () => { S.net = mode; lastRecv = performance.now(); netConnected(mode); });
+  c.on('open', () => { if (conn !== c) return; clearLinkTimer(); S.net = mode; lastRecv = performance.now(); netConnected(mode); });
   c.on('data', m => { lastRecv = performance.now(); try { (mode === 'host' ? onHostData : onGuestData)(m); } catch (e) { console.error(e); } });
-  const lost = () => { if (conn !== c) return; conn = null; const was = S.net; S.net = null; if (was) dropped(was); };
+  const lost = () => {
+    if (conn !== c) return;
+    conn = null; const was = S.net; S.net = null;
+    if (was) dropped(was);
+    else if (mode === 'guest') { clearLinkTimer(); netStatus('netFail'); } // refusée avant d'être ouverte
+  };
   c.on('close', lost); c.on('error', lost);
 }
 
@@ -88,6 +124,7 @@ addEventListener('pagehide', () => { if (conn) try { conn.close(); } catch (e) {
 
 // Arrête tout (retour au menu)
 export function stop() {
+  clearLinkTimer();
   const p = peer; peer = null; conn = null; S.net = null; pending = null;
   if (p) try { p.destroy(); } catch (e) {}
 }
