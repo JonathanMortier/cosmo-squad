@@ -147,8 +147,8 @@ export function gameOver() {
 
 // ---------- Jeu à 2 téléphones ----------
 
-let netKey = null, netArg = ''; // dernier état de connexion affiché (pour le changement de langue)
-onLang(() => { if (netKey) netStatus(netKey, netArg); });
+let netKey = null, netArg = '', netDetail = ''; // dernier état de connexion affiché (pour le changement de langue)
+onLang(() => { if (netKey) netStatus(netKey, netArg, netDetail); });
 
 // Téléphone 1 : crée la partie, affiche le QR code et le code à taper
 function netMenu() {
@@ -172,9 +172,10 @@ export function joinMenu(code = '') {
 }
 
 // Message d'état de la connexion ; avec le code de la partie, affiche aussi le QR code
-export function netStatus(key, code = '') {
-  netKey = key; netArg = code;
+export function netStatus(key, code = '', detail = '') {
+  netKey = key; netArg = code; netDetail = detail;
   netst.textContent = t(key);
+  if (detail) { const d = document.createElement('small'); d.className = 'diag'; d.textContent = detail; netst.append(d); } // détail technique
   if (code) {
     const url = gameUrl() + '?join=' + code;
     netcode.textContent = t('netCode', code);

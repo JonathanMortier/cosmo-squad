@@ -129,3 +129,4 @@ body.touch #qr{display:none}
 #netx:active{transform:translateY(2px)}
 #netx:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #msg.netm{padding-top:62px}
+#netst .diag{display:block;margin-top:6px;font:11px/1.4 ui-monospace,monospace;color:#8f7cff;user-select:text;-webkit-user-select:text}

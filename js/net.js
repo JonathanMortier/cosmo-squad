@@ -57,6 +57,20 @@ function opts() {
 const LINK_TIMEOUT = 20000;
 let linkTimer = 0;
 const clearLinkTimer = () => { clearTimeout(linkTimer); linkTimer = 0; };
+
+// Détail technique affiché quand la liaison échoue : réponse reçue ou non, état ICE,
+// types d'adresses trouvées de chaque côté (host : réseau local, srflx : adresse publique, relay : relais TURN)
+async function diag(c) {
+  const pc = c && c.peerConnection;
+  if (!pc) return 'pc: —';
+  const loc = new Set(), rem = new Set();
+  try { (await pc.getStats()).forEach(r => {
+    if (r.type === 'local-candidate') loc.add(r.candidateType);
+    if (r.type === 'remote-candidate') rem.add(r.candidateType);
+  }); } catch (e) {}
+  const l = [...loc].join('+') || '0', r = [...rem].join('+') || '0';
+  return 'sdp: ' + (pc.remoteDescription ? 'ok' : '—') + ' · ice: ' + pc.iceConnectionState + ' · local: ' + l + ' · distant: ' + r;
+}
 const idOf = code => 'cosmo-squad-' + (BETA ? 'beta-' : '') + code.toLowerCase();
 const newCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
 
@@ -79,7 +93,7 @@ export async function hostGame() {
     link(c, 'host');
     clearLinkTimer();
     linkTimer = setTimeout(() => { // la liaison n'aboutit pas : on attend un nouvel essai
-      if (peer === p && conn === c && !S.net) { conn = null; try { c.close(); } catch (e) {} netStatus('netFailHost', code); }
+      if (peer === p && conn === c && !S.net) diag(c).then(d => { conn = null; try { c.close(); } catch (e) {} netStatus('netFailHost', code, d); });
     }, LINK_TIMEOUT);
   });
 }
@@ -95,9 +109,10 @@ export async function joinGame(code) {
   p.on('open', () => {
     if (peer !== p) return;
     netStatus('netLinking'); // serveur joint : on relie maintenant les deux appareils
-    link(p.connect(idOf(code), { reliable: true }), 'guest');
+    const c = p.connect(idOf(code), { reliable: true });
+    link(c, 'guest');
     clearLinkTimer();
-    linkTimer = setTimeout(() => { if (peer === p && !S.net) { stop(); netStatus('netFail'); } }, LINK_TIMEOUT);
+    linkTimer = setTimeout(() => { if (peer === p && !S.net) diag(c).then(d => { if (peer !== p) return; stop(); netStatus('netFail', '', d); }); }, LINK_TIMEOUT);
   });
   p.on('error', e => {
     if (peer !== p || S.net) return;
