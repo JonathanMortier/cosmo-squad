@@ -28,6 +28,21 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 
 La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
+## Jouer à 2 (coop locale)
+
+Sur l'écran titre, choisis **Jouer à 2** (touche <kbd>2</kbd>, ou <kbd>Y</kbd> à la manette).
+
+- Le joueur 1 joue au clavier, le joueur 2 à la manette. Avec deux manettes, chacun prend la sienne.
+- Chaque joueur choisit son héros et son arme, et garde ses munitions.
+- Les vies (5 au départ) et le score sont communs.
+- Un joueur touché revient près de son coéquipier. S'il n'y a plus de vie, il est éliminé et revient dès que l'équipe en regagne une (bonus vie ou 100 pièces).
+- La partie s'arrête quand les deux joueurs sont éliminés.
+- La caméra suit les deux joueurs, qui doivent rester dans le même écran.
+- Le premier qui entre dans la fusée termine le niveau pour toute l'équipe.
+- Les boss ont 50 % de vie en plus.
+
+![Deux joueurs](shots/11-coop.png)
+
 ## Héros
 
 Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munitions doublées), Kiko (super saut), Orion (épée), Octo (aimant et bonus doublés).

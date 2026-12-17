@@ -1,5 +1,5 @@
 // Dessin du niveau : décor, cases, pièces, personnages, tirs et particules.
-import { T, ROWS, WPN } from '../config.js';
+import { T, ROWS, WPN, PCOL } from '../config.js';
 import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { solid } from '../level.js';
@@ -74,10 +74,17 @@ function drawCoin(c){
   ctx.fillStyle='#fff6c8';ctx.beginPath();ctx.ellipse(c.x-2*s,yy-2,3*s+.5,4,0,0,7);ctx.fill();
 }
 
-function drawPlayer(){
-  if(S.p.hidden)return;if(S.p.inv>0&&Math.floor(S.t*14)%2)return;
-  ctx.save();ctx.translate(Math.round(S.p.x+S.p.w/2),Math.round(S.p.y));ctx.scale(S.p.face,1);
-  drawHero(ctx,S.hero,{air:!S.p.on,ph:S.p.run*.06,ammo:S.ammo,shield:S.H.shield&&S.p.shield,glide:S.p.glide,slash:S.p.slash,dash:S.p.dash});
+function drawPlayer(q,i){
+  const p=q.p;if(!p||p.hidden)return;if(p.inv>0&&Math.floor(S.t*14)%2)return;
+  ctx.save();ctx.translate(Math.round(p.x+p.w/2),Math.round(p.y));
+  if(S.coop){ // repère J1 / J2
+    const y=-30+Math.sin(S.t*4+i*2)*2;
+    ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillStyle='#000a';ctx.fillText('J'+(i+1),1,y-5);ctx.fillStyle=PCOL[i];ctx.fillText('J'+(i+1),0,y-6);
+    ctx.beginPath();ctx.moveTo(-4,y-3);ctx.lineTo(4,y-3);ctx.lineTo(0,y+1);ctx.fill();
+  }
+  ctx.scale(p.face,1);
+  drawHero(ctx,q.hero,{air:!p.on,ph:p.run*.06,ammo:q.ammo,shield:q.H.shield&&p.shield,glide:p.glide,slash:p.slash,dash:p.dash});
   ctx.restore();
 }
 function drawFoe(e){
@@ -140,7 +147,7 @@ export function draw(){
   for(const it of S.items)drawItem(it);
   for(const e of S.enemies)if(e.x>S.cam.x-40&&e.x<S.cam.x+S.view.w+40)drawFoe(e);
   if(S.boss)drawBoss();
-  drawPlayer();
+  S.players.forEach((q,i)=>drawPlayer(q,i));
   for(const b of S.bullets){const c=WPN[b.k].col;ctx.fillStyle=c;
     if(b.k===2){ctx.fillRect(b.x-26,b.y-2,52,4);ctx.fillStyle='#fff';ctx.fillRect(b.x-26,b.y-.5,52,1)}
     else if(b.k===3){ctx.fillStyle='#2a2140';ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.fillStyle=Math.floor(S.t*12)%2?'#ffd34d':'#ff3b5c';ctx.beginPath();ctx.arc(b.x+3,b.y-7,2.5,0,7);ctx.fill()}

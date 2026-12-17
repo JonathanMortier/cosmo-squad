@@ -1,12 +1,13 @@
 // Boucle de mise à jour d'une image : effets, joueur, tirs, bonus, ennemis, fin de niveau.
 import { T, ROWS, G, WPN } from './config.js';
-import { S } from './state.js';
+import { S, alive } from './state.js';
+import { use } from './input.js';
 import { hit } from './utils.js';
 import { move, burst, say } from './physics.js';
 import { music, snd, JINGLES } from './audio.js';
-import { updatePlayer } from './player.js';
+import { updatePlayer, newPlayer } from './player.js';
 import { updateBullets } from './weapons.js';
-import { updateEnemies, updateBoss, updatePlasma } from './enemies.js';
+import { updateEnemies, updateBoss, updatePlasma, foeContact, bossContact, plasmaContact } from './enemies.js';
 import { showWin } from './ui/screens.js';
 
 export function update(dt) {
@@ -20,16 +21,58 @@ export function update(dt) {
   if (S.state !== 'play') return;
   S.timer += dt;
 
-  if (!updatePlayer(dt)) return;
+  respawn(dt);
+  each(() => updatePlayer(dt));
+  tether();
   updateBullets(dt);
-  updateCoins(dt);
-  updateItems(dt);
-  if (!updateEnemies(dt)) return;
+  moveItems(dt);
+  each(() => { updateCoins(dt); pickItems(); });
+  S.items = S.items.filter(it => it.t < 10);
+  updateEnemies(dt);
   if (S.boss) updateBoss(dt);
-  if (S.state !== 'play') return;
-  if (!updatePlasma(dt)) return;
-  checkCheckpoint();
-  checkRocket();
+  updatePlasma(dt);
+  each(() => foeContact() && bossContact() && plasmaContact());
+  each(() => { checkCheckpoint(); checkRocket(); });
+  use(0);
+}
+
+// Exécute fn pour chaque joueur en jeu (il devient le joueur courant).
+// S'arrête si la partie quitte l'état « play » (game over, victoire).
+function each(fn) {
+  for (let i = 0; i < S.players.length; i++) {
+    const q = S.players[i];
+    if (S.state !== 'play') break;
+    if (q.out || q.wait > 0 || !q.p || q.p.hidden) continue;
+    use(i); fn();
+  }
+  use(0);
+}
+
+// Coop : un joueur touché revient près de son coéquipier ; un joueur éliminé
+// revient dès que l'équipe regagne une vie.
+function respawn(dt) {
+  if (!S.coop) return;
+  S.players.forEach((q, i) => {
+    if (q.out && S.lives > 0) { q.out = false; q.wait = .6; S.lives--; }
+    if (q.wait <= 0 || (q.wait -= dt) > 0) return;
+    const mate = alive()[0];
+    if (mate && !mate.p.on) { q.wait = .05; return; } // attend que le coéquipier soit posé
+    use(i); newPlayer(); q.wait = 0;
+    if (mate) { S.p.x = mate.p.x; S.p.y = mate.p.y + mate.p.h - S.p.h; S.p.face = mate.p.face; }
+    S.p.inv = 2; burst(S.p.x + 10, S.p.y + 15, '#5cf2c8', 16, 160);
+    use(0);
+  });
+}
+
+// Coop : les deux joueurs doivent rester dans le même écran.
+function tether() {
+  const ps = alive().map(q => q.p);
+  if (ps.length < 2) return;
+  const max = S.view.w - 90;
+  const [l, r] = ps[0].x <= ps[1].x ? ps : [ps[1], ps[0]];
+  if (r.x - l.x <= max) return;
+  if (l.vx < 0 && !(r.vx > 0)) { l.x = r.x - max; l.vx = 0; }
+  else { r.x = l.x + max; r.vx = Math.min(0, r.vx); }
 }
 
 // Particules, textes flottants, rotation des pièces
@@ -80,13 +123,16 @@ function updateCoins(dt) {
   }
 }
 
-// Bonus ramassés : munitions de l'arme choisie, vie ou points
-function updateItems(dt) {
+function moveItems(dt) {
+  S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
+  for (const it of S.items) { it.t += dt; it.vy += G * dt; move(it, dt); if (it.on) it.vx *= .9; }
+}
+
+// Bonus ramassés par le joueur courant : munitions de son arme, vie ou points
+function pickItems() {
   const p = S.p;
   for (const it of S.items) {
-    it.t += dt; it.vy += G * dt; move(it, dt);
-    if (it.on) it.vx *= .9;
-    if (hit(p, it)) {
+    if (it.t < 10 && hit(p, it)) {
       it.t = 99;
       if (it.type === 'gun') {
         const w = WPN[S.wpn];
@@ -100,7 +146,6 @@ function updateItems(dt) {
       burst(it.x + 10, it.y + 10, '#fff', 12, 140);
     }
   }
-  S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
 }
 
 function checkCheckpoint() {
@@ -115,16 +160,18 @@ function checkCheckpoint() {
 function checkRocket() {
   const r = S.rocket, p = S.p;
   if (r.show && r.y >= r.ty && p.x + p.w > r.x + 8 && p.x < r.x + r.w - 8 && p.y + p.h > r.y + 60) {
-    S.state = 'win'; S.winT = 0; p.hidden = true; r.go = true;
+    S.state = 'win'; S.winT = 0; r.go = true;
+    for (const q of S.players) if (q.p) q.p.hidden = true; // toute l'équipe embarque
     S.score += 1000 + Math.max(0, 300 - Math.floor(S.timer)) * 10;
     music(null); JINGLES.win();
   }
 }
 
-// La caméra suit le joueur horizontalement.
+// La caméra suit le joueur horizontalement (en coop : le milieu des deux joueurs).
 export function camera(dt) {
-  const { cam, view, p } = S;
-  const tx = Math.max(0, Math.min(S.COLS * T - view.w, p.x - view.w * .38));
+  const { cam, view } = S, ps = alive().map(q => q.p);
+  const want = S.coop && ps.length ? ps.reduce((a, p) => a + p.x + p.w / 2, 0) / ps.length - view.w / 2 : S.players[0].p.x - view.w * .38;
+  const tx = Math.max(0, Math.min(S.COLS * T - view.w, want));
   cam.x += (tx - cam.x) * Math.min(1, dt * 6);
   cam.y = ROWS * T - view.h;
 }

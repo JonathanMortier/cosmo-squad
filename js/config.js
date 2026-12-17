@@ -33,6 +33,9 @@ export const WPN = [
 
 // Types de sbires : nom (annoncé à la première rencontre), points, couleur des débris,
 // niveau d'apparition.
+// Couleurs des joueurs en coop (repère au-dessus de la tête et barre d'infos)
+export const PCOL = ['#ffd34d', '#5cf2c8'];
+
 export const FOES = {
   walk:   {n:'Glorb', pts:200, col:'#b07cff', from:1},
   fly:    {n:'Glorb ailé', pts:250, col:'#5ec8ff', from:2},
@@ -57,6 +60,8 @@ const PREFIX = BETA ? 'cosmo-squad-beta-' : 'cosmo-squad-';
 export const KEYS = {
   hero: PREFIX + 'hero',
   weapon: PREFIX + 'wpn',
+  hero2: PREFIX + 'hero2',
+  weapon2: PREFIX + 'wpn2',
   audio: PREFIX + 'audio',
   scores: PREFIX + 'hs'
 };

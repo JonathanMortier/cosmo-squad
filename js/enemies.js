@@ -1,6 +1,6 @@
 // Les sbires Glorb, le boss Méga-Glorb et ses tirs de plasma.
 import { T, ROWS, G, FOES } from './config.js';
-import { S } from './state.js';
+import { S, nearest } from './state.js';
 import { hit } from './utils.js';
 import { solid } from './level.js';
 import { keys } from './input.js';
@@ -8,7 +8,7 @@ import { move, burst, say } from './physics.js';
 import { snd } from './audio.js';
 import { hurt, damageFoe, hitBoss } from './combat.js';
 
-// Renvoie false si la partie a quitté l'état « play » (joueur mort).
+// Déplacement des sbires (une fois par image, quel que soit le nombre de joueurs).
 export function updateEnemies(dt) {
   for (const e of S.enemies) {
     if (e.dead) { e.dead -= dt; continue; }
@@ -19,17 +19,21 @@ export function updateEnemies(dt) {
     else if (e.kind === 'bounce') bounce(e, dt);
     else if (e.kind === 'spit') spit(e, dt);
     else walk(e, dt);
-    if (e.y > ROWS * T + 50) { e.dead = -1; continue; }
-    const p = S.p;
-    if (hit(p, e)) {
-      if (p.dash > 0) { damageFoe(e); if (e.dead) continue; e.dir = p.face; continue; }
-      // écrasé par le dessus : rebond (plus haut si Saut est tenu)
-      if (p.vy > 0 && p.y + p.h - e.y < 16) { p.vy = keys.jump ? -560 : -380; damageFoe(e); }
-      else hurt();
-      if (S.state !== 'play') return false;
-    }
+    if (e.y > ROWS * T + 50) e.dead = -1;
   }
   S.enemies = S.enemies.filter(e => e.dead >= 0);
+}
+
+// Contact entre le joueur courant et les sbires. Renvoie false si le joueur a été touché.
+export function foeContact() {
+  const p = S.p;
+  for (const e of S.enemies) {
+    if (e.dead || !e.act || !hit(p, e)) continue;
+    if (p.dash > 0) { damageFoe(e); if (!e.dead) e.dir = p.face; continue; }
+    // écrasé par le dessus : rebond (plus haut si Saut est tenu)
+    if (p.vy > 0 && p.y + p.h - e.y < 16) { p.vy = keys.jump ? -560 : -380; damageFoe(e); }
+    else { hurt(); return false; }
+  }
   return true;
 }
 
@@ -75,14 +79,14 @@ function bounce(e, dt) {
   if (e.on) {
     if (edgeAhead(e)) e.dir *= -1;
     e.vy = -(430 + Math.random() * 180); e.squash = .12;
-    if (Math.abs(e.x - S.p.x) < S.view.w / 2) snd(240, .12, 'sine', 520, .03);
+    if (Math.abs(e.x + 13 - (S.cam.x + S.view.w / 2)) < S.view.w / 2) snd(240, .12, 'sine', 520, .03);
   }
 }
 
 // Glorb cracheur : marche lentement ; quand le joueur est proche, s'arrête, se charge
 // puis crache une boule de feu vers lui.
 function spit(e, dt) {
-  const p = S.p, dx = p.x + 10 - (e.x + 13);
+  const p = nearest(e.x), dx = p.x + 10 - (e.x + 13);
   const near = Math.abs(dx) < 460 && Math.abs(p.y - e.y) < 220;
   if (near) e.fireT -= dt;
   if (near && e.fireT < .6) {
@@ -101,8 +105,9 @@ function spit(e, dt) {
   }
 }
 
+// Le boss vise le joueur le plus proche.
 export function updateBoss(dt) {
-  const b = S.boss, p = S.p;
+  const b = S.boss, p = nearest(b.x + 36);
   if (b.dead) { b.dead -= dt; if (b.dead <= 0) S.boss = null; return; }
   b.inv -= dt; b.flash -= dt;
   if (b.wake > 0) { b.wake -= dt; b.vy += G * dt; move(b, dt); return; } // réveil
@@ -131,17 +136,23 @@ export function updateBoss(dt) {
         S.enemies.push({ x: b.x + 23, y: b.y + 30, w: 26, h: 24, vx: 0, vy: -300, dir: -b.dir, dead: 0, on: false, act: true, hp: 1, spd: 90 });
     }
   }
+}
+
+// Contact entre le joueur courant et le boss.
+export function bossContact() {
+  const b = S.boss, p = S.p;
+  if (!b || b.dead || b.wake > 0) return true;
   if (hit(p, b) && p.safe <= 0) {
     if (p.dash > 0) { p.dash = 0; p.vx = -p.face * 260; p.vy = -300; p.safe = .5; if (b.inv <= 0) { b.inv = .5; hitBoss(1); } }
     else if (p.vy > 0 && p.y + p.h - b.y < 24 && b.inv <= 0) { // écrasé
       b.inv = .8; p.vy = -620; p.safe = .35; p.airJ = S.H.air || 0; p.dashOK = true; hitBoss(S.H.stomp || 3);
     }
-    else if (b.inv <= .6) hurt();
+    else if (b.inv <= .6) { hurt(); return false; }
   }
+  return true;
 }
 
 // Tirs ennemis : plasma du boss et boules de feu (qui rebondissent 3 fois sur le sol).
-// Renvoie false si le joueur est mort.
 export function updatePlasma(dt) {
   for (const b of S.plasma) {
     const fire = b.k === 'fire', py = b.y;
@@ -153,9 +164,15 @@ export function updatePlasma(dt) {
       if (fire && b.vy > 0 && !solid(tx, Math.floor(py / T)) && b.n < 3) { b.y = ty * T - 1; b.vy = -330; b.n++; }
       else { b.life = 0; burst(b.x, b.y, fire ? '#ff7a1a' : '#ff6b8a', 6, 90); continue; }
     }
-    const p = S.p;
-    if (Math.abs(b.x - (p.x + 10)) < 16 && Math.abs(b.y - (p.y + 15)) < 20) { b.life = 0; hurt(); if (S.state !== 'play') return false; }
   }
   S.plasma = S.plasma.filter(b => b.life > 0);
+}
+
+// Tir ennemi qui touche le joueur courant. Renvoie false s'il est touché.
+export function plasmaContact() {
+  const p = S.p;
+  for (const b of S.plasma) {
+    if (b.life > 0 && Math.abs(b.x - (p.x + 10)) < 16 && Math.abs(b.y - (p.y + 15)) < 20) { b.life = 0; hurt(); return false; }
+  }
   return true;
 }

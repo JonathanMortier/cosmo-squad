@@ -19,8 +19,15 @@ function openGrid(grid, title, idx) {
   selOpenAt = performance.now();
 }
 
-export function showSelect(fn) { afterSelect = fn; S.state = 'select'; openGrid(heroesEl, 'Choisis ton héros', S.hero); }
-export function showWeapons(n, fn) { afterWeapon = fn; S.state = 'wselect'; openGrid(weaponsEl, 'Niveau ' + n + ' : choisis ton arme', S.wpn); }
+// who : « Joueur 1 : » en coop, vide en solo
+export function showSelect(fn, title = 'Choisis ton héros') {
+  afterSelect = fn; S.state = 'select';
+  openGrid(heroesEl, title.charAt(0).toUpperCase() + title.slice(1), S.hero);
+}
+export function showWeapons(n, fn, who = '') {
+  afterWeapon = fn; S.state = 'wselect';
+  openGrid(weaponsEl, 'Niveau ' + n + ' · ' + (who ? who + 'choisis ton arme' : 'Choisis ton arme'), S.wpn);
+}
 export function hideChoosers() { sel.hidden = true; }
 
 // Carte cliquable : aperçu dessiné, nom, type, description, raccourci clavier.
@@ -49,10 +56,10 @@ function pickByKey(e) {
 export function initChoosers() {
   HEROES.forEach((h, i) => card(heroesEl, i, h.n, h.k, h.d,
     x => { x.setTransform(3.2, 0, 0, 3.2, 64, 40); drawHero(x, i, { air: false, ph: 0, ammo: 0, shield: false, glide: false, slash: 0, dash: 0 }); },
-    () => { setHero(i); save(KEYS.hero, i); afterSelect && afterSelect(); }));
+    () => { setHero(i); save(S.cur ? KEYS.hero2 : KEYS.hero, i); afterSelect && afterSelect(); }));
   WPN.forEach((w, i) => card(weaponsEl, i, w.n, w.k, w.d,
     x => { x.setTransform(4, 0, 0, 4, 64, 72); drawWeapon(x, i); },
-    () => { if (S.wpn !== i) S.ammo = 0; S.wpn = i; save(KEYS.weapon, i); afterWeapon && afterWeapon(); }));
+    () => { if (S.wpn !== i) S.ammo = 0; S.wpn = i; save(S.cur ? KEYS.weapon2 : KEYS.weapon, i); afterWeapon && afterWeapon(); }));
 
   // flèches pour se déplacer dans la grille
   for (const g of [heroesEl, weaponsEl]) g.addEventListener('keydown', e => {

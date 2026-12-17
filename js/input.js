@@ -2,11 +2,13 @@
 import { S } from './state.js';
 import { $ } from './utils.js';
 
-// Touches maintenues
-export const keys = { left: false, right: false, jump: false, fire: false };
-let jumpEdge = false; // vrai au moment précis où Saut est enfoncé
+// Touches maintenues, une série par joueur. « keys » désigne celle du joueur courant.
+const mk = () => ({ left: false, right: false, jump: false, fire: false });
+const sets = [mk(), mk()];
+const jumpEdge = [false, false]; // vrai au moment précis où Saut est enfoncé
+export let keys = sets[0];
 
-// Clavier → action (QWERTY et AZERTY)
+// Clavier → action (QWERTY et AZERTY). Le clavier et l'écran tactile pilotent le joueur 1.
 export const KM = {
   ArrowLeft:'left', KeyA:'left', KeyQ:'left',
   ArrowRight:'right', KeyD:'right',
@@ -14,16 +16,23 @@ export const KM = {
   KeyX:'fire', KeyK:'fire', KeyJ:'fire'
 };
 
-// Renvoie vrai une seule fois par appui sur Saut.
+// Change de joueur courant : S.p, S.H, S.ammo… et keys suivent.
+export function use(i) {
+  S.cur = i;
+  keys = sets[i];
+}
+export const keysOf = i => sets[i];
+
+// Renvoie vrai une seule fois par appui sur Saut (joueur courant).
 export function takeJump() {
-  const j = jumpEdge;
-  jumpEdge = false;
+  const j = jumpEdge[S.cur];
+  jumpEdge[S.cur] = false;
   return j;
 }
 
-export function press(k) {
-  if (k === 'jump' && !keys.jump) jumpEdge = true;
-  keys[k] = true;
+export function press(k, i = 0) {
+  if (k === 'jump' && !sets[i].jump) jumpEdge[i] = true;
+  sets[i][k] = true;
 }
 
 // Bouton tactile maintenu (plusieurs doigts gérés)
@@ -31,7 +40,7 @@ function hold(id, k) {
   const el = $(id), ids = new Set();
   const up = e => {
     ids.delete(e.pointerId);
-    if (!ids.size) { keys[k] = false; el.classList.remove('on'); }
+    if (!ids.size) { sets[0][k] = false; el.classList.remove('on'); }
   };
   el.addEventListener('pointerdown', e => { e.preventDefault(); ids.add(e.pointerId); press(k); el.classList.add('on'); });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, up);
@@ -48,8 +57,8 @@ export function initInput() {
     const k = KM[e.code];
     if (S.state === 'play' && k) { e.preventDefault(); press(k); }
   });
-  addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = false; });
-  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  addEventListener('keyup', e => { const k = KM[e.code]; if (k) sets[0][k] = false; });
+  addEventListener('blur', () => { for (const t of sets) for (const k in t) t[k] = false; });
 
   hold('bl', 'left'); hold('br', 'right'); hold('jump', 'jump'); hold('fire', 'fire');
 

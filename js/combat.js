@@ -1,6 +1,6 @@
 // Dégâts : joueur touché, sbires et boss blessés, explosions, bonus lâchés.
 import { FOES } from './config.js';
-import { S, startAmmo } from './state.js';
+import { S, startAmmo, alive } from './state.js';
 import { burst, say } from './physics.js';
 import { snd, boom, music, JINGLES } from './audio.js';
 import { newPlayer } from './player.js';
@@ -16,10 +16,18 @@ export function hurt(fall) {
     return;
   }
   for (const [cx, cy] of S.crates) S.grid[cy][cx] = '!'; // les caisses du boss reviennent
-  S.lives--; S.ammo = startAmmo();
+  S.lives = Math.max(0, S.lives - 1); S.ammo = startAmmo();
   boom(false); snd(300, .4, 'sawtooth', 60, .1); burst(p.x + 10, p.y + 15, '#fff', 16, 200); S.shake = .3;
+  S.plasma = [];
+  if (S.coop) { // en coop : le joueur revient près de son coéquipier, ou attend une vie
+    p.hidden = true;
+    if (S.lives > 0) S.pl.wait = 1.2;
+    else { S.pl.out = true; say(p.x + 10, p.y - 10, 'J' + (S.cur + 1) + ' ÉLIMINÉ', '#ff6b8a'); }
+    if (!alive().length && S.players.every(q => q.out)) gameOver();
+    return;
+  }
   if (S.lives <= 0) { p.hidden = true; gameOver(); return; }
-  newPlayer(); S.p.inv = 2; S.plasma = [];
+  newPlayer(); S.p.inv = 2;
 }
 
 // Bonus aléatoire : 35 % de chance (70 % avec Octo) → arme, points ou vie.

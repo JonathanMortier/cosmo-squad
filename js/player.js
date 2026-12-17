@@ -65,7 +65,7 @@ export function updatePlayer(dt) {
   if (p.y > ROWS * T + 80) { p.inv = 0; hurt(true); return false; }
 
   if (keys.fire && p.cd <= 0) fire();
-  setFireEnabled(S.ammo > 0 || H.sword);
+  if (S.cur === 0) setFireEnabled(S.ammo > 0 || H.sword); // bouton tactile du joueur 1
   updateSlash();
   return true;
 }

@@ -9,7 +9,7 @@ const hsEl = $('hs');
 // Nettoie une entrée (les données partagées ne sont pas fiables)
 const clean = e => ({
   name: String(e && e.name || 'Anonyme').slice(0, 12),
-  hero: String(e && e.hero || '').slice(0, 10),
+  hero: String(e && e.hero || '').slice(0, 12),
   score: Math.max(0, Math.floor(Number(e && e.score) || 0)),
   level: Math.max(1, Math.floor(Number(e && e.level) || 1)),
   at: Number(e && e.at) || 0
@@ -55,7 +55,7 @@ export const qualifies = () => { const l = top5(); return S.score > 0 && (l.leng
 
 // Enregistre le score. Renvoie true s'il est partagé, false s'il est gardé sur l'appareil.
 export async function saveScore(name) {
-  const e = { name: name || 'Anonyme', hero: S.H.n, score: S.score, level: S.level, at: Date.now() };
+  const e = { name: name || 'Anonyme', hero: S.coop ? S.players.map(q => q.H.n).join('+') : S.H.n, score: S.score, level: S.level, at: Date.now() };
   myAt = e.at;
   if (db) {
     try {
