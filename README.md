@@ -28,6 +28,12 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 
 La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
+## Plein écran (bêta)
+
+Le bouton ⛶ à côté du son (ou la touche **F**) passe le jeu en plein écran ; la touche Échap ou le même bouton en sortent. Sur ordinateur, le jeu prend alors tout l'écran et les boutons langue, son et plein écran se rangent en bas à droite.
+
+Sur iPhone, Safari ne permet pas le plein écran : touche Partager, puis « Sur l'écran d'accueil ». Ouvert depuis son icône, le jeu s'affiche sans les barres du navigateur (sur Android aussi, avec « Ajouter à l'écran d'accueil »).
+
 ## Langues
 
 Le bouton drapeau, en haut à droite, change la langue du jeu : français, anglais, italien, allemand ou espagnol (touche <kbd>L</kbd> pour passer à la suivante). Le jeu démarre en français ; la langue choisie est ensuite gardée sur l'appareil. Tous les textes sont dans `js/i18n.js`.
@@ -187,7 +193,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor et la boutique (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique et le plein écran (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -223,6 +229,7 @@ js/
     screens.js        écrans titre, fin de niveau, game over, enchaînement
     choosers.js       choix du héros et de l'arme
     shop.js           boutique : armes et munitions contre des pièces
+    fullscreen.js     plein écran (et aide pour l'iPhone)
     scores.js         meilleurs scores
     qr.js             QR codes (écran d'accueil, jeu sur 2 téléphones)
   vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)

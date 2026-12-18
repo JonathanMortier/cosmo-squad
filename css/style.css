@@ -163,3 +163,17 @@ body.touch #qr{display:none}
 #sel #shop canvas{width:52px;height:58px}
 #shop button .hint{left:8px;right:auto}
 #sel #shopGo .hint,#sel #shopBack .hint{position:static;transform:none;margin-left:10px}
+
+/* Plein écran (bêta) : bouton à côté du son ; en plein écran sur ordinateur, le jeu prend tout l'écran */
+#fsb{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #ffffff30;background:#08061caa;cursor:pointer}
+#fsb:hover,#fsb:focus-visible{border-color:#5cf2c8;outline:none}
+#fsb svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#fsb[data-on="1"] .in,#fsb:not([data-on="1"]) .out{display:none}
+body.touch #fsb{width:44px;height:44px}
+#padmsg.long{white-space:normal;width:min(92%,460px);text-align:center;font:600 15px/1.45 Rubik,sans-serif}
+body.fs:not(.touch) #app{max-width:none;padding:0;gap:0}
+body.fs:not(.touch) footer,body.fs:not(.touch) header h1,body.fs:not(.touch) header p,body.fs:not(.touch) header claude-share{display:none}
+body.fs:not(.touch) #stage{border-radius:0;box-shadow:none}
+body.fs:not(.touch) header{position:fixed;z-index:6;right:14px;bottom:14px;opacity:.6}
+body.fs:not(.touch) header:hover,body.fs:not(.touch) header:focus-within{opacity:1}
+@media (orientation:landscape){body.touch #fsb{width:38px;height:38px;opacity:.75}body.touch #fsb svg{width:17px;height:17px}}
