@@ -225,3 +225,26 @@ body.tips #pad::after,body.tips #jump::after,body.tips #fire::after{content:attr
 #sel.fit .hint{font-size:calc(10px*var(--k))}
 #sel.fit.v button:not(#shopGo):not(#shopBack){align-content:start}
 #sel.fit #shopBack b,#sel.fit #shopGo b{white-space:nowrap}
+
+/* Bêta : zones tactiles d'au moins 44 px, en-tête sur une ligne et jeu plus grand en portrait */
+body.ux.touch #langb,body.ux.touch #sndb,body.ux.touch #fsb{flex:none;width:44px;height:44px;min-height:0;padding:0}
+body.ux.touch #modes button{min-height:44px}
+@media (orientation:portrait){
+ body.ux.touch header{flex-wrap:nowrap;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+ body.ux.touch header h1{font-size:min(24px,5.6vw);white-space:nowrap}
+ body.ux.touch header p{display:none}
+ body.ux.touch header>div{gap:6px;flex:none}
+ body.ux.touch.playing #stage{flex:1 1 auto;height:auto;min-height:0}
+ body.ux.touch.playing #ctrl{flex:none;padding-top:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+/* Bouton Tir sans munitions : un « 0 » rouge sur le bouton grisé */
+body.ux #fire.off{opacity:.55}
+body.ux #fire.off::before{content:'0';position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;background:#ff3b5c;color:#fff;font:400 12px/1 Bungee,sans-serif;box-shadow:0 2px 6px #0008}
+/* Fin de niveau : 3 étoiles qui apparaissent l'une après l'autre */
+#stars{display:flex;justify-content:center;gap:10px;margin:-2px 0 8px;font:400 44px/1 Bungee,sans-serif}
+#stars[hidden]{display:none}
+#stars span{color:#ffffff22;transform:scale(.4);opacity:0;animation:starIn .35s cubic-bezier(.3,1.6,.5,1) forwards}
+#stars span.on{color:#ffd34d;text-shadow:0 3px 0 #c47a00,0 0 18px #ffd34d88}
+#stars span:nth-child(2){font-size:54px;margin-top:-6px}
+@keyframes starIn{to{transform:none;opacity:1}}
+@media (max-height:420px){#stars{font-size:32px;margin-bottom:4px}#stars span:nth-child(2){font-size:40px}}

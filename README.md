@@ -34,6 +34,9 @@ La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou e
 - **Pause** : touche P ou Échap, Start à la manette, ou le bouton ⏸ sous le score sur téléphone. Le jeu se met aussi en pause tout seul quand on quitte l'appli (appel, autre appli, écran verrouillé). Le menu pause propose « Reprendre » (Entrée) et « Quitter la partie » (Q), et donne accès à la langue, au son et au plein écran. Pas de pause sur 2 téléphones, pour ne pas bloquer l'autre joueur.
 - **Menus sur téléphone** : les boutons de jeu ne s'affichent que pendant un niveau. L'écran titre est plus compact, pour que « Jouer » reste visible même sur un petit iPhone ou en paysage. En paysage, la barre du haut se cache pendant le jeu.
 - **Écrans de choix sans défilement** : le choix du héros, de l'arme et la boutique s'adaptent à l'écran (portrait, paysage, ordinateur) : le jeu choisit le nombre de colonnes, place l'image à côté ou au-dessus du texte et réduit un peu les cartes si besoin, pour que tout tienne sans faire défiler (`js/ui/fit.js`).
+- **Confort sur téléphone** : boutons langue, son, plein écran et difficulté d'au moins 44 px ; en portrait, en-tête sur une ligne et zone de jeu agrandie (environ 70 % de l'écran, personnages plus grands) ; barre d'infos agrandie pour rester lisible ; un « 0 » rouge sur le bouton Tir quand il n'y a plus de munitions.
+- **Fin de niveau** : les pièces et le score du niveau défilent, puis 1 à 3 étoiles selon le temps (3 étoiles en moins de 2 fois le temps de traversée du niveau sans s'arrêter, 2 en moins de 3,5 fois ; pour un boss : 45 s et 90 s).
+- **Game over** : le nom du dernier record est déjà rempli. Sur téléphone, le clavier ne s'ouvre que si on touche le champ : un seul « OK » suffit.
 - **Commandes tactiles** : on peut glisser le doigt de ◀ à ▶ sans le lever. Au premier niveau joué sur téléphone, des bulles montrent une seule fois à quoi servent les boutons.
 
 ## Plein écran (bêta)

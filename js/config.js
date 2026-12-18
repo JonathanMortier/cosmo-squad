@@ -84,6 +84,7 @@ export const KEYS = {
   weapon2: PREFIX + 'wpn2',
   audio: PREFIX + 'audio',
   lang: PREFIX + 'lang',
+  name: PREFIX + 'name', // dernier nom saisi pour un record (bêta)
   tips: PREFIX + 'tips', // bulles d'aide des boutons tactiles déjà montrées
   scores: PREFIX + 'hs',
   mode: PREFIX + 'mode'

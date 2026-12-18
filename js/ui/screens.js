@@ -1,10 +1,10 @@
 // Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
-import { FEATURES, KEYS, MODE_IDS } from '../config.js';
-import { $ } from '../utils.js';
+import { FEATURES, KEYS, MODE_IDS, HEROES } from '../config.js';
+import { $, save, loadStr } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
-import { music, JINGLES, cycleAudio } from '../audio.js';
+import { music, JINGLES, cycleAudio, snd } from '../audio.js';
 import { KM, use, keysOf, showTips, hideTips } from '../input.js';
 import { t, num, clock, onLang, nextLang } from '../i18n.js';
 import { hostGame, joinGame, stop as stopNet, sendLevel, sendScreen, askPick } from '../net.js';
@@ -64,6 +64,7 @@ export function startLevel(n) {
   use(0);
   if (S.coop && S.boss) S.boss.hp = S.boss.max = Math.round(S.boss.max * 1.5); // boss plus solide à deux
   S.timer = 0; S.cam.x = 0; S.state = 'play';
+  S.score0 = S.score; S.coin0 = S.coinN; // pour le décompte de fin de niveau
   msg.hidden = true; hideChoosers(); showQR(false);
   S.banner = n % 5 === 0
     ? { t: 2.4, a: t('boss'), b: t('bossNames')[S.boss ? S.boss.type || 0 : 0] + ' · ' + t('level', n) + ' · ' + t('worlds')[S.W.i] }
@@ -105,7 +106,7 @@ function overlay(title, text, btn, fn, showHS, b2 = null) {
   action = fn; hf.hidden = true; hsnote.hidden = true; netw.hidden = true;
   hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0; msg.classList.remove('title');
   hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
-  showCancel(null); modesEl.hidden = true;
+  showCancel(null); modesEl.hidden = true; $('stars').hidden = true;
   S.overAt = performance.now();
 }
 
@@ -138,13 +139,42 @@ export function showTitle() {
 
 export function showWin() {
   if (!msg.hidden) return;
-  const next = S.level + 1;
-  overlay(() => t('levelDone', S.level),
-    () => t('coinsScore', S.coinN, num(S.score)) + ' · ' + t('timeIs', clock(S.timer)) + (next % 5 === 0 ? t('bossNext') : ''),
+  const next = S.level + 1, ux = FEATURES.ux;
+  // bêta : pièces et score défilent depuis leur valeur en début de niveau, puis 1 à 3 étoiles selon le temps
+  let k = ux ? 0 : 1;
+  const c0 = S.coin0 ?? S.coinN, s0 = S.score0 ?? S.score, at = (a, b) => Math.round(a + (b - a) * k);
+  const text = () => t('coinsScore', at(c0, S.coinN), num(at(s0, S.score))) + ' · ' + t('timeIs', clock(S.timer)) + (next % 5 === 0 ? t('bossNext') : '');
+  overlay(() => t('levelDone', S.level), text,
     'nextLevel', () => nextLevel(next, false), false,
     { k: 'changeHero', key: 'H', fn: () => nextLevel(next, true) });
+  if (ux) reward(text, v => k = v);
   sendScreen('win');
 }
+
+// Étoiles de fin de niveau : 3 si on a fait vite, selon la longueur du niveau et la vitesse du héros
+// (niveau de boss : selon la durée du combat)
+export function starsFor(level = S.level, time = S.timer, cols = S.COLS || 120, run = (HEROES[S.hero] || HEROES[0]).run) {
+  if (level % 5 === 0) return time <= 45 ? 3 : time <= 90 ? 2 : 1;
+  const straight = cols * 32 / run; // secondes pour traverser le niveau sans s'arrêter
+  return time <= straight * 2 ? 3 : time <= straight * 3.5 ? 2 : 1;
+}
+
+let rewardT = 0;
+function reward(text, setK) {
+  const n = starsFor(), el = $('stars'), t0 = performance.now(), D = 900;
+  el.innerHTML = [0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}" style="animation-delay:${.25 + i * .3}s">★</span>`).join('');
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', t('starsA', n)); el.hidden = false;
+  for (let i = 0; i < n; i++) setTimeout(() => { if (!el.hidden) snd(660 + i * 220, .12, 'square', 990 + i * 330, .05); }, 250 + i * 300);
+  cancelAnimationFrame(rewardT);
+  const step = now => {
+    if (msg.hidden || el.hidden) return setK(1);
+    const k = Math.min(1, (now - t0) / D); setK(1 - (1 - k) ** 3);
+    mp.textContent = text();
+    if (k < 1) rewardT = requestAnimationFrame(step);
+  };
+  rewardT = requestAnimationFrame(step);
+}
+onLang(() => { const el = $('stars'); if (!el.hidden) el.setAttribute('aria-label', t('starsA', el.querySelectorAll('.on').length)); });
 
 export function gameOver() {
   S.state = 'over'; S.overAt = performance.now();
@@ -152,7 +182,12 @@ export function gameOver() {
   overlay(() => t('gameOver'), () => t('scoreLevel', num(S.score), S.level) + ' · ' + t('timeIs', clock(S.total)), 'replay', newGame, true);
   if (qualifies()) { // nouveau record : on demande le nom
     hf.hidden = false; mb.hidden = true; nm.value = '';
-    setTimeout(() => nm.focus({ preventScroll: true }), 50);
+    // bêta : nom du dernier record déjà rempli ; sur téléphone, pas de clavier tant qu'on ne touche pas le champ
+    const last = FEATURES.ux ? loadStr(KEYS.name).slice(0, 12) : '';
+    if (last) nm.value = last;
+    if (!(last && document.body.classList.contains('touch')))
+      setTimeout(() => { nm.focus({ preventScroll: true }); if (last) nm.select(); }, 50);
+    else setTimeout(() => $('hf').querySelector('button').focus({ preventScroll: true }), 50);
   }
   sendScreen('over');
 }
@@ -291,6 +326,7 @@ export function initScreens() {
     e.preventDefault();
     const name = nm.value.trim().replace(/\s+/g, ' ').slice(0, 12).toUpperCase();
     hf.hidden = true; nm.blur();
+    if (FEATURES.ux && name) save(KEYS.name, name);
     const ok = await saveScore(name);
     if (!ok) { hsnote.textContent = t('savedLocal'); hsnote.hidden = false; }
     mb.hidden = false; S.overAt = performance.now(); mb.focus({ preventScroll: true });
