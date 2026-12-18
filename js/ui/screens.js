@@ -1,5 +1,6 @@
 // Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
+import { FEATURES } from '../config.js';
 import { $ } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
@@ -119,8 +120,8 @@ export function showTitle() {
   stopNet();
   if (S.state !== 'title') { S.state = 'title'; setTeam(false); }
   clearMine(); renderHS(); music('title');
-  overlay(() => 'Cosmo Squad', () => t('story'), 'play', () => newGame(false), true);
-  mb3.hidden = false; mb4.hidden = false;
+  overlay(() => 'Cosmo Squad', () => t('story') + (FEATURES.coop ? ' ' + t('storyCoop') : ''), 'play', () => newGame(false), true);
+  mb3.hidden = !FEATURES.coop; mb4.hidden = !FEATURES.net; // en bêta seulement pour l'instant
   showQR(true);
 }
 

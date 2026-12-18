@@ -1,6 +1,6 @@
 // Langues du jeu : français, anglais, italien, allemand, espagnol.
 // t('clé', …) renvoie le texte dans la langue choisie (bouton drapeau ou touche L).
-import { KEYS } from './config.js';
+import { KEYS, FEATURES } from './config.js';
 
 export const LANGS = ['fr', 'en', 'it', 'de', 'es'];
 export const LANG_NAMES = { fr: 'Français', en: 'English', it: 'Italiano', de: 'Deutsch', es: 'Español' };
@@ -20,7 +20,8 @@ export const flag = l => `<svg class="flag" viewBox="0 0 60 30" preserveAspectRa
 
 const fr = {
   tagline: 'De la Lune au vaisseau-mère',
-  story: "Les sbires du Docteur Néant ont envahi la galaxie. Aide Nova à rejoindre sa fusée, niveau après niveau. Un boss t'attend tous les 5 niveaux\u00a0! À deux, le joueur 2 joue à la manette.",
+  story: "Les sbires du Docteur Néant ont envahi la galaxie. Aide Nova à rejoindre sa fusée, niveau après niveau. Un boss t'attend tous les 5 niveaux\u00a0!",
+  storyCoop: "À deux, le joueur 2 joue à la manette.",
   play: 'Jouer', play2: 'Jouer à 2', changeHero: 'Changer de héros', nextLevel: 'Niveau suivant', replay: 'Rejouer',
   enter: 'Entrée',
   levelDone: n => `Niveau ${n} terminé !`,
@@ -47,13 +48,13 @@ const fr = {
     '<kbd>X</kbd> ou <kbd>K</kbd> tirer',
     '<kbd>M</kbd> musique et sons',
     '<kbd>L</kbd> langue',
-    'Manette : <kbd>A</kbd> sauter, <kbd>X</kbd> tirer, <kbd>Y</kbd> changer de héros',
-    "À deux : <kbd>2</kbd> sur l'écran titre, le joueur 2 à la manette",
-    'Sur 2 téléphones : <kbd>3</kbd> sur l’écran titre',
     'Fin de niveau : <kbd>Entrée</kbd> suivant, <kbd>H</kbd> changer de héros',
     'Saute sur la tête des sbires et des boss pour les écraser',
     'Caisses turquoise = munitions'
   ],
+  footerPad: 'Manette : <kbd>A</kbd> sauter, <kbd>X</kbd> tirer, <kbd>Y</kbd> changer de héros',
+  footerCoop: "À deux : <kbd>2</kbd> sur l'écran titre, le joueur 2 à la manette",
+  footerNet: 'Sur 2 téléphones : <kbd>3</kbd> sur l’écran titre',
   heroes: [
     ['Astronaute', 'Double saut : appuie encore sur Saut en l’air.'],
     ['Robot', 'Bouclier qui encaisse un coup (recharge 8 s). Écrase fort les boss.'],
@@ -105,7 +106,8 @@ const fr = {
 
 const en = {
   tagline: 'From the Moon to the mothership',
-  story: "Doctor Void's minions have invaded the galaxy. Help Nova reach her rocket, level after level. A boss awaits every 5 levels! With two players, player 2 uses the controller.",
+  story: "Doctor Void's minions have invaded the galaxy. Help Nova reach her rocket, level after level. A boss awaits every 5 levels!",
+  storyCoop: "With two players, player 2 uses the controller.",
   play: 'Play', play2: '2 players', changeHero: 'Change hero', nextLevel: 'Next level', replay: 'Play again',
   enter: 'Enter',
   levelDone: n => `Level ${n} complete!`,
@@ -132,13 +134,13 @@ const en = {
     '<kbd>X</kbd> or <kbd>K</kbd> fire',
     '<kbd>M</kbd> music and sounds',
     '<kbd>L</kbd> language',
-    'Controller: <kbd>A</kbd> jump, <kbd>X</kbd> fire, <kbd>Y</kbd> change hero',
-    'Two players: <kbd>2</kbd> on the title screen, player 2 on the controller',
-    'On 2 phones: <kbd>3</kbd> on the title screen',
     'End of level: <kbd>Enter</kbd> next, <kbd>H</kbd> change hero',
     "Jump on minions' and bosses' heads to squash them",
     'Turquoise crates = ammo'
   ],
+  footerPad: 'Controller: <kbd>A</kbd> jump, <kbd>X</kbd> fire, <kbd>Y</kbd> change hero',
+  footerCoop: 'Two players: <kbd>2</kbd> on the title screen, player 2 on the controller',
+  footerNet: 'On 2 phones: <kbd>3</kbd> on the title screen',
   heroes: [
     ['Astronaut', 'Double jump: press Jump again in mid-air.'],
     ['Robot', 'Shield that absorbs one hit (recharges in 8 s). Stomps bosses hard.'],
@@ -190,7 +192,8 @@ const en = {
 
 const it = {
   tagline: 'Dalla Luna alla nave madre',
-  story: 'Gli scagnozzi del Dottor Nulla hanno invaso la galassia. Aiuta Nova a raggiungere il suo razzo, livello dopo livello. Ogni 5 livelli ti aspetta un boss! In due, il giocatore 2 usa il controller.',
+  story: 'Gli scagnozzi del Dottor Nulla hanno invaso la galassia. Aiuta Nova a raggiungere il suo razzo, livello dopo livello. Ogni 5 livelli ti aspetta un boss!',
+  storyCoop: 'In due, il giocatore 2 usa il controller.',
   play: 'Gioca', play2: 'Gioca in 2', changeHero: 'Cambia eroe', nextLevel: 'Livello successivo', replay: 'Rigioca',
   enter: 'Invio',
   levelDone: n => `Livello ${n} completato!`,
@@ -217,13 +220,13 @@ const it = {
     '<kbd>X</kbd> o <kbd>K</kbd> sparare',
     '<kbd>M</kbd> musica e suoni',
     '<kbd>L</kbd> lingua',
-    'Controller: <kbd>A</kbd> saltare, <kbd>X</kbd> sparare, <kbd>Y</kbd> cambia eroe',
-    'In due: <kbd>2</kbd> nella schermata iniziale, il giocatore 2 con il controller',
-    'Su 2 telefoni: <kbd>3</kbd> nella schermata iniziale',
     'Fine livello: <kbd>Invio</kbd> successivo, <kbd>H</kbd> cambia eroe',
     'Salta sulla testa degli scagnozzi e dei boss per schiacciarli',
     'Casse turchesi = munizioni'
   ],
+  footerPad: 'Controller: <kbd>A</kbd> saltare, <kbd>X</kbd> sparare, <kbd>Y</kbd> cambia eroe',
+  footerCoop: 'In due: <kbd>2</kbd> nella schermata iniziale, il giocatore 2 con il controller',
+  footerNet: 'Su 2 telefoni: <kbd>3</kbd> nella schermata iniziale',
   heroes: [
     ['Astronauta', 'Doppio salto: premi di nuovo Salta in aria.'],
     ['Robot', 'Scudo che assorbe un colpo (si ricarica in 8 s). Schiaccia forte i boss.'],
@@ -275,7 +278,8 @@ const it = {
 
 const de = {
   tagline: 'Vom Mond bis zum Mutterschiff',
-  story: 'Die Schergen von Doktor Nichts haben die Galaxie überfallen. Hilf Nova, Level für Level ihre Rakete zu erreichen. Alle 5 Level wartet ein Boss! Zu zweit spielt Spieler 2 mit dem Controller.',
+  story: 'Die Schergen von Doktor Nichts haben die Galaxie überfallen. Hilf Nova, Level für Level ihre Rakete zu erreichen. Alle 5 Level wartet ein Boss!',
+  storyCoop: 'Zu zweit spielt Spieler 2 mit dem Controller.',
   play: 'Spielen', play2: 'Zu zweit', changeHero: 'Held wechseln', nextLevel: 'Nächstes Level', replay: 'Nochmal',
   enter: 'Eingabe',
   levelDone: n => `Level ${n} geschafft!`,
@@ -302,13 +306,13 @@ const de = {
     '<kbd>X</kbd> oder <kbd>K</kbd> schießen',
     '<kbd>M</kbd> Musik und Geräusche',
     '<kbd>L</kbd> Sprache',
-    'Controller: <kbd>A</kbd> springen, <kbd>X</kbd> schießen, <kbd>Y</kbd> Held wechseln',
-    'Zu zweit: <kbd>2</kbd> im Titelbildschirm, Spieler 2 mit dem Controller',
-    'Auf 2 Handys: <kbd>3</kbd> im Titelbildschirm',
     'Levelende: <kbd>Eingabe</kbd> weiter, <kbd>H</kbd> Held wechseln',
     'Spring Schergen und Bossen auf den Kopf, um sie zu zerquetschen',
     'Türkise Kisten = Munition'
   ],
+  footerPad: 'Controller: <kbd>A</kbd> springen, <kbd>X</kbd> schießen, <kbd>Y</kbd> Held wechseln',
+  footerCoop: 'Zu zweit: <kbd>2</kbd> im Titelbildschirm, Spieler 2 mit dem Controller',
+  footerNet: 'Auf 2 Handys: <kbd>3</kbd> im Titelbildschirm',
   heroes: [
     ['Astronautin', 'Doppelsprung: in der Luft nochmal Sprung drücken.'],
     ['Roboter', 'Schild, das einen Treffer abfängt (lädt in 8 s nach). Zerquetscht Bosse kräftig.'],
@@ -360,7 +364,8 @@ const de = {
 
 const es = {
   tagline: 'De la Luna a la nave nodriza',
-  story: '¡Los secuaces del Doctor Vacío han invadido la galaxia! Ayuda a Nova a llegar a su cohete, nivel tras nivel. ¡Cada 5 niveles te espera un jefe! A dos jugadores, el jugador 2 usa el mando.',
+  story: '¡Los secuaces del Doctor Vacío han invadido la galaxia! Ayuda a Nova a llegar a su cohete, nivel tras nivel. ¡Cada 5 niveles te espera un jefe!',
+  storyCoop: 'A dos jugadores, el jugador 2 usa el mando.',
   play: 'Jugar', play2: 'Jugar a 2', changeHero: 'Cambiar de héroe', nextLevel: 'Siguiente nivel', replay: 'Volver a jugar',
   enter: 'Intro',
   levelDone: n => `¡Nivel ${n} superado!`,
@@ -387,13 +392,13 @@ const es = {
     '<kbd>X</kbd> o <kbd>K</kbd> disparar',
     '<kbd>M</kbd> música y sonidos',
     '<kbd>L</kbd> idioma',
-    'Mando: <kbd>A</kbd> saltar, <kbd>X</kbd> disparar, <kbd>Y</kbd> cambiar de héroe',
-    'A dos: <kbd>2</kbd> en la pantalla de inicio, el jugador 2 con el mando',
-    'En 2 móviles: <kbd>3</kbd> en la pantalla de inicio',
     'Fin de nivel: <kbd>Intro</kbd> siguiente, <kbd>H</kbd> cambiar de héroe',
     'Salta sobre la cabeza de los secuaces y los jefes para aplastarlos',
     'Cajas turquesa = munición'
   ],
+  footerPad: 'Mando: <kbd>A</kbd> saltar, <kbd>X</kbd> disparar, <kbd>Y</kbd> cambiar de héroe',
+  footerCoop: 'A dos: <kbd>2</kbd> en la pantalla de inicio, el jugador 2 con el mando',
+  footerNet: 'En 2 móviles: <kbd>3</kbd> en la pantalla de inicio',
   heroes: [
     ['Astronauta', 'Doble salto: pulsa Salto otra vez en el aire.'],
     ['Robot', 'Escudo que aguanta un golpe (se recarga en 8 s). Aplasta fuerte a los jefes.'],
@@ -490,7 +495,8 @@ function applyDom() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
   const f = document.querySelector('footer');
-  if (f) f.innerHTML = t('footer').map(s => `<span>${s}</span>`).join('');
+  const items = t('footer').concat(FEATURES.pad ? [t('footerPad')] : [], FEATURES.coop ? [t('footerCoop')] : [], FEATURES.net ? [t('footerNet')] : []);
+  if (f) f.innerHTML = items.map(s => `<span>${s}</span>`).join('');
   const b = document.getElementById('langb');
   if (b) { b.innerHTML = flag(lang); b.title = t('langMenu'); b.setAttribute('aria-label', t('langMenu') + ' : ' + LANG_NAMES[lang]); }
   for (const o of document.querySelectorAll('#langm button')) o.setAttribute('aria-checked', String(o.dataset.l === lang));

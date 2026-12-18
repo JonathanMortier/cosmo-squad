@@ -56,6 +56,9 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 
 // Version bêta : même code, servi depuis le dossier /beta/ du site.
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
+// Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
+const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB }; // manette, coop à 2, jeu sur 2 téléphones
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
 const PREFIX = BETA ? 'cosmo-squad-beta-' : 'cosmo-squad-';

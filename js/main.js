@@ -1,5 +1,5 @@
 // Point d'entrée : initialise les modules puis lance la boucle de jeu.
-import { HEROES, WPN, STEP, BETA } from './config.js';
+import { HEROES, WPN, STEP, BETA, FEATURES } from './config.js';
 import { S, setHero } from './state.js';
 import { buildLevel } from './level.js';
 import { newPlayer } from './player.js';
@@ -20,7 +20,7 @@ let last = 0, acc = 0;
 function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0);
   last = ts; acc += dt;
-  pollGamepad();
+  if (FEATURES.pad) pollGamepad();
   if (S.net === 'guest') { updateGuest(dt); acc = 0; } // téléphone 2 : la partie vient du téléphone 1
   else while (acc >= STEP) { update(STEP); acc -= STEP; }
   netFrame(dt);
@@ -39,7 +39,7 @@ function start(d) {
   } else showTitle();
   // ouvert depuis le QR code d'une partie à 2 téléphones : on la rejoint
   const code = new URLSearchParams(location.search).get('join');
-  if (code) joinMenu(code);
+  if (code && FEATURES.net) joinMenu(code);
   requestAnimationFrame(loop);
 }
 
@@ -53,7 +53,7 @@ if (BETA) {
 
 initLang();
 initAudioUI();
-initInput(); initGamepad();
+initInput(); if (FEATURES.pad) initGamepad();
 initCanvas();
 initChoosers();
 initScores();

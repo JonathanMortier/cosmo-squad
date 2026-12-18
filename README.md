@@ -26,7 +26,7 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 | Fin de niveau | Entrée = suivant, H = changer de héros | A ou Start = suivant, Y = changer de héros | Boutons |
 | Nom du record | Clavier | Haut/bas = lettre, droite = lettre suivante, gauche = effacer, A = valider | Clavier |
 
-La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
+La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
 ## Langues
 
@@ -47,7 +47,7 @@ Chaque niveau est un peu plus dur que le précédent, et la bannière de début 
 
 Un chronomètre tourne pendant chaque niveau (en haut, à côté du score). Plus on finit vite, plus le bonus en entrant dans la fusée est grand. L'écran de fin de niveau rappelle le temps du niveau. Au game over, le temps total de la partie s'affiche avec le score et il est enregistré dans le tableau des meilleurs scores.
 
-## Jouer à 2 (coop locale)
+## Jouer à 2 (coop locale, bêta)
 
 Sur l'écran titre, choisis **Jouer à 2** (touche <kbd>2</kbd>, ou <kbd>Y</kbd> à la manette).
 
@@ -113,6 +113,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), B
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
