@@ -60,7 +60,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: LAB, modes: LAB }; // manette, coop à 2, jeu sur 2 téléphones, champi cosmique, modes de difficulté
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true }; // manette, coop à 2, jeu sur 2 téléphones (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (blindés et sbires spéciaux en Difficile), vie du boss. Normal = le jeu d'origine.

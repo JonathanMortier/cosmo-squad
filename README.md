@@ -82,7 +82,7 @@ Fonctionnement :
 
 ![Deux téléphones](shots/12-deux-telephones.png)
 
-## Modes de difficulté (bêta)
+## Modes de difficulté
 
 Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←</kbd> <kbd>→</kbd>). Le choix est gardé sur l'appareil.
 
@@ -96,7 +96,7 @@ Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←
 
 Le décor des niveaux est le même dans les trois modes ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
 
-## Champi cosmique (bêta)
+## Champi cosmique
 
 Dans chaque niveau (sauf les boss), un des blocs **?** cache un champi cosmique. Frappe le bloc par-dessous : le champi sort et glisse. Si tu l'attrapes, pendant 15 secondes :
 
@@ -136,7 +136,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), B
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les modes de difficulté et le champi cosmique (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
