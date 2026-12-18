@@ -1,5 +1,5 @@
 // Boucle de mise à jour d'une image : effets, joueur, tirs, bonus, ennemis, fin de niveau.
-import { T, ROWS, G, WPN, MUSH_TIME } from './config.js';
+import { T, ROWS, G, WPN, MUSH_TIME, modeOf } from './config.js';
 import { S, alive } from './state.js';
 import { use } from './input.js';
 import { hit } from './utils.js';
@@ -159,8 +159,9 @@ function pickItems() {
       it.t = 99;
       if (it.type === 'gun') {
         const w = WPN[S.wpn];
-        S.ammo = Math.min(w.max, S.ammo + w.refill);
-        say(it.x + 10, it.y, '+' + w.refill + ' ' + t('weapons')[S.wpn][0].toUpperCase(), w.col); JINGLES.power();
+        const add = Math.max(1, Math.round(w.refill * modeOf(S.mode).ammo)); // recharge plus petite en Difficile
+        S.ammo = Math.min(w.max, S.ammo + add);
+        say(it.x + 10, it.y, '+' + add + ' ' + t('weapons')[S.wpn][0].toUpperCase(), w.col); JINGLES.power();
       } else if (it.type === 'mush') { // champi cosmique : invincible, plus grand, boules de feu à volonté
         p.big = MUSH_TIME; p.inv = 0;
         say(it.x + 10, it.y - 10, t('mush'), '#b07cff'); JINGLES.power(); S.shake = .15;

@@ -1,5 +1,5 @@
 // État partagé de la partie. Tous les modules lisent et modifient cet objet unique.
-import { HEROES, WORLDS, WPN, KEYS } from './config.js';
+import { HEROES, WORLDS, WPN, KEYS, modeOf } from './config.js';
 import { loadInt } from './utils.js';
 
 // Un emplacement par joueur : héros, arme, munitions et corps (p).
@@ -53,7 +53,7 @@ export function setHero(i) {
 
 // Munitions au début d'un niveau ou d'une vie (Luma : le double).
 export function startAmmo() {
-  return WPN[S.wpn].start * (S.H.ammo ? 2 : 1);
+  return Math.max(1, Math.round(WPN[S.wpn].start * (S.H.ammo ? 2 : 1) * modeOf(S.mode).ammo)); // moins en Difficile
 }
 
 // Prépare les joueurs d'une nouvelle partie (le joueur 2 reprend ses derniers choix).

@@ -94,10 +94,12 @@ Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←
 | Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | la moitié à 2 |
 | Sbires simples | 1 point de vie | 1 | un quart à 2 |
 | Vie du boss | × 0,7 | × 1 | × 1,4 |
+| Munitions (au départ et par recharge) | normales | normales | × 0,6 |
+| Caisses turquoise et bonus d'arme | normaux | normaux | environ moitié moins |
 
 En Difficile, les sbires renforcés sont **rouges** (halo rouge pour les sbires spéciaux). Au-dessus de chaque sbire qui a plus d'un point de vie, de petits carrés montrent les points qui lui restent.
 
-Le décor des niveaux est le même dans les trois modes ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
+Le décor des niveaux est le même dans les trois modes (en Difficile, certaines caisses turquoise sont seulement remplacées par des blocs **?**) ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
 
 ## Plateformes mobiles (bêta)
 

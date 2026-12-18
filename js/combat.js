@@ -1,5 +1,5 @@
 // Dégâts : joueur touché, sbires et boss blessés, explosions, bonus lâchés.
-import { FOES } from './config.js';
+import { FOES, modeOf } from './config.js';
 import { S, startAmmo, alive } from './state.js';
 import { burst, say } from './physics.js';
 import { snd, boom, music, JINGLES } from './audio.js';
@@ -35,7 +35,8 @@ export function hurt(fall) {
 function dropFrom(x, y) {
   const base = Math.max(.22, .35 - Math.max(0, S.level - 10) * .006); // plus rares au fil des niveaux
   if (Math.random() > (S.H.magnet ? base * 2 : base)) return;
-  const r = Math.random(), type = r < .45 ? 'gun' : r < .78 ? 'pts' : 'life';
+  // armes plus rares en Difficile : une partie des bonus d'arme deviennent des points
+  const r = Math.random(), pg = .45 * modeOf(S.mode).guns, type = r < pg ? 'gun' : r < .78 ? 'pts' : 'life';
   S.items.push({ x: x - 10, y: y - 14, w: 20, h: 20, vx: (Math.random() - .5) * 80, vy: -340, t: 0, type, on: false });
 }
 

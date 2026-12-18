@@ -35,7 +35,7 @@ export function buildLevel(n) {
   // Bloc à frapper : pièce (« ? ») ou, dès le niveau 2, parfois une caisse de munitions (« ! »)
   // (les caisses se font plus rares avec les niveaux)
   const pCrate = Math.max(.06, .12 - Math.max(0, n - 10) * .003);
-  const q = (x, y) => grid[y][x] = n >= 2 && R() < pCrate ? '!' : '?';
+  const q = (x, y) => grid[y][x] = n >= 2 && R() < pCrate * M.guns ? '!' : '?'; // moins de caisses en Difficile
 
   // ---------- Difficulté progressive (voir aussi difficulty() plus bas) ----------
   // sbires plus rapides, plus souvent blindés (2 coups), plus de ressorts, de cracheurs et de chasseurs

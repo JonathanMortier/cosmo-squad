@@ -63,12 +63,14 @@ const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.
 export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
-// points de vie (blindés et sbires spéciaux en Difficile), vie du boss. Normal = le jeu d'origine.
+// points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),
+// armes (caisses turquoise et bonus d'arme lâchés par les sbires). Normal = le jeu d'origine.
 export const MODES = {
-  easy:   { spd: .75, count: .65, armor: .4, hp: 0, boss: .7 },
-  normal: { spd: 1,   count: 1,   armor: 1,  hp: 0, boss: 1 },
-  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4 }
+  easy:   { spd: .75, count: .65, armor: .4, hp: 0, boss: .7, ammo: 1,  guns: 1 },
+  normal: { spd: 1,   count: 1,   armor: 1,  hp: 0, boss: 1,  ammo: 1,  guns: 1 },
+  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4, ammo: .6, guns: .55 }
 };
+export const modeOf = m => MODES[m] || MODES.normal;
 export const MODE_IDS = ['easy', 'normal', 'hard'];
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
