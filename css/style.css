@@ -205,3 +205,23 @@ body:not(.pz) #pauseb{display:none}
 body.tips #pad::after,body.tips #jump::after,body.tips #fire::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:#ffd34d;color:#1a1033;font:600 13px/1.2 Rubik,sans-serif;white-space:nowrap;pointer-events:none;animation:tipb 1s ease-in-out infinite alternate;box-shadow:0 4px 12px #0008}
 #jump,#fire{position:relative}
 @keyframes tipb{to{transform:translate(-50%,-5px)}}
+
+/* Écrans de choix ajustés à l'écran, sans défilement (bêta) : --k = taille des cartes, --cols = colonnes */
+#sel.fit{display:flex;flex-direction:column;overflow:hidden;--k:1}
+#sel.fit[hidden]{display:none}
+#sel.fit h2{flex:none;font-size:calc(var(--k)*clamp(18px,4.5vw,38px));margin:0 0 calc(10px*var(--k))}
+#sel.fit #wallet{flex:none;font-size:calc(16px*var(--k));margin:calc(-4px*var(--k)) 0 calc(10px*var(--k))}
+#sel.fit>div:not([hidden]){flex:1 1 auto;min-height:0;width:100%;max-width:1000px;margin:0 auto;overflow:hidden;align-content:center;
+ grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:auto;gap:calc(10px*var(--k))}
+#sel.fit button,#sel.fit #shop button:not(#shopGo):not(#shopBack){min-height:0;overflow:hidden;font-size:calc(13px*var(--k));padding:calc(8px*var(--k)) calc(10px*var(--k));
+ grid-template-columns:calc(64px*var(--k)) minmax(0,1fr);gap:calc(3px*var(--k)) calc(10px*var(--k));justify-items:start;text-align:left}
+#sel.fit canvas,#sel.fit #shop canvas{grid-row:span 3;width:calc(64px*var(--k));height:calc(72px*var(--k))}
+#sel.fit button b,#sel.fit #shop button b{font-size:calc(16px*var(--k))}
+#sel.fit button i{font-size:calc(12px*var(--k))}
+#sel.fit.v button,#sel.fit.v #shop button:not(#shopGo):not(#shopBack){grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+#sel.fit.v canvas,#sel.fit.v #shop canvas{grid-row:auto}
+#sel.fit.nodesc button span{display:none}
+#sel.fit #shopGo,#sel.fit #shopBack{min-height:calc(48px*var(--k))}
+#sel.fit .hint{font-size:calc(10px*var(--k))}
+#sel.fit.v button:not(#shopGo):not(#shopBack){align-content:start}
+#sel.fit #shopBack b,#sel.fit #shopGo b{white-space:nowrap}

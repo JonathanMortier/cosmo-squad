@@ -8,6 +8,7 @@ import { snd, music } from '../audio.js';
 import { drawWeapon } from '../render/sprites.js';
 import { showQR } from './qr.js';
 import { t, onLang } from '../i18n.js';
+import { fitSel } from './fit.js';
 
 const sel = $('sel'), shopEl = $('shop'), selT = $('selT');
 let after = null, back = null, label = () => '', openAt = 0;
@@ -88,6 +89,7 @@ function paint() {
   const ac = a.querySelector('canvas').getContext('2d');
   ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, 128, 144); drawAmmo(ac, S.wpn);
   $('shopGo').querySelector('b').textContent = t('go');
+  fitSel();
 }
 
 // Caisse de munitions turquoise, avec l'arme dessus

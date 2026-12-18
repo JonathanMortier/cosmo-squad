@@ -6,6 +6,7 @@ import { snd, music } from '../audio.js';
 import { drawHero, drawWeapon } from '../render/sprites.js';
 import { showQR } from './qr.js';
 import { t, onLang } from '../i18n.js';
+import { fitSel } from './fit.js';
 
 const sel = $('sel'), heroesEl = $('heroes'), weaponsEl = $('weapons'), selT = $('selT');
 let selOpenAt = 0, afterSelect = null, afterWeapon = null;
@@ -16,6 +17,7 @@ function openGrid(grid, title, idx) {
   weaponsEl.hidden = grid !== weaponsEl;
   [...grid.children].forEach((b, i) => b.classList.toggle('last', i === idx)); // dernier choix mis en avant
   grid.children[idx].focus({ preventScroll: true });
+  fitSel();
   music('title');
   selOpenAt = performance.now();
 }
@@ -38,7 +40,7 @@ export function showWeapons(n, fn, who = 0) {
 function relabel() {
   [...heroesEl.children].forEach((b, i) => { const [k, d] = t('heroes')[i]; b.querySelector('i').textContent = k; b.querySelector('span').textContent = d; });
   [...weaponsEl.children].forEach((b, i) => { const [n, k, d] = t('weapons')[i]; b.querySelector('b').textContent = n; b.querySelector('i').textContent = k; b.querySelector('span').textContent = d; });
-  if (!sel.hidden) selT.textContent = title();
+  if (!sel.hidden && $('shop').hidden) { selT.textContent = title(); fitSel(); }
 }
 export function hideChoosers() { sel.hidden = true; $('shop').hidden = $('wallet').hidden = true; }
 

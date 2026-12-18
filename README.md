@@ -33,6 +33,7 @@ La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou e
 
 - **Pause** : touche P ou Échap, Start à la manette, ou le bouton ⏸ sous le score sur téléphone. Le jeu se met aussi en pause tout seul quand on quitte l'appli (appel, autre appli, écran verrouillé). Le menu pause propose « Reprendre » (Entrée) et « Quitter la partie » (Q), et donne accès à la langue, au son et au plein écran. Pas de pause sur 2 téléphones, pour ne pas bloquer l'autre joueur.
 - **Menus sur téléphone** : les boutons de jeu ne s'affichent que pendant un niveau. L'écran titre est plus compact, pour que « Jouer » reste visible même sur un petit iPhone ou en paysage. En paysage, la barre du haut se cache pendant le jeu.
+- **Écrans de choix sans défilement** : le choix du héros, de l'arme et la boutique s'adaptent à l'écran (portrait, paysage, ordinateur) : le jeu choisit le nombre de colonnes, place l'image à côté ou au-dessus du texte et réduit un peu les cartes si besoin, pour que tout tienne sans faire défiler (`js/ui/fit.js`).
 - **Commandes tactiles** : on peut glisser le doigt de ◀ à ▶ sans le lever. Au premier niveau joué sur téléphone, des bulles montrent une seule fois à quoi servent les boutons.
 
 ## Plein écran (bêta)
