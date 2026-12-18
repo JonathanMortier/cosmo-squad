@@ -42,7 +42,7 @@ body.touch .hint{display:none}
 #mb2,#mb3{background:#8f7cff!important;box-shadow:0 5px 0 #5a46c8!important}
 #sel{position:absolute;inset:0;overflow:auto;background:#08061cee;padding:16px;text-align:center}
 #sel h2{font:400 clamp(22px,4.5vw,38px)/1.05 Bungee,Impact,sans-serif;margin:4px 0 12px;color:#fff;text-shadow:0 3px 0 var(--acc)}
-#heroes,#weapons{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:820px;margin:auto}
+#heroes,#weapons,#shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:820px;margin:auto}
 #sel button{position:relative;display:grid;grid-template-columns:64px 1fr;gap:4px 10px;align-items:center;text-align:left;background:#120d33;border:2px solid var(--line);border-radius:14px;padding:8px 10px;color:var(--ink);cursor:pointer;font:13px/1.35 Rubik,sans-serif;min-height:96px}
 #sel button:hover,#sel button:focus-visible{border-color:var(--acc);outline:none;background:#1c1450}
 #sel button.last{border-color:#8f7cff}
@@ -144,3 +144,12 @@ body.touch #qr{display:none}
 #modes button[aria-checked=true]{color:#120d33;background:#5cf2c8;border-color:#5cf2c8}
 #modes button[data-m=hard][aria-checked=true]{background:#ff6b8a;border-color:#ff6b8a}
 #modes button:active{transform:none;box-shadow:none}
+
+/* Boutique (bêta) : pièces en poche, cartes trop chères grisées, bouton Continuer sur toute la largeur */
+#wallet{margin:-4px 0 12px;font:400 16px Bungee,sans-serif;color:#ffd34d}
+#sel button.no{opacity:.5}
+#sel button.no2{animation:nope .3s}
+@keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#sel #shopGo{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-height:52px;background:var(--acc);border-color:var(--acc);text-align:center}
+#sel #shopGo b{color:#1a1033}
+#sel #shopGo .hint{top:50%;transform:translateY(-50%)}

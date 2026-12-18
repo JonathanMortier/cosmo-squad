@@ -12,6 +12,7 @@ import { t, onLang, initLang } from './i18n.js';
 import { initCanvas, resize } from './render/canvas.js';
 import { draw } from './render/world.js';
 import { initChoosers } from './ui/choosers.js';
+import { initShop } from './ui/shop.js';
 import { initScores } from './ui/scores.js';
 import { initScreens, showTitle, startLevel, joinMenu } from './ui/screens.js';
 
@@ -55,7 +56,7 @@ initLang();
 initAudioUI();
 initInput(); if (FEATURES.pad) initGamepad();
 initCanvas();
-initChoosers();
+initChoosers(); initShop();
 initScores();
 initScreens();
 

@@ -12,7 +12,7 @@ let selOpenAt = 0, afterSelect = null, afterWeapon = null;
 
 function openGrid(grid, title, idx) {
   sel.hidden = false; $('msg').hidden = true; showQR(false); sel.scrollTop = 0; selT.textContent = title;
-  heroesEl.hidden = grid !== heroesEl;
+  heroesEl.hidden = grid !== heroesEl; $('shop').hidden = $('wallet').hidden = true;
   weaponsEl.hidden = grid !== weaponsEl;
   [...grid.children].forEach((b, i) => b.classList.toggle('last', i === idx)); // dernier choix mis en avant
   grid.children[idx].focus({ preventScroll: true });
@@ -40,7 +40,7 @@ function relabel() {
   [...weaponsEl.children].forEach((b, i) => { const [n, k, d] = t('weapons')[i]; b.querySelector('b').textContent = n; b.querySelector('i').textContent = k; b.querySelector('span').textContent = d; });
   if (!sel.hidden) selT.textContent = title();
 }
-export function hideChoosers() { sel.hidden = true; }
+export function hideChoosers() { sel.hidden = true; $('shop').hidden = $('wallet').hidden = true; }
 
 // Carte cliquable : aperçu dessiné, nom, type, description, raccourci clavier.
 function card(grid, i, name, kind, desc, draw, pick) {
@@ -86,6 +86,6 @@ export function initChoosers() {
 
   addEventListener('keydown', e => {
     if (e.repeat || e.target === $('nm')) return;
-    if ((S.state === 'select' || S.state === 'wselect') && /^(Digit|Numpad)[1-8]$/.test(e.code)) pickByKey(e);
+    if ((S.state === 'select' || S.state === 'wselect') && $('shop').hidden && /^(Digit|Numpad)[1-8]$/.test(e.code)) pickByKey(e);
   });
 }

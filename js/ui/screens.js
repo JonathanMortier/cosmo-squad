@@ -9,6 +9,7 @@ import { KM, use } from '../input.js';
 import { t, num, clock, onLang, nextLang } from '../i18n.js';
 import { hostGame, joinGame, stop as stopNet, sendLevel, sendScreen, askPick } from '../net.js';
 import { showSelect, showWeapons, hideChoosers } from './choosers.js';
+import { showShop, firstWeapon } from './shop.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
 import { showQR, drawQR, gameUrl } from './qr.js';
 
@@ -24,11 +25,11 @@ let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 // coop : 2 joueurs (même écran, ou 2 téléphones si S.net) ; vies communes : 5 au lieu de 3
 export function newGame(coop = S.coop) {
   setTeam(coop);
-  S.score = 0; S.coinN = 0; S.lives = coop ? 5 : 3; S.total = 0;
+  S.score = 0; S.coinN = S.coinAll = 0; S.lives = coop ? 5 : 3; S.total = 0;
   nextLevel(1, true);
 }
 
-// héros (si demandé) → arme → niveau, pour chaque joueur à tour de rôle.
+// héros (si demandé) → arme (ou boutique) → niveau, pour chaque joueur à tour de rôle.
 // À 2 téléphones, le joueur 2 choisit sur son propre téléphone.
 function nextLevel(n, pickHero) {
   const who = i => S.coop ? i + 1 : 0; // numéro du joueur affiché en coop
@@ -37,7 +38,10 @@ function nextLevel(n, pickHero) {
     if (!S.players[i]) return next(); // joueur 2 parti entre-temps
     if (remote(i)) return askPick(k, n, next);
     use(i);
-    k === 'hero' ? showSelect(next, who(i)) : showWeapons(n, next, who(i));
+    if (k === 'hero') return showSelect(next, who(i));
+    // boutique (bêta) : après le 1er niveau, on achète armes et munitions avec ses pièces
+    if (FEATURES.shop && n > 1) return showShop(n, next, who(i));
+    showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i));
   };
   const steps = [];
   if (pickHero) S.players.forEach((q, i) => steps.push(step(i, 'hero')));
@@ -52,7 +56,8 @@ export function startLevel(n) {
     use(i); q.wait = 0; newPlayer();
     if (i === 1) S.p.x -= 40; // le joueur 2 part juste derrière
     if (q.out) S.p.hidden = true; // éliminé : revient dès que l'équipe regagne une vie
-    S.ammo = Math.max(S.ammo, startAmmo());
+    // avec la boutique, les munitions se gardent d'un niveau à l'autre ; on en offre seulement la moitié d'une dotation
+    S.ammo = Math.max(S.ammo, FEATURES.shop && n > 1 ? Math.ceil(startAmmo() / 2) : startAmmo());
   });
   use(0);
   if (S.coop && S.boss) S.boss.hp = S.boss.max = Math.round(S.boss.max * 1.5); // boss plus solide à deux

@@ -5,7 +5,8 @@ import { loadInt } from './utils.js';
 // Un emplacement par joueur : héros, arme, munitions et corps (p).
 // En solo il n'y en a qu'un ; en coop, deux.
 export function mkSlot(hero, wpn) {
-  return { hero, H: HEROES[hero], wpn, ammo: 0, p: null, out: false, wait: 0 };
+  return { hero, H: HEROES[hero], wpn, ammo: 0, p: null, out: false, wait: 0,
+    owned: null, bag: null }; // boutique (bêta) : armes achetées, munitions rangées de chaque arme
 }
 const slot1 = mkSlot(loadInt(KEYS.hero, 0, HEROES.length - 1, 0), loadInt(KEYS.weapon, 0, WPN.length - 1, 0));
 
@@ -14,7 +15,8 @@ export const S = {
   state: 'title',
 
   // Partie
-  level: 1, score: 0, coinN: 0, lives: 3, // vies et score communs en coop
+  level: 1, score: 0, coinN: 0, coinAll: 0, lives: 3, // coinN : pièces en poche (dépensées à la boutique), coinAll : toutes celles ramassées
+  // vies et score communs en coop
 
   // Joueurs. S.cur désigne le joueur « courant » : S.p, S.hero, S.H, S.wpn et S.ammo
   // renvoient vers son emplacement (voir use() dans input.js).

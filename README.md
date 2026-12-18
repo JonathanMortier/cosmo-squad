@@ -105,6 +105,24 @@ Le décor des niveaux est le même dans les trois modes (en Difficile, certaines
 
 À partir du niveau 3, des plateformes bougent au-dessus des trous : de gauche à droite, puis aussi de haut en bas à partir du niveau 5 (avec des pièces en haut). Plus on avance, plus il y en a et plus elles vont vite. Le héros posé dessus est emporté ; on les traverse par en dessous.
 
+## Boutique (bêta)
+
+Au niveau 1, on choisit son arme comme avant. Ensuite, à la fin de chaque niveau, la boutique remplace le choix de l'arme : on dépense les pièces ramassées.
+
+| Arme | Prix | Recharge de munitions |
+|---|---|---|
+| Blaster | 15 pièces | +15 tirs pour 8 pièces |
+| Triple | 25 pièces | +8 salves pour 10 pièces |
+| Laser | 40 pièces | +6 rayons pour 15 pièces |
+| Bombes | 30 pièces | +5 bombes pour 12 pièces |
+
+- Une arme achetée est livrée chargée et reste à toi jusqu'au game over : on peut en changer gratuitement dans la boutique, chaque arme garde ses munitions.
+- Les munitions se gardent d'un niveau à l'autre ; au début d'un niveau, on en a au moins la moitié d'une dotation de départ.
+- Une recharge ne dépasse pas le maximum de l'arme. En Difficile, les recharges sont plus petites (comme les bonus d'arme).
+- Les cartes trop chères sont grisées. Touches 1 à 4 : armes, 5 : munitions, Entrée : continuer.
+- Une vie toutes les 100 pièces **ramassées**, même si on en a dépensé.
+- En coop, les pièces sont communes et chaque joueur passe à la boutique à son tour. Sur 2 téléphones, le joueur 2 choisit encore son arme sans payer.
+
 ## Pièges et décor (bêta)
 
 De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de boss) :
@@ -168,7 +186,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés et les pièges du décor (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor et la boutique (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -203,6 +221,7 @@ js/
   ui/
     screens.js        écrans titre, fin de niveau, game over, enchaînement
     choosers.js       choix du héros et de l'arme
+    shop.js           boutique : armes et munitions contre des pièces
     scores.js         meilleurs scores
     qr.js             QR codes (écran d'accueil, jeu sur 2 téléphones)
   vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)

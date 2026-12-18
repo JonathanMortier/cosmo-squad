@@ -135,9 +135,10 @@ function updateCoins(dt) {
   for (let i = S.coins.length - 1; i >= 0; i--) {
     const c = S.coins[i];
     if (Math.abs(p.x + 10 - c.x) < 20 && Math.abs(p.y + 15 - c.y) < 24) {
-      S.coins.splice(i, 1); S.coinN++; S.score += 50;
+      S.coins.splice(i, 1); S.coinN++; S.coinAll++; S.score += 50;
       snd(1100, .1, 'square', 1600, .05); burst(c.x, c.y, '#ffd34d', 6, 90);
-      if (S.coinN % 100 === 0) { S.lives = Math.min(9, S.lives + 1); JINGLES.life(); say(c.x, c.y - 20, t('life'), '#5cf2c8'); }
+      // une vie toutes les 100 pièces ramassées (même si on en a dépensé à la boutique)
+      if (S.coinAll % 100 === 0) { S.lives = Math.min(9, S.lives + 1); JINGLES.life(); say(c.x, c.y - 20, t('life'), '#5cf2c8'); }
     }
   }
 }
