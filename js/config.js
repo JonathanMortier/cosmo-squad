@@ -60,7 +60,16 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: LAB }; // manette, coop à 2, jeu sur 2 téléphones, champi cosmique
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: LAB, modes: LAB }; // manette, coop à 2, jeu sur 2 téléphones, champi cosmique, modes de difficulté
+
+// Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
+// points de vie (blindés et sbires spéciaux en Difficile), vie du boss. Normal = le jeu d'origine.
+export const MODES = {
+  easy:   { spd: .75, count: .65, armor: .4, hp: 0, boss: .7 },
+  normal: { spd: 1,   count: 1,   armor: 1,  hp: 0, boss: 1 },
+  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4 }
+};
+export const MODE_IDS = ['easy', 'normal', 'hard'];
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
 const PREFIX = BETA ? 'cosmo-squad-beta-' : 'cosmo-squad-';
@@ -71,5 +80,6 @@ export const KEYS = {
   weapon2: PREFIX + 'wpn2',
   audio: PREFIX + 'audio',
   lang: PREFIX + 'lang',
-  scores: PREFIX + 'hs'
+  scores: PREFIX + 'hs',
+  mode: PREFIX + 'mode'
 };

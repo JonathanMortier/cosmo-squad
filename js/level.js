@@ -1,5 +1,5 @@
 // Génération procédurale des niveaux et des arènes de boss.
-import { T, ROWS, SOLID, WORLDS, FOES, FEATURES } from './config.js';
+import { T, ROWS, SOLID, WORLDS, FOES, FEATURES, MODES } from './config.js';
 import { S } from './state.js';
 import { rng } from './utils.js';
 
@@ -17,6 +17,10 @@ export function buildLevel(n) {
   S.plasma = []; S.texts = []; S.boss = null; S.checkpoint = null; S.crates = [];
 
   const R = rng(n * 7919 + 13), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  // mode de difficulté ; ses tirages (nombre de sbires) ont leur propre suite, pour que le décor ne change pas
+  const M = MODES[S.mode] || MODES.normal, RM = rng(n * 131 + 7);
+  // Facile : certains sbires ne sont pas placés ; Difficile : certains ont un compagnon à côté
+  const keep = () => M.count >= 1 || RM() < M.count, extra = () => M.count > 1 && RM() < M.count - 1;
   const isBoss = n % 5 === 0;
   const COLS = S.COLS = isBoss ? 46 : Math.min(260, 120 + n * 6);
   const grid = S.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
@@ -35,11 +39,12 @@ export function buildLevel(n) {
 
   // ---------- Difficulté progressive (voir aussi difficulty() plus bas) ----------
   // sbires plus rapides, plus souvent blindés (2 coups), plus de ressorts, de cracheurs et de chasseurs
-  const spd = Math.min(175, 55 + n * 5), armor = n >= 3 ? Math.min(.7, (n - 2) * .05) : 0;
+  const spd = Math.min(175, 55 + n * 5) * M.spd, armor = n >= 3 ? Math.min(.9, Math.min(.7, (n - 2) * .05) * M.armor) : 0;
   const pBounce = n >= 3 ? Math.min(.3, .1 + (n - 3) * .02) : 0;
   const pSpit = n >= 4 ? Math.min(.3, .08 + (n - 4) * .02) : 0;
   const pHunt = n >= 8 ? Math.min(.5, .12 + (n - 8) * .025) : 0; // Glorb chasseur : fonce vers le joueur
-  const foe = x => {
+  const foe = x => { const k = keep(); foe1(x, R, k); if (extra()) foe1(x + 2, RM, true); };
+  const foe1 = (x, R, put) => { // R : suite de tirages à utiliser ; put : placer le sbire (sinon tirages seulement)
     const e = { kind: 'walk', x: x * T + 3, y: 11 * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false,
       hp: R() < armor ? 2 : 1, spd: spd * (.85 + R() * .3) };
     if (pHunt && R() < pHunt) e.hunt = true;
@@ -48,12 +53,16 @@ export function buildLevel(n) {
       if (r < pBounce) Object.assign(e, { kind: 'bounce', hp: 1, y: 11 * T + 2, h: 30, squash: 0 });
       else if (r < pBounce + pSpit) Object.assign(e, { kind: 'spit', hp: 1, fireT: 1.5 + R() * 1.5, charge: 0 });
     }
-    S.enemies.push(e);
+    if (put) S.enemies.push(e);
   };
   // En l'air : Glorb ailé qui patrouille en ondulant
   const pFly = Math.min(.6, .2 + n * .04);
-  const flyer = (x, y) => S.enemies.push({ kind: 'fly', x: x * T + 3, y: y * T + 4, x0: x * T + 3, y0: y * T + 4, w: 26, h: 24, vx: 0, vy: 0,
-    dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .7, ph: R() * 6, amp: 22 + R() * (18 + Math.min(24, n)) });
+  const flyer = (x, y) => { const k = keep(); flyer1(x, y, R, k); if (extra()) flyer1(x + 3, y, RM, true); };
+  const flyer1 = (x, y, R, put) => {
+    const e = { kind: 'fly', x: x * T + 3, y: y * T + 4, x0: x * T + 3, y0: y * T + 4, w: 26, h: 24, vx: 0, vy: 0,
+      dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .7, ph: R() * 6, amp: 22 + R() * (18 + Math.min(24, n)) };
+    if (put) S.enemies.push(e);
+  };
 
   if (isBoss) {
     ground(0, COLS - 1); plat(8, 8, 4); plat(34, 8, 4); plat(19, 5, 7); coin(19, 4, 7);
@@ -63,6 +72,7 @@ export function buildLevel(n) {
     S.boss = { x: 32 * T, y: 12 * T - 70, w: 72, h: 70, vx: 0, vy: 0, dir: -1, k, hp: 3 + 6 * k, max: 3 + 6 * k, inv: 0, flash: 0, on: false,
       spd: Math.min(210, 70 + 25 * k), fireI: Math.max(.7, 2.6 - .35 * k), fireT: 2.5, jumpI: Math.max(1.4, 3.6 - .3 * k), jumpT: 3,
       spawnT: 5, wake: 1.8, dead: 0 };
+    S.boss.hp = S.boss.max = Math.round(S.boss.max * M.boss); S.boss.spd *= M.spd;
     S.rocket = { x: 40 * T, y: -200, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: false };
     return;
   }
@@ -120,6 +130,9 @@ export function buildLevel(n) {
   }
   ground(x, COLS - 1); pillar(COLS - 16, 1); pillar(COLS - 15, 2); pillar(COLS - 14, 3); coin(COLS - 15, 7, 2);
   S.rocket = { x: (COLS - 9) * T, y: 12 * T - 150, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: true };
+
+  // Difficile : sbires blindés à 3 points de vie, sbires spéciaux (ailés, ressorts, cracheurs) à 2
+  if (M.hp) for (const e of S.enemies) e.hp = e.hp > 1 ? 3 : e.kind !== 'walk' ? 2 : e.hp;
 
   // Champi cosmique : un bloc « ? » du niveau le cache (en bêta). Tirage à part, pour ne pas changer les niveaux.
   if (FEATURES.mush) {

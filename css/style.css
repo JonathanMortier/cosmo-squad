@@ -137,3 +137,10 @@ body.touch #qr{display:none}
 #netx:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #msg.netm{padding-top:62px}
 #netst .diag{display:block;margin-top:6px;font:11px/1.4 ui-monospace,monospace;color:#8f7cff;user-select:text;-webkit-user-select:text}
+/* modes de difficulté (écran titre, bêta) */
+#modes{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+#model{font:400 13px Bungee,sans-serif;color:#d6d0ff;margin-right:6px}
+#modes button{font:600 14px Rubik,system-ui,sans-serif;color:#d6d0ff;background:#120d33;border:2px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px;box-shadow:none;cursor:pointer}
+#modes button[aria-checked=true]{color:#120d33;background:#5cf2c8;border-color:#5cf2c8}
+#modes button[data-m=hard][aria-checked=true]{background:#ff6b8a;border-color:#ff6b8a}
+#modes button:active{transform:none;box-shadow:none}

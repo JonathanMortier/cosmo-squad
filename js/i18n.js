@@ -52,6 +52,7 @@ const fr = {
     'Saute sur la tête des sbires et des boss pour les écraser',
     'Caisses turquoise = munitions'
   ],
+  footerModes: 'Difficulté : <kbd>←</kbd> <kbd>→</kbd> sur l’écran titre',
   footerMush: 'Certains blocs <b>?</b> cachent un champi cosmique : 15 s d\'invincibilité et de boules de feu',
   footerPad: 'Manette : <kbd>A</kbd> sauter, <kbd>X</kbd> tirer, <kbd>Y</kbd> changer de héros',
   footerCoop: "À deux : <kbd>2</kbd> sur l'écran titre, le joueur 2 à la manette",
@@ -74,6 +75,7 @@ const fr = {
   ],
   foes: { walk: 'Glorb', fly: 'Glorb ailé', bounce: 'Glorb ressort', spit: 'Glorb cracheur', hunt: 'Glorb chasseur' },
   diff: 'Difficulté',
+  modes: ['Facile', 'Normal', 'Difficile'],
   play3: "2 téléphones",
   back: "Retour",
   cancel: "Annuler", quit: "Quitter la partie",
@@ -139,6 +141,7 @@ const en = {
     "Jump on minions' and bosses' heads to squash them",
     'Turquoise crates = ammo'
   ],
+  footerModes: 'Difficulty: <kbd>←</kbd> <kbd>→</kbd> on the title screen',
   footerMush: 'Some <b>?</b> blocks hide a cosmic mushroom: 15 s of invincibility and fireballs',
   footerPad: 'Controller: <kbd>A</kbd> jump, <kbd>X</kbd> fire, <kbd>Y</kbd> change hero',
   footerCoop: 'Two players: <kbd>2</kbd> on the title screen, player 2 on the controller',
@@ -161,6 +164,7 @@ const en = {
   ],
   foes: { walk: 'Glorb', fly: 'Winged Glorb', bounce: 'Spring Glorb', spit: 'Spitting Glorb', hunt: 'Hunter Glorb' },
   diff: 'Difficulty',
+  modes: ['Easy', 'Normal', 'Hard'],
   play3: "2 phones",
   back: "Back",
   cancel: "Cancel", quit: "Leave game",
@@ -226,6 +230,7 @@ const it = {
     'Salta sulla testa degli scagnozzi e dei boss per schiacciarli',
     'Casse turchesi = munizioni'
   ],
+  footerModes: 'Difficoltà: <kbd>←</kbd> <kbd>→</kbd> nella schermata iniziale',
   footerMush: 'Alcuni blocchi <b>?</b> nascondono un fungo cosmico: 15 s di invincibilità e palle di fuoco',
   footerPad: 'Controller: <kbd>A</kbd> saltare, <kbd>X</kbd> sparare, <kbd>Y</kbd> cambia eroe',
   footerCoop: 'In due: <kbd>2</kbd> nella schermata iniziale, il giocatore 2 con il controller',
@@ -248,6 +253,7 @@ const it = {
   ],
   foes: { walk: 'Glorb', fly: 'Glorb alato', bounce: 'Glorb a molla', spit: 'Glorb sputafuoco', hunt: 'Glorb cacciatore' },
   diff: 'Difficoltà',
+  modes: ['Facile', 'Normale', 'Difficile'],
   play3: "2 telefoni",
   back: "Indietro",
   cancel: "Annulla", quit: "Esci dalla partita",
@@ -313,6 +319,7 @@ const de = {
     'Spring Schergen und Bossen auf den Kopf, um sie zu zerquetschen',
     'Türkise Kisten = Munition'
   ],
+  footerModes: 'Schwierigkeit: <kbd>←</kbd> <kbd>→</kbd> im Titelbildschirm',
   footerMush: 'Manche <b>?</b>-Blöcke verstecken einen Kosmo-Pilz: 15 s unbesiegbar mit Feuerbällen',
   footerPad: 'Controller: <kbd>A</kbd> springen, <kbd>X</kbd> schießen, <kbd>Y</kbd> Held wechseln',
   footerCoop: 'Zu zweit: <kbd>2</kbd> im Titelbildschirm, Spieler 2 mit dem Controller',
@@ -335,6 +342,7 @@ const de = {
   ],
   foes: { walk: 'Glorb', fly: 'Flügel-Glorb', bounce: 'Feder-Glorb', spit: 'Spuck-Glorb', hunt: 'Jäger-Glorb' },
   diff: 'Schwierigkeit',
+  modes: ['Leicht', 'Normal', 'Schwer'],
   play3: "2 Handys",
   back: "Zurück",
   cancel: "Abbrechen", quit: "Spiel verlassen",
@@ -400,6 +408,7 @@ const es = {
     'Salta sobre la cabeza de los secuaces y los jefes para aplastarlos',
     'Cajas turquesa = munición'
   ],
+  footerModes: 'Dificultad: <kbd>←</kbd> <kbd>→</kbd> en la pantalla de inicio',
   footerMush: 'Algunos bloques <b>?</b> esconden un champiñón cósmico: 15 s de invencibilidad y bolas de fuego',
   footerPad: 'Mando: <kbd>A</kbd> saltar, <kbd>X</kbd> disparar, <kbd>Y</kbd> cambiar de héroe',
   footerCoop: 'A dos: <kbd>2</kbd> en la pantalla de inicio, el jugador 2 con el mando',
@@ -422,6 +431,7 @@ const es = {
   ],
   foes: { walk: 'Glorb', fly: 'Glorb alado', bounce: 'Glorb muelle', spit: 'Glorb escupefuego', hunt: 'Glorb cazador' },
   diff: 'Dificultad',
+  modes: ['Fácil', 'Normal', 'Difícil'],
   play3: "2 móviles",
   back: "Volver",
   cancel: "Cancelar", quit: "Salir de la partida",
@@ -500,7 +510,7 @@ function applyDom() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
   const f = document.querySelector('footer');
-  const items = t('footer').concat(FEATURES.pad ? [t('footerPad')] : [], FEATURES.coop ? [t('footerCoop')] : [], FEATURES.net ? [t('footerNet')] : [], FEATURES.mush ? [t('footerMush')] : []);
+  const items = t('footer').concat(FEATURES.pad ? [t('footerPad')] : [], FEATURES.coop ? [t('footerCoop')] : [], FEATURES.net ? [t('footerNet')] : [], FEATURES.modes ? [t('footerModes')] : [], FEATURES.mush ? [t('footerMush')] : []);
   if (f) f.innerHTML = items.map(s => `<span>${s}</span>`).join('');
   const b = document.getElementById('langb');
   if (b) { b.innerHTML = flag(lang); b.title = t('langMenu'); b.setAttribute('aria-label', t('langMenu') + ' : ' + LANG_NAMES[lang]); }

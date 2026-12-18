@@ -188,7 +188,7 @@ export function sendLevel(n) {
   S.enemies.forEach((e, i) => { e.id = i; }); nextId = S.enemies.length;
   S.coins.forEach((c, i) => { c.id = i; });
   S.mods = []; sentCoins = sentMods = -1; sendT = 0;
-  send({ t: 'level', n, pl: S.players.map(q => [q.hero, q.wpn, q.out ? 1 : 0]), li: S.lives, sc: S.score, co: S.coinN });
+  send({ t: 'level', n, pl: S.players.map(q => [q.hero, q.wpn, q.out ? 1 : 0]), li: S.lives, sc: S.score, co: S.coinN, md: S.mode });
 }
 
 // Écran de fin de niveau ou game over, affiché aussi sur le téléphone 2
@@ -258,6 +258,7 @@ function twoSlots() {
 
 function onGuestData(m) {
   if (m.t === 'level') {
+    if (m.md) S.mode = m.md; // même mode de difficulté que le téléphone 1
     twoSlots();
     m.pl.forEach(([h, w, out], i) => { use(i); setHero(h); S.wpn = w; S.players[i].out = !!out; });
     use(0);
