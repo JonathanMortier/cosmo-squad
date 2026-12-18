@@ -5,7 +5,7 @@ import { $ } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
 import { music, JINGLES, cycleAudio } from '../audio.js';
-import { KM, use } from '../input.js';
+import { KM, use, keysOf, showTips, hideTips } from '../input.js';
 import { t, num, clock, onLang, nextLang } from '../i18n.js';
 import { hostGame, joinGame, stop as stopNet, sendLevel, sendScreen, askPick } from '../net.js';
 import { showSelect, showWeapons, hideChoosers } from './choosers.js';
@@ -69,7 +69,8 @@ export function startLevel(n) {
     ? { t: 2.4, a: t('boss'), b: t('bossNames')[S.boss ? S.boss.type || 0 : 0] + ' · ' + t('level', n) + ' · ' + t('worlds')[S.W.i] }
     : { t: 2, a: t('level', n), b: (S.coop ? S.players.map(q => q.H.n).join(' & ') : S.H.n + ' · ' + t('weapons')[S.wpn][0]) + ' · ' + t('worlds')[S.W.i] };
   S.banner.c = t('diff') + (FEATURES.modes ? ' (' + t('modes')[MODE_IDS.indexOf(S.mode)] + ')' : ''); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
-  music(n % 5 === 0 ? 'boss' : 'w' + (Math.floor((n - 1) / 5) % 5));
+  levelMusic();
+  showTips(KEYS.tips); // 1re partie au doigt : bulles d'aide sur les boutons
   JINGLES.start();
   sendLevel(n);
 }
@@ -102,7 +103,7 @@ function overlay(title, text, btn, fn, showHS, b2 = null) {
   };
   paint(); mb.hidden = !btn; mb2.hidden = !b2; mb3.hidden = true; mb4.hidden = true;
   action = fn; hf.hidden = true; hsnote.hidden = true; netw.hidden = true;
-  hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0;
+  hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0; msg.classList.remove('title');
   hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
   showCancel(null); modesEl.hidden = true;
   S.overAt = performance.now();
@@ -131,6 +132,7 @@ export function showTitle() {
   overlay(() => 'Cosmo Squad', () => t('story') + (FEATURES.coop ? ' ' + t('storyCoop') : ''), 'play', () => newGame(false), true);
   mb3.hidden = !FEATURES.coop; mb4.hidden = !FEATURES.net; // en bêta seulement pour l'instant
   modesEl.hidden = !FEATURES.modes; paintModes();
+  msg.classList.add('title'); // écran titre (mise en page compacte sur téléphone)
   showQR(true);
 }
 
@@ -244,7 +246,38 @@ function setMode(m) {
 }
 onLang(paintModes);
 
+// Musique du niveau en cours
+function levelMusic() { music(S.level % 5 === 0 ? 'boss' : 'w' + (Math.floor((S.level - 1) / 5) % 5)); }
+
+// ---------- Pause (bêta) ----------
+// Bouton ⏸, touche P ou Échap, Start à la manette, et automatiquement quand on quitte l'appli.
+// Pas de pause à 2 téléphones (la partie de l'autre joueur continuerait).
+export function pauseGame() {
+  if (!FEATURES.pause || S.state !== 'play' || S.net) return;
+  S.state = 'pause'; music(null); hideTips();
+  for (const i of [0, 1]) { const k = keysOf(i); for (const x in k) k[x] = false; } // plus de touche « coincée »
+  overlay(() => t('pause'), () => t('pauseInfo', S.level), 'resume', resumeGame, false, { k: 'quit', key: 'Q', fn: showTitle });
+}
+export function resumeGame() {
+  if (S.state !== 'pause') return;
+  msg.hidden = true; S.state = 'play'; levelMusic();
+}
+
 export function initScreens() {
+  if (FEATURES.pause) {
+    $('pauseb').addEventListener('click', e => { pauseGame(); e.currentTarget.blur(); });
+    addEventListener('keydown', e => {
+      if (e.repeat || (e.code !== 'KeyP' && e.code !== 'Escape') || e.target === nm) return;
+      if (S.state === 'play') { e.preventDefault(); pauseGame(); }
+      else if (S.state === 'pause') { e.preventDefault(); resumeGame(); }
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+    addEventListener('pagehide', pauseGame);
+  }
+  const tipLabels = () => { $('pad').dataset.tip = t('tipMove'); $('jump').dataset.tip = t('tipJump'); $('fire').dataset.tip = t('tipFire');
+    $('pauseb').setAttribute('aria-label', t('pauseA')); $('pauseb').title = t('pauseA'); };
+  tipLabels(); onLang(tipLabels);
+
   labels();
   if (FEATURES.modes) { try { const m = localStorage.getItem(KEYS.mode); if (MODE_IDS.includes(m)) S.mode = m; } catch (e) {} }
   modesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });

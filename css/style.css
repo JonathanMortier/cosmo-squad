@@ -177,3 +177,31 @@ body.fs:not(.touch) #stage{border-radius:0;box-shadow:none}
 body.fs:not(.touch) header{position:fixed;z-index:6;right:14px;bottom:14px;opacity:.6}
 body.fs:not(.touch) header:hover,body.fs:not(.touch) header:focus-within{opacity:1}
 @media (orientation:landscape){body.touch #fsb{width:38px;height:38px;opacity:.75}body.touch #fsb svg{width:17px;height:17px}}
+
+/* ---------- Bêta (FEATURES.ux / pause) : menus mobiles, commandes tactiles, pause ---------- */
+/* Hors des niveaux, pas de boutons de jeu : les menus ont toute la place (et rien ne les recouvre) */
+body.ux.touch:not(.playing) #ctrl{display:none}
+body.ux.touch:not(.playing) #stage{flex:1;height:auto}
+/* Menus au doigt : boutons d'action avant le tableau des scores */
+body.ux.touch #box{display:flex;flex-direction:column;align-items:center}
+body.ux.touch #box>*{width:100%}
+body.ux.touch #mt{order:0} body.ux.touch #mp{order:1} body.ux.touch #hf{order:2} body.ux.touch #netw{order:2}
+body.ux.touch #modes{order:3} body.ux.touch #btns{order:4;margin-bottom:14px} body.ux.touch #hsw{order:5}
+/* Écran titre au doigt : le titre est déjà dans l'en-tête, l'histoire se replie si la place manque */
+@media (orientation:portrait){body.ux.touch #msg.title #mt{display:none}}
+@media (max-height:720px){body.ux.touch #msg.title #mp{display:none}}
+@media (orientation:landscape){
+ body.ux.touch #msg.title #mt{font-size:30px;margin-bottom:6px}
+ body.ux.touch.playing header{display:none} /* langue, son, plein écran : dans le menu Pause pendant le jeu */
+}
+/* Bouton pause : en haut à droite, sous la barre d'infos */
+#pauseb{display:none;position:absolute;z-index:3;top:var(--hud,44px);right:var(--hudx,12px);width:44px;height:44px;padding:0;place-items:center;border-radius:50%;border:2px solid #ffffff40;background:#08061c99;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pauseb svg{width:20px;height:20px;fill:#fff}
+#pauseb:hover,#pauseb:focus-visible{border-color:#5cf2c8;outline:none}
+body.inplay #pauseb{display:grid}
+body:not(.pz) #pauseb{display:none}
+/* Bulles d'aide des boutons tactiles (1re partie) */
+#pad,#act{position:relative}
+body.tips #pad::after,body.tips #jump::after,body.tips #fire::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:#ffd34d;color:#1a1033;font:600 13px/1.2 Rubik,sans-serif;white-space:nowrap;pointer-events:none;animation:tipb 1s ease-in-out infinite alternate;box-shadow:0 4px 12px #0008}
+#jump,#fire{position:relative}
+@keyframes tipb{to{transform:translate(-50%,-5px)}}

@@ -14,6 +14,7 @@ import { showWin } from './ui/screens.js';
 import { t } from './i18n.js';
 
 export function update(dt) {
+  if (S.state === 'pause') return; // tout est figé
   S.t += dt;
   S.shake = Math.max(0, S.shake - dt);
   if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;

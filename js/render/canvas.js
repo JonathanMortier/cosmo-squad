@@ -29,6 +29,9 @@ export function resize() {
 // Sur téléphone en paysage : juste à droite des boutons ◀ ▶ (posés sur le jeu) ; sinon à 38 % de la largeur.
 export function anchor() {
   const v = S.view, br = $('br'), r = $('stage').getBoundingClientRect();
+  // bouton pause : en haut à droite, juste sous la barre d'infos (sur 2 lignes si l'écran est étroit)
+  $('stage').style.setProperty('--hud', Math.round((v.w < 560 ? 64 : 40) * v.s) + 'px');
+  $('stage').style.setProperty('--hudx', Math.round(12 * v.s) + 'px');
   v.anchor = v.w * .38;
   if (!document.body.classList.contains('touch') || innerHeight > innerWidth || !br) return;
   const b = br.getBoundingClientRect();

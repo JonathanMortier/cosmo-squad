@@ -17,6 +17,8 @@ import { initFullscreen } from './ui/fullscreen.js';
 import { initScores } from './ui/scores.js';
 import { initScreens, showTitle, startLevel, joinMenu } from './ui/screens.js';
 
+const msgEl = document.getElementById('msg');
+
 // Boucle : simulation à pas fixe (1/120 s), dessin à chaque image de l'écran.
 let last = 0, acc = 0;
 function loop(ts) {
@@ -27,6 +29,9 @@ function loop(ts) {
   else while (acc >= STEP) { update(STEP); acc -= STEP; }
   netFrame(dt);
   camera(dt); draw();
+  // classes d'état pour la mise en page : en jeu (boutons tactiles affichés), en pause possible
+  const cl = document.body.classList;
+  cl.toggle('playing', S.state === 'play' || (S.state === 'win' && msgEl.hidden)); cl.toggle('inplay', S.state === 'play' && !S.net);
   requestAnimationFrame(loop);
 }
 
@@ -57,6 +62,8 @@ initLang();
 initAudioUI();
 initInput(); if (FEATURES.pad) initGamepad();
 initCanvas();
+if (FEATURES.ux) document.body.classList.add('ux');
+if (FEATURES.pause) document.body.classList.add('pz');
 initChoosers(); initShop(); if (FEATURES.fs) initFullscreen();
 initScores();
 initScreens();
