@@ -14,7 +14,7 @@ export function buildLevel(n) {
   S.level = n;
   S.W = WORLDS[Math.floor((n - 1) / 5) % WORLDS.length];
   S.coins = []; S.enemies = []; S.parts = []; S.items = []; S.bullets = [];
-  S.plasma = []; S.texts = []; S.boss = null; S.checkpoint = null; S.crates = [];
+  S.plasma = []; S.texts = []; S.boss = null; S.checkpoint = null; S.crates = []; S.lifts = [];
 
   const R = rng(n * 7919 + 13), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   // mode de difficulté ; ses tirages (nombre de sbires) ont leur propre suite, pour que le décor ne change pas
@@ -79,6 +79,8 @@ export function buildLevel(n) {
 
   ground(0, 12); coin(6, 9, 3);
   let x = 13, cp = false;
+  const holes = []; // trous à sauter
+  const pits = []; // grands trous avec plateforme au milieu (certaines deviennent mobiles, voir plus bas)
   const maxFoes = Math.min(6, 1 + Math.floor(n / 3)), maxGap = Math.min(5, 2 + Math.floor(n / 4));
   while (x < COLS - 24) {
     // Point de sauvegarde au milieu du niveau
@@ -93,12 +95,12 @@ export function buildLevel(n) {
       if (n >= 5 && R() < pFly * .5) flyer(x + Math.floor(len / 2), 6);
       x += len;
     } else if (s < .52) { // trou à sauter
-      const g = ri(2, maxGap); coin(x, 9, g);
+      const g = ri(2, maxGap); coin(x, 9, g); holes.push({ x, g });
       if (n >= 2 && R() < pFly) flyer(x + Math.floor(g / 2), 7);
       x += g; ground(x, x + 3); x += 4;
     } else if (s < .66) { // grand trou avec plateforme au milieu
       const g = ri(5, 7), px = x + Math.floor(g / 2) - 1, py = ri(8, 9);
-      plat(px, py, 2); coin(px, py - 1, 2);
+      plat(px, py, 2); coin(px, py - 1, 2); pits.push({ x, g, px, py });
       if (n >= 6 && R() < pFly * .6) flyer(px, 4);
       if (n > 4 && R() < .4) S.enemies.push({ kind: 'walk', x: px * T + 3, y: (py - 1) * T + 8, w: 26, h: 24, vx: 0, vy: 0, dir: -1, dead: 0, on: false, act: false, hp: 1, spd: spd * .6 });
       x += g; ground(x, x + 3); x += 4;
@@ -131,8 +133,38 @@ export function buildLevel(n) {
   ground(x, COLS - 1); pillar(COLS - 16, 1); pillar(COLS - 15, 2); pillar(COLS - 14, 3); coin(COLS - 15, 7, 2);
   S.rocket = { x: (COLS - 9) * T, y: 12 * T - 150, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: true };
 
-  // Difficile : sbires blindés à 3 points de vie, sbires spéciaux (ailés, ressorts, cracheurs) à 2
-  if (M.hp) for (const e of S.enemies) e.hp = e.hp > 1 ? 3 : e.kind !== 'walk' ? 2 : e.hp;
+  // Plateformes mobiles (bêta) : à partir du niveau 3, de plus en plus de grands trous ont une plateforme
+  // qui bouge à la place de la plateforme fixe : de gauche à droite, puis aussi de haut en bas (niveau 5),
+  // et de plus en plus vite. Tirages à part, pour ne pas changer le reste du niveau.
+  if (FEATURES.lifts && n >= 3) {
+    const RL = rng(n * 977 + 5), pMove = Math.min(.9, .3 + (n - 3) * .08), f = Math.min(1.9, .9 + n * .04);
+    for (const pt of pits) {
+      if (RL() >= pMove) continue;
+      grid[pt.py][pt.px] = grid[pt.py][pt.px + 1] = ' ';
+      S.enemies = S.enemies.filter(e => !(e.y < 11 * T && e.kind === 'walk' && e.x >= pt.px * T - 4 && e.x <= (pt.px + 2) * T));
+      const w = 3 * T, vert = n >= 5 && RL() < .5, cx = (pt.x + pt.g / 2) * T, ph = RL() * 6.28;
+      if (vert) { // monte et descend au milieu du trou ; des pièces attendent en haut
+        const top = (pt.py - 3) * T, bot = 11 * T;
+        S.lifts.push({ x0: cx - w / 2, y0: (top + bot) / 2, ax: 0, ay: (bot - top) / 2, w, h: 12, f: f * .8, ph });
+        coin(Math.floor(cx / T) - 1, pt.py - 4, 3);
+      } else { // va d'un bord du trou à l'autre
+        S.lifts.push({ x0: cx - w / 2, y0: pt.py * T, ax: Math.max(T, (pt.g * T - w) / 2 + T * .5), ay: 0, w, h: 12, f, ph });
+      }
+    }
+    // au moins une plateforme mobile par niveau : à défaut, une petite au-dessus d'un trou à sauter
+    if (!S.lifts.length) {
+      const h = holes.filter(h => h.g >= 3).sort((a, b) => b.g - a.g)[0] || holes[0];
+      if (h) { const w = 2 * T; S.lifts.push({ x0: (h.x + h.g / 2) * T - w / 2, y0: 10 * T, ax: Math.max(T * .75, (h.g * T - w) / 2 + T * .5), ay: 0, w, h: 12, f: f * .8, ph: RL() * 6.28 }); }
+    }
+    for (const l of S.lifts) { l.x = l.x0 + l.ax * Math.sin(l.ph); l.y = l.y0 + l.ay * Math.sin(l.ph); l.dx = l.dy = 0; }
+  }
+
+  // Difficile : sbires « coriaces » (couleur rouge) : blindés à 3 points de vie, sbires spéciaux
+  // (ailés, ressorts, cracheurs) : la moitié à 2 ; sbires simples : un quart à 2
+  if (M.hp) for (const e of S.enemies) {
+    const hp = e.hp > 1 ? 3 : RM() < (e.kind !== 'walk' ? .5 : .25) ? 2 : 1;
+    if (hp > e.hp) { e.hp = hp; e.tough = true; }
+  }
 
   // Champi cosmique : un bloc « ? » du niveau le cache (en bêta). Tirage à part, pour ne pas changer les niveaux.
   if (FEATURES.mush) {

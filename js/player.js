@@ -6,6 +6,7 @@ import { move, burst, say } from './physics.js';
 import { snd, JINGLES } from './audio.js';
 import { hurt } from './combat.js';
 import { fire, updateSlash } from './weapons.js';
+import { carry, land } from './lifts.js';
 
 // Crée le joueur au départ du niveau, ou au point de sauvegarde s'il est atteint.
 export function newPlayer() {
@@ -59,7 +60,9 @@ export function updatePlayer(dt) {
   // recharge du bouclier (Bolt)
   if (H.shield && !p.shield && (p.shT -= dt) <= 0) { p.shield = true; snd(900, .2, 'triangle', 1400, .05); }
 
-  const was = p.on, r = move(p, dt);
+  carry(p); // posé sur une plateforme mobile : elle l'emmène
+  const was = p.on, bottom = p.y + p.h, r = move(p, dt);
+  if (S.lifts.length) land(p, bottom);
   if (p.on) { p.coy = .1; p.airJ = H.air || 0; p.dashOK = true; if (!was) burst(p.x + 10, p.y + p.h, '#cfc9e6', 5, 50); }
   if (r.wall && p.dash > 0) p.dash = 0;
   if (r.head) bumpBlock(r.head);

@@ -31,7 +31,7 @@ export const S = {
 
   // Niveau (rempli par buildLevel)
   W: WORLDS[0], COLS: 0, grid: null,
-  coins: [], enemies: [], items: [], bullets: [], plasma: [],
+  coins: [], enemies: [], items: [], bullets: [], plasma: [], lifts: [],
   parts: [], texts: [], crates: [],
   rocket: null, checkpoint: null, boss: null,
 

@@ -6,6 +6,7 @@ import { hit } from './utils.js';
 import { move, burst, say } from './physics.js';
 import { music, snd, JINGLES } from './audio.js';
 import { updatePlayer, newPlayer } from './player.js';
+import { updateLifts } from './lifts.js';
 import { updateBullets } from './weapons.js';
 import { updateEnemies, updateBoss, updatePlasma, foeContact, bossContact, plasmaContact } from './enemies.js';
 import { showWin } from './ui/screens.js';
@@ -21,6 +22,7 @@ export function update(dt) {
   if (S.state === 'win') { updateWin(dt); return; }
   if (S.state !== 'play') return;
   S.timer += dt; S.total += dt;
+  updateLifts();
 
   respawn(dt);
   each(() => updatePlayer(dt));
@@ -82,6 +84,7 @@ export function updateGuest(dt) {
   S.shake = Math.max(0, S.shake - dt);
   if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
   if (S.state === 'play') S.timer += dt;
+  updateLifts();
   updateEffects(dt);
   const r = S.rocket;
   if (S.state === 'win' && r && r.go)

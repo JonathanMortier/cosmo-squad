@@ -29,7 +29,7 @@ export const HEROES = [
 export const WPN = [
   {n:'Blaster', k:'15 tirs', d:'Tir rapide en ligne droite.', start:15, refill:15, max:40, col:'#5cf2c8'},
   {n:'Triple', k:'8 salves', d:'3 tirs en éventail, parfait contre les groupes de sbires.', start:8, refill:8, max:24, col:'#ffd34d'},
-  {n:'Laser', k:'6 rayons', d:'Rayon qui traverse tout et fait double dégâts.', start:6, refill:6, max:18, col:'#ff6b9e'},
+  {n:'Laser', k:'6 rayons', d:'Rayon qui transperce jusqu’à 2 ennemis et fait double dégâts.', start:6, refill:6, max:18, col:'#ff6b9e'},
   {n:'Bombes', k:'5 bombes', d:'Lancées en cloche, elles explosent et touchent tout autour.', start:5, refill:5, max:15, col:'#ff7a1a'}
 ];
 
@@ -60,7 +60,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true }; // manette, coop à 2, jeu sur 2 téléphones (bêta) ; champi cosmique, modes de difficulté (partout)
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (blindés et sbires spéciaux en Difficile), vie du boss. Normal = le jeu d'origine.

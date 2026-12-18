@@ -70,7 +70,7 @@ const fr = {
   weapons: [
     ['Blaster', '15 tirs', 'Tir rapide en ligne droite.'],
     ['Triple', '8 salves', '3 tirs en éventail, parfait contre les groupes de sbires.'],
-    ['Laser', '6 rayons', 'Rayon qui traverse tout et fait double dégâts.'],
+    ['Laser', '6 rayons', 'Rayon qui transperce jusqu’à 2 ennemis et fait double dégâts.'],
     ['Bombes', '5 bombes', 'Lancées en cloche, elles explosent et touchent tout autour.']
   ],
   foes: { walk: 'Glorb', fly: 'Glorb ailé', bounce: 'Glorb ressort', spit: 'Glorb cracheur', hunt: 'Glorb chasseur' },
@@ -159,7 +159,7 @@ const en = {
   weapons: [
     ['Blaster', '15 shots', 'Fast straight shot.'],
     ['Triple', '8 bursts', '3 shots in a fan, perfect against groups of minions.'],
-    ['Laser', '6 beams', 'A beam that goes through everything and deals double damage.'],
+    ['Laser', '6 beams', 'A beam that pierces up to 2 enemies and deals double damage.'],
     ['Bombs', '5 bombs', 'Lobbed in an arc, they explode and hit everything around.']
   ],
   foes: { walk: 'Glorb', fly: 'Winged Glorb', bounce: 'Spring Glorb', spit: 'Spitting Glorb', hunt: 'Hunter Glorb' },
@@ -248,7 +248,7 @@ const it = {
   weapons: [
     ['Blaster', '15 colpi', 'Colpo rapido in linea retta.'],
     ['Tripla', '8 raffiche', '3 colpi a ventaglio, perfetti contro i gruppi di scagnozzi.'],
-    ['Laser', '6 raggi', 'Raggio che attraversa tutto e fa danni doppi.'],
+    ['Laser', '6 raggi', 'Raggio che trapassa fino a 2 nemici e fa danni doppi.'],
     ['Bombe', '5 bombe', 'Lanciate a parabola, esplodono e colpiscono tutto intorno.']
   ],
   foes: { walk: 'Glorb', fly: 'Glorb alato', bounce: 'Glorb a molla', spit: 'Glorb sputafuoco', hunt: 'Glorb cacciatore' },
@@ -337,7 +337,7 @@ const de = {
   weapons: [
     ['Blaster', '15 Schüsse', 'Schneller Schuss geradeaus.'],
     ['Dreifach', '8 Salven', '3 Schüsse im Fächer, ideal gegen Gruppen von Schergen.'],
-    ['Laser', '6 Strahlen', 'Strahl, der alles durchdringt und doppelten Schaden macht.'],
+    ['Laser', '6 Strahlen', 'Strahl, der bis zu 2 Gegner durchdringt und doppelten Schaden macht.'],
     ['Bomben', '5 Bomben', 'Im Bogen geworfen, explodieren sie und treffen alles ringsum.']
   ],
   foes: { walk: 'Glorb', fly: 'Flügel-Glorb', bounce: 'Feder-Glorb', spit: 'Spuck-Glorb', hunt: 'Jäger-Glorb' },
@@ -426,7 +426,7 @@ const es = {
   weapons: [
     ['Bláster', '15 disparos', 'Disparo rápido en línea recta.'],
     ['Triple', '8 ráfagas', '3 disparos en abanico, perfecto contra grupos de secuaces.'],
-    ['Láser', '6 rayos', 'Rayo que lo atraviesa todo y hace el doble de daño.'],
+    ['Láser', '6 rayos', 'Rayo que atraviesa hasta 2 enemigos y hace el doble de daño.'],
     ['Bombas', '5 bombas', 'Lanzadas en parábola, explotan y alcanzan todo alrededor.']
   ],
   foes: { walk: 'Glorb', fly: 'Glorb alado', bounce: 'Glorb muelle', spit: 'Glorb escupefuego', hunt: 'Glorb cazador' },

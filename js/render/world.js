@@ -69,6 +69,16 @@ function drawTile(c,x,y,tx,ty){
   }
 }
 
+// Plateforme mobile : coque métallique, bords lumineux, réacteurs dessous (flamme vers le bas)
+function drawLift(l){
+  const x=Math.round(l.x),y=Math.round(l.y),g=.6+.4*Math.sin(S.t*10+l.x);
+  ctx.fillStyle=`rgba(92,242,200,${.35*g})`;ctx.beginPath();ctx.ellipse(x+l.w*.25,y+l.h+6,6,9*g,0,0,7);ctx.ellipse(x+l.w*.75,y+l.h+6,6,9*g,0,0,7);ctx.fill();
+  rr(ctx,x,y,l.w,l.h,5);ctx.fillStyle='#3a4a8a';ctx.fill();
+  ctx.fillStyle='#9fd8ff';ctx.fillRect(x+4,y+1,l.w-8,3);
+  ctx.fillStyle='#232c5c';ctx.fillRect(x+6,y+l.h-4,l.w-12,3);
+  ctx.fillStyle='#5cf2c8';for(const k of [.25,.5,.75]){ctx.fillRect(x+l.w*k-2,y+6,4,3)}
+}
+
 function drawCoin(c){
   const s=Math.abs(Math.cos(c.t*3)),yy=c.y+Math.sin(S.t*3+c.x)*2;
   ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.ellipse(c.x,yy,9*s+1.5,10,0,0,7);ctx.fill();
@@ -97,10 +107,14 @@ function drawPlayer(q,i){
 function drawFoe(e){
   ctx.save();ctx.translate(Math.round(e.x+e.w/2),Math.round(e.y+e.h));
   if(e.dead>0){ctx.scale(1.3,.25);ctx.globalAlpha=Math.min(1,e.dead*2)}
+  // sbire coriace (mode Difficile) : halo rouge, et corps rouge pour les Glorbs simples
+  if(e.tough&&!e.dead){const g=.5+.5*Math.sin(S.t*6+e.x);ctx.fillStyle=`rgba(255,59,92,${.18+.14*g})`;ctx.beginPath();ctx.ellipse(0,-e.h/2,e.w*.85,e.h*.85,0,0,7);ctx.fill()}
   if(e.kind==='fly')drawFlyer(ctx,e);
   else if(e.kind==='bounce')drawBouncer(ctx,e);
   else if(e.kind==='spit')drawSpitter(ctx,e);
-  else drawGlorb(ctx,e.dir,e.x,{armored:e.hp>1,angry:!!e.hunt});
+  else drawGlorb(ctx,e.dir,e.x,{armored:e.tough?e.hp>2:e.hp>1,angry:!!e.hunt,body:e.tough?'#e0365a':null});
+  // points de vie restants (au-dessus des sbires qui en ont plus d'un)
+  if(e.hp>1&&!e.dead){const n=e.hp,y=-e.h-(e.kind==='fly'?14:10);for(let i=0;i<n;i++){ctx.fillStyle='#08061caa';ctx.fillRect(-n*4+i*8-1,y-1,6,6);ctx.fillStyle=e.tough?'#ff3b5c':'#c8d0e0';ctx.fillRect(-n*4+i*8,y,4,4)}}
   ctx.restore();
 }
 function drawBoss(){
@@ -151,6 +165,7 @@ export function draw(){
   const c0=Math.max(0,Math.floor(S.cam.x/T)),c1=Math.min(S.COLS-1,Math.ceil((S.cam.x+S.view.w)/T));
   for(let ty=0;ty<ROWS;ty++)for(let tx=c0;tx<=c1;tx++){const c=S.grid[ty][tx];if(c!==' ')drawTile(c,tx*T,ty*T,tx,ty)}
   drawCheckpoint();drawRocket();
+  for(const l of S.lifts)if(l.x+l.w>S.cam.x-20&&l.x<S.cam.x+S.view.w+20)drawLift(l);
   for(const c of S.coins)if(c.x>S.cam.x-20&&c.x<S.cam.x+S.view.w+20)drawCoin(c);
   for(const it of S.items)drawItem(it);
   for(const e of S.enemies)if(e.x>S.cam.x-40&&e.x<S.cam.x+S.view.w+40)drawFoe(e);

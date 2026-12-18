@@ -234,7 +234,7 @@ function pack() {
       return [r(p.x), r(p.y), p.face, p.on ? 1 : 0, p.hidden ? 1 : 0, d(p.inv), r(p.run || 0), p.glide ? 1 : 0, d(p.slash), d(p.dash),
         p.shield ? 1 : 0, q.ammo, q.out ? 1 : 0, q.wait > 0 ? 1 : 0, q.wpn, q.hero, d(p.big || 0)];
     }),
-    E: S.enemies.map(e => [e.id, r(e.x), r(e.y), e.dir, d(e.dead), e.kind || 'walk', e.hp, d(e.squash), d(e.charge), e.hunt ? 1 : 0, e.h]),
+    E: S.enemies.map(e => [e.id, r(e.x), r(e.y), e.dir, d(e.dead), e.kind || 'walk', e.hp, d(e.squash), d(e.charge), e.hunt ? 1 : 0, e.h, e.tough ? 1 : 0]),
     I: S.items.map(it => [r(it.x), r(it.y), it.type, d(it.t)]),
     B: S.bullets.map(b => [r(b.x), r(b.y), b.k, r(b.vx), r(b.vy)]),
     F: S.plasma.map(b => [r(b.x), r(b.y), b.k === 'fire' ? 1 : 0, r(b.vx), r(b.vy)]),
@@ -304,7 +304,7 @@ function apply(m) {
     if (!e) e = { id: a[0], x: a[1], y: a[2], w: 26, h: 24, vx: 0, vy: 0 };
     aim(e, a[1], a[2], fresh);
     const was = e.dead;
-    e.dir = a[3]; e.dead = a[4]; e.kind = a[5]; e.hp = a[6]; e.squash = a[7]; e.charge = a[8]; e.hunt = !!a[9]; e.h = a[10]; e.act = true;
+    e.dir = a[3]; e.dead = a[4]; e.kind = a[5]; e.hp = a[6]; e.squash = a[7]; e.charge = a[8]; e.hunt = !!a[9]; e.h = a[10]; e.tough = !!a[11]; e.act = true;
     if (!was && e.dead > 0) burst(e.x + 13, e.y + 12, '#b07cff', 10, 150);
     return e;
   });

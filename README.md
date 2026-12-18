@@ -91,10 +91,17 @@ Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←
 | Vitesse des sbires (et du boss) | × 0,75 | × 1 | × 1,25 |
 | Nombre de sbires | environ 1/3 en moins | normal | environ 40 % en plus |
 | Sbires blindés | beaucoup plus rares | normal | plus fréquents, 3 points de vie |
-| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | 2 |
+| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | la moitié à 2 |
+| Sbires simples | 1 point de vie | 1 | un quart à 2 |
 | Vie du boss | × 0,7 | × 1 | × 1,4 |
 
+En Difficile, les sbires renforcés sont **rouges** (halo rouge pour les sbires spéciaux). Au-dessus de chaque sbire qui a plus d'un point de vie, de petits carrés montrent les points qui lui restent.
+
 Le décor des niveaux est le même dans les trois modes ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
+
+## Plateformes mobiles (bêta)
+
+À partir du niveau 3, des plateformes bougent au-dessus des trous : de gauche à droite, puis aussi de haut en bas à partir du niveau 5 (avec des pièces en haut). Plus on avance, plus il y en a et plus elles vont vite. Le héros posé dessus est emporté ; on les traverse par en dessous.
 
 ## Champi cosmique
 
@@ -124,7 +131,7 @@ Chaque nouveau monstre est présenté par son nom la première fois qu'on le cro
 
 ## Armes
 
-Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
+Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transpercent jusqu'à 2 ennemis, double dégâts), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
 
 ## Version bêta (branche develop)
 
@@ -136,7 +143,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), B
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones et les plateformes mobiles (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
