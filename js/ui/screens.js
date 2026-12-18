@@ -34,19 +34,21 @@ export function newGame(coop = S.coop) {
 function nextLevel(n, pickHero) {
   const who = i => S.coop ? i + 1 : 0; // numéro du joueur affiché en coop
   const remote = i => i === 1 && S.net === 'host';
-  const step = (i, k) => next => {
+  const step = (i, k) => (next, prev) => {
     if (!S.players[i]) return next(); // joueur 2 parti entre-temps
     if (remote(i)) return askPick(k, n, next);
     use(i);
     if (k === 'hero') return showSelect(next, who(i));
     // boutique (bêta) : après le 1er niveau, on achète armes et munitions avec ses pièces
-    if (FEATURES.shop && n > 1) return showShop(n, next, who(i));
+    if (FEATURES.shop && n > 1) return showShop(n, next, who(i), prev);
     showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i));
   };
   const steps = [];
   if (pickHero) S.players.forEach((q, i) => steps.push(step(i, 'hero')));
   S.players.forEach((q, i) => steps.push(step(i, 'wpn')));
-  const run = k => k < steps.length ? steps[k](() => run(k + 1)) : (use(0), startLevel(n));
+  // prev : écran précédent pour le bouton Retour de la boutique (le 1er écran revient à la fin du niveau)
+  const back = () => { S.state = 'win'; showWin(); };
+  const run = k => k < steps.length ? steps[k](() => run(k + 1), k > 0 ? () => run(k - 1) : n > 1 ? back : null) : (use(0), startLevel(n));
   run(0);
 }
 

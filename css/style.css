@@ -99,6 +99,7 @@ body.touch #ctrl{display:flex;justify-content:space-between;align-items:center;p
  body.touch #pad .btn{width:66px;height:66px}
  body.touch #jump{width:82px;height:82px}
  body.touch #fire{width:62px;height:62px}
+ body.touch #sel{padding-left:max(64px,calc(env(safe-area-inset-left) + 56px))} /* place pour la langue et le son */
 }
 
 /* QR code de l'écran d'accueil (ordinateur seulement) */
@@ -150,6 +151,15 @@ body.touch #qr{display:none}
 #sel button.no{opacity:.5}
 #sel button.no2{animation:nope .3s}
 @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#sel #shopBack{grid-column:1/2;display:flex;justify-content:center;align-items:center;min-height:52px;text-align:center}
+#sel #shopBack[hidden]{display:none}
+#sel #shopBack .hint{top:50%;transform:translateY(-50%)}
+#sel #shopBack:not([hidden])+#shopGo{grid-column:2/-1}
 #sel #shopGo{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-height:52px;background:var(--acc);border-color:var(--acc);text-align:center}
 #sel #shopGo b{color:#1a1033}
 #sel #shopGo .hint{top:50%;transform:translateY(-50%)}
+#shop button b{font-size:13px}
+#sel #shop button:not(#shopGo):not(#shopBack){grid-template-columns:52px 1fr}
+#sel #shop canvas{width:52px;height:58px}
+#shop button .hint{left:8px;right:auto}
+#sel #shopGo .hint,#sel #shopBack .hint{position:static;transform:none;margin-left:10px}

@@ -201,7 +201,7 @@ function checkRocket() {
 // La caméra suit le joueur horizontalement (en coop : le milieu des deux joueurs).
 export function camera(dt) {
   const { cam, view } = S, ps = alive().map(q => q.p);
-  const want = S.coop && ps.length ? ps.reduce((a, p) => a + p.x + p.w / 2, 0) / ps.length - view.w / 2 : S.players[0].p.x - view.w * .38;
+  const want = S.coop && ps.length ? ps.reduce((a, p) => a + p.x + p.w / 2, 0) / ps.length - view.w / 2 : S.players[0].p.x - (view.anchor ?? view.w * .38);
   const tx = Math.max(0, Math.min(S.COLS * T - view.w, want));
   cam.x += (tx - cam.x) * Math.min(1, dt * 6);
   cam.y = ROWS * T - view.h;

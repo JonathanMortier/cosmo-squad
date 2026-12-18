@@ -119,7 +119,8 @@ Au niveau 1, on choisit son arme comme avant. Ensuite, à la fin de chaque nivea
 - Une arme achetée est livrée chargée et reste à toi jusqu'au game over : on peut en changer gratuitement dans la boutique, chaque arme garde ses munitions.
 - Les munitions se gardent d'un niveau à l'autre ; au début d'un niveau, on en a au moins la moitié d'une dotation de départ.
 - Une recharge ne dépasse pas le maximum de l'arme. En Difficile, les recharges sont plus petites (comme les bonus d'arme).
-- Les cartes trop chères sont grisées. Touches 1 à 4 : armes, 5 : munitions, Entrée : continuer.
+- Les cartes trop chères sont grisées. Touches 1 à 4 : armes, 5 : munitions, Entrée : continuer, Échap : retour.
+- Le bouton **Retour** revient à l'écran précédent : le choix du héros (si on a demandé à en changer), la boutique du joueur 1 (en coop), ou sinon l'écran de fin de niveau.
 - Une vie toutes les 100 pièces **ramassées**, même si on en a dépensé.
 - En coop, les pièces sont communes et chaque joueur passe à la boutique à son tour. Sur 2 téléphones, le joueur 2 choisit encore son arme sans payer.
 

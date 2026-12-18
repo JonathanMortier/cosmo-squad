@@ -10,7 +10,7 @@ import { showQR } from './qr.js';
 import { t, onLang } from '../i18n.js';
 
 const sel = $('sel'), shopEl = $('shop'), selT = $('selT');
-let after = null, label = () => '', openAt = 0;
+let after = null, back = null, label = () => '', openAt = 0;
 
 // Armes du joueur courant (au 1er passage : l'arme choisie au niveau 1)
 export const owned = () => S.pl.owned || (S.pl.owned = new Set([S.wpn]));
@@ -29,11 +29,13 @@ export function equip(i) {
 // Le joueur courant a choisi son arme au niveau 1 : c'est sa première arme
 export function firstWeapon() { S.pl.owned = new Set([S.wpn]); S.pl.bag = {}; }
 
-export function showShop(n, fn, who = 0) {
-  after = fn; S.state = 'wselect';
+// prev : écran précédent (bouton Retour), par exemple le choix du héros
+export function showShop(n, fn, who = 0, prev = null) {
+  after = fn; back = prev; S.state = 'wselect';
   label = () => t('level', n) + ' · ' + (who ? t('player', who) : '') + t('shop');
   sel.hidden = false; $('msg').hidden = true; showQR(false); sel.scrollTop = 0;
   $('heroes').hidden = $('weapons').hidden = true; shopEl.hidden = $('wallet').hidden = false;
+  $('shopBack').hidden = !back;
   paint();
   shopEl.children[S.wpn].focus({ preventScroll: true });
   music('title');
@@ -85,7 +87,7 @@ function paint() {
   a.classList.toggle('no', full || S.coinN < w.pack);
   const ac = a.querySelector('canvas').getContext('2d');
   ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, 128, 144); drawAmmo(ac, S.wpn);
-  kids[WPN.length + 1].querySelector('b').textContent = t('go');
+  $('shopGo').querySelector('b').textContent = t('go');
 }
 
 // Caisse de munitions turquoise, avec l'arme dessus
@@ -111,10 +113,12 @@ function card(name, draw, fn, key) {
   return b;
 }
 
-function leave() {
+// Continuer (fn = after) ou revenir à l'écran précédent (fn = back)
+function leave(toBack) {
   if (performance.now() - openAt < 400) return;
-  const fn = after; after = null;
+  const fn = toBack ? back : after;
   if (!fn) return;
+  after = back = null;
   snd(440, .15, 'triangle', 880); sel.hidden = true; shopEl.hidden = $('wallet').hidden = true;
   fn();
 }
@@ -124,8 +128,13 @@ export function initShop() {
   card('', null, buyAmmo, WPN.length + 1);
   const go = document.createElement('button'); go.type = 'button'; go.id = 'shopGo';
   go.innerHTML = '<b></b><kbd class="hint"></kbd>'; go.querySelector('kbd').textContent = t('enter');
-  go.addEventListener('click', leave); shopEl.append(go);
-  onLang(() => { if (shopOpen()) paint(); go.querySelector('kbd').textContent = t('enter'); });
+  const bk = document.createElement('button'); bk.type = 'button'; bk.id = 'shopBack';
+  bk.innerHTML = '<b></b><kbd class="hint"></kbd>';
+  bk.addEventListener('click', () => leave(true));
+  go.addEventListener('click', () => leave()); shopEl.append(bk, go);
+  const bkLabel = () => { bk.querySelector('b').textContent = '← ' + t('back'); bk.querySelector('kbd').textContent = t('escKey'); };
+  bkLabel();
+  onLang(() => { bkLabel(); if (shopOpen()) paint(); go.querySelector('kbd').textContent = t('enter'); });
 
   // flèches, touches 1 à 5, Entrée pour continuer
   shopEl.addEventListener('keydown', e => {
@@ -138,6 +147,7 @@ export function initShop() {
     if (e.repeat || !shopOpen()) return;
     const d = /^(Digit|Numpad)([1-5])$/.exec(e.code);
     if (d) { e.preventDefault(); openAt = 0; shopEl.children[+d[2] - 1].click(); }
-    else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); leave(); } // Entrée : continuer, même sur une carte
+    else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); leave(); }
+    else if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); leave(true); } // Entrée : continuer, même sur une carte
   });
 }

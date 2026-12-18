@@ -22,8 +22,20 @@ export function resize() {
   let s = r.height / 448;
   if (r.width / s < 420) s = r.width / 420;
   S.view = { s, w: r.width / s, h: r.height / s };
+  anchor();
+}
+
+// Où la caméra place le héros (bord gauche, en pixels de jeu).
+// Sur téléphone en paysage : juste à droite des boutons ◀ ▶ (posés sur le jeu) ; sinon à 38 % de la largeur.
+export function anchor() {
+  const v = S.view, br = $('br'), r = $('stage').getBoundingClientRect();
+  v.anchor = v.w * .38;
+  if (!document.body.classList.contains('touch') || innerHeight > innerWidth || !br) return;
+  const b = br.getBoundingClientRect();
+  if (b.width) v.anchor = Math.min(v.w * .6, (b.right + 10 - r.left) / v.s);
 }
 
 export function initCanvas() {
   new ResizeObserver(resize).observe($('stage'));
+  new ResizeObserver(anchor).observe($('ctrl')); // les boutons tactiles apparaissent au 1er toucher
 }
