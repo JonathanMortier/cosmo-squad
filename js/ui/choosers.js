@@ -5,6 +5,7 @@ import { $, save } from '../utils.js';
 import { snd, music } from '../audio.js';
 import { drawHero, drawWeapon } from '../render/sprites.js';
 import { showQR } from './qr.js';
+import { t, onLang } from '../i18n.js';
 
 const sel = $('sel'), heroesEl = $('heroes'), weaponsEl = $('weapons'), selT = $('selT');
 let selOpenAt = 0, afterSelect = null, afterWeapon = null;
@@ -19,8 +20,26 @@ function openGrid(grid, title, idx) {
   selOpenAt = performance.now();
 }
 
-export function showSelect(fn) { afterSelect = fn; S.state = 'select'; openGrid(heroesEl, 'Choisis ton héros', S.hero); }
-export function showWeapons(n, fn) { afterWeapon = fn; S.state = 'wselect'; openGrid(weaponsEl, 'Niveau ' + n + ' : choisis ton arme', S.wpn); }
+// who : numéro du joueur en coop (« Joueur 1 : … »), 0 en solo
+let title = () => '';
+const pre = who => who ? t('player', who) : '';
+export function showSelect(fn, who = 0) {
+  afterSelect = fn; S.state = 'select';
+  title = () => pre(who) + t('chooseHero');
+  openGrid(heroesEl, title(), S.hero);
+}
+export function showWeapons(n, fn, who = 0) {
+  afterWeapon = fn; S.state = 'wselect';
+  title = () => t('level', n) + ' · ' + pre(who) + t('chooseWeapon');
+  openGrid(weaponsEl, title(), S.wpn);
+}
+
+// Change la langue des cartes et du titre
+function relabel() {
+  [...heroesEl.children].forEach((b, i) => { const [k, d] = t('heroes')[i]; b.querySelector('i').textContent = k; b.querySelector('span').textContent = d; });
+  [...weaponsEl.children].forEach((b, i) => { const [n, k, d] = t('weapons')[i]; b.querySelector('b').textContent = n; b.querySelector('i').textContent = k; b.querySelector('span').textContent = d; });
+  if (!sel.hidden) selT.textContent = title();
+}
 export function hideChoosers() { sel.hidden = true; }
 
 // Carte cliquable : aperçu dessiné, nom, type, description, raccourci clavier.
@@ -49,10 +68,12 @@ function pickByKey(e) {
 export function initChoosers() {
   HEROES.forEach((h, i) => card(heroesEl, i, h.n, h.k, h.d,
     x => { x.setTransform(3.2, 0, 0, 3.2, 64, 40); drawHero(x, i, { air: false, ph: 0, ammo: 0, shield: false, glide: false, slash: 0, dash: 0 }); },
-    () => { setHero(i); save(KEYS.hero, i); afterSelect && afterSelect(); }));
+    () => { setHero(i); save(S.cur ? KEYS.hero2 : KEYS.hero, i); afterSelect && afterSelect(); }));
   WPN.forEach((w, i) => card(weaponsEl, i, w.n, w.k, w.d,
     x => { x.setTransform(4, 0, 0, 4, 64, 72); drawWeapon(x, i); },
-    () => { if (S.wpn !== i) S.ammo = 0; S.wpn = i; save(KEYS.weapon, i); afterWeapon && afterWeapon(); }));
+    () => { if (S.wpn !== i) S.ammo = 0; S.wpn = i; save(S.cur ? KEYS.weapon2 : KEYS.weapon, i); afterWeapon && afterWeapon(); }));
+
+  relabel(); onLang(relabel);
 
   // flèches pour se déplacer dans la grille
   for (const g of [heroesEl, weaponsEl]) g.addEventListener('keydown', e => {

@@ -33,6 +33,9 @@ export const WPN = [
 
 // Types de sbires : nom (annoncé à la première rencontre), points, couleur des débris,
 // niveau d'apparition.
+// Couleurs des joueurs en coop (repère au-dessus de la tête et barre d'infos)
+export const PCOL = ['#ffd34d', '#5cf2c8'];
+
 export const FOES = {
   walk:   {n:'Glorb', pts:200, col:'#b07cff', from:1},
   fly:    {n:'Glorb ailé', pts:250, col:'#5ec8ff', from:2},
@@ -49,14 +52,22 @@ export const WORLDS = [
   {name:'Vaisseau-mère', sky:['#0a0210','#2a0a3a','#5a1060'], hills:['#2c0c3a','#40124e'], top:'#ff9de0', top2:'#d060b0', body:'#5a2a6a', crater:'#40204e', rock:['#4a1a5a','#6a2a7a','#300c3c'], planet:'#ff7a1a'}
 ];
 
+WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
+
 // Version bêta : même code, servi depuis le dossier /beta/ du site.
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
+// Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
+const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB }; // manette, coop à 2, jeu sur 2 téléphones
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
 const PREFIX = BETA ? 'cosmo-squad-beta-' : 'cosmo-squad-';
 export const KEYS = {
   hero: PREFIX + 'hero',
   weapon: PREFIX + 'wpn',
+  hero2: PREFIX + 'hero2',
+  weapon2: PREFIX + 'wpn2',
   audio: PREFIX + 'audio',
+  lang: PREFIX + 'lang',
   scores: PREFIX + 'hs'
 };

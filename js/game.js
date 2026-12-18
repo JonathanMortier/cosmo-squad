@@ -1,13 +1,15 @@
 // Boucle de mise à jour d'une image : effets, joueur, tirs, bonus, ennemis, fin de niveau.
 import { T, ROWS, G, WPN } from './config.js';
-import { S } from './state.js';
+import { S, alive } from './state.js';
+import { use } from './input.js';
 import { hit } from './utils.js';
 import { move, burst, say } from './physics.js';
 import { music, snd, JINGLES } from './audio.js';
-import { updatePlayer } from './player.js';
+import { updatePlayer, newPlayer } from './player.js';
 import { updateBullets } from './weapons.js';
-import { updateEnemies, updateBoss, updatePlasma } from './enemies.js';
+import { updateEnemies, updateBoss, updatePlasma, foeContact, bossContact, plasmaContact } from './enemies.js';
 import { showWin } from './ui/screens.js';
+import { t } from './i18n.js';
 
 export function update(dt) {
   S.t += dt;
@@ -18,18 +20,73 @@ export function update(dt) {
 
   if (S.state === 'win') { updateWin(dt); return; }
   if (S.state !== 'play') return;
-  S.timer += dt;
+  S.timer += dt; S.total += dt;
 
-  if (!updatePlayer(dt)) return;
+  respawn(dt);
+  each(() => updatePlayer(dt));
+  tether();
   updateBullets(dt);
-  updateCoins(dt);
-  updateItems(dt);
-  if (!updateEnemies(dt)) return;
+  moveItems(dt);
+  each(() => { updateCoins(dt); pickItems(); });
+  S.items = S.items.filter(it => it.t < 10);
+  updateEnemies(dt);
   if (S.boss) updateBoss(dt);
-  if (S.state !== 'play') return;
-  if (!updatePlasma(dt)) return;
-  checkCheckpoint();
-  checkRocket();
+  updatePlasma(dt);
+  each(() => foeContact() && bossContact() && plasmaContact());
+  each(() => { checkCheckpoint(); checkRocket(); });
+  use(0);
+}
+
+// Exécute fn pour chaque joueur en jeu (il devient le joueur courant).
+// S'arrête si la partie quitte l'état « play » (game over, victoire).
+function each(fn) {
+  for (let i = 0; i < S.players.length; i++) {
+    const q = S.players[i];
+    if (S.state !== 'play') break;
+    if (q.out || q.wait > 0 || !q.p || q.p.hidden) continue;
+    use(i); fn();
+  }
+  use(0);
+}
+
+// Coop : un joueur touché revient près de son coéquipier ; un joueur éliminé
+// revient dès que l'équipe regagne une vie.
+function respawn(dt) {
+  if (!S.coop) return;
+  S.players.forEach((q, i) => {
+    if (q.out && !q.gone && S.lives > 0) { q.out = false; q.wait = .6; S.lives--; }
+    if (q.wait <= 0 || (q.wait -= dt) > 0) return;
+    const mate = alive()[0];
+    if (mate && !mate.p.on) { q.wait = .05; return; } // attend que le coéquipier soit posé
+    use(i); newPlayer(); q.wait = 0;
+    if (mate) { S.p.x = mate.p.x; S.p.y = mate.p.y + mate.p.h - S.p.h; S.p.face = mate.p.face; }
+    S.p.inv = 2; burst(S.p.x + 10, S.p.y + 15, '#5cf2c8', 16, 160);
+    use(0);
+  });
+}
+
+// Coop : les deux joueurs doivent rester dans le même écran.
+function tether() {
+  const ps = alive().map(q => q.p);
+  if (ps.length < 2) return;
+  const max = S.view.w - 90;
+  const [l, r] = ps[0].x <= ps[1].x ? ps : [ps[1], ps[0]];
+  if (r.x - l.x <= max) return;
+  if (l.vx < 0 && !(r.vx > 0)) { l.x = r.x - max; l.vx = 0; }
+  else { r.x = l.x + max; r.vx = Math.min(0, r.vx); }
+}
+
+// Téléphone 2 : pas de simulation, seulement les animations (la partie vient du téléphone 1).
+export function updateGuest(dt) {
+  S.t += dt;
+  S.shake = Math.max(0, S.shake - dt);
+  if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
+  if (S.state === 'play') S.timer += dt;
+  updateEffects(dt);
+  const r = S.rocket;
+  if (S.state === 'win' && r && r.go)
+    S.parts.push({ x: r.x + 32 + (Math.random() - .5) * 16, y: r.y + r.h, vx: (Math.random() - .5) * 80, vy: 200 + Math.random() * 100,
+      life: .7, c: Math.random() < .5 ? '#ff7a1a' : '#ffd34d', s: 4 + Math.random() * 4 });
 }
 
 // Particules, textes flottants, rotation des pièces
@@ -75,39 +132,41 @@ function updateCoins(dt) {
     if (Math.abs(p.x + 10 - c.x) < 20 && Math.abs(p.y + 15 - c.y) < 24) {
       S.coins.splice(i, 1); S.coinN++; S.score += 50;
       snd(1100, .1, 'square', 1600, .05); burst(c.x, c.y, '#ffd34d', 6, 90);
-      if (S.coinN % 100 === 0) { S.lives = Math.min(9, S.lives + 1); JINGLES.life(); say(c.x, c.y - 20, '+1 VIE', '#5cf2c8'); }
+      if (S.coinN % 100 === 0) { S.lives = Math.min(9, S.lives + 1); JINGLES.life(); say(c.x, c.y - 20, t('life'), '#5cf2c8'); }
     }
   }
 }
 
-// Bonus ramassés : munitions de l'arme choisie, vie ou points
-function updateItems(dt) {
+function moveItems(dt) {
+  S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
+  for (const it of S.items) { it.t += dt; it.vy += G * dt; move(it, dt); if (it.on) it.vx *= .9; }
+}
+
+// Bonus ramassés par le joueur courant : munitions de son arme, vie ou points
+function pickItems() {
   const p = S.p;
   for (const it of S.items) {
-    it.t += dt; it.vy += G * dt; move(it, dt);
-    if (it.on) it.vx *= .9;
-    if (hit(p, it)) {
+    if (it.t < 10 && hit(p, it)) {
       it.t = 99;
       if (it.type === 'gun') {
         const w = WPN[S.wpn];
         S.ammo = Math.min(w.max, S.ammo + w.refill);
-        say(it.x + 10, it.y, '+' + w.refill + ' ' + w.n.toUpperCase(), w.col); JINGLES.power();
+        say(it.x + 10, it.y, '+' + w.refill + ' ' + t('weapons')[S.wpn][0].toUpperCase(), w.col); JINGLES.power();
       } else if (it.type === 'life') {
-        S.lives = Math.min(9, S.lives + 1); say(it.x + 10, it.y, '+1 VIE', '#ff6b8a'); JINGLES.life();
+        S.lives = Math.min(9, S.lives + 1); say(it.x + 10, it.y, t('life'), '#ff6b8a'); JINGLES.life();
       } else {
         S.score += 500; say(it.x + 10, it.y, '+500', '#ffd34d'); snd(880, .25, 'square', 1760, .06);
       }
       burst(it.x + 10, it.y + 10, '#fff', 12, 140);
     }
   }
-  S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
 }
 
 function checkCheckpoint() {
   const cp = S.checkpoint;
   if (cp && !cp.hit && S.p.x > cp.x - 10) {
     cp.hit = true; JINGLES.check();
-    burst(cp.x + 8, 12 * T - 64, '#5cf2c8', 16, 160); say(cp.x + 8, 12 * T - 80, 'SAUVEGARDE', '#5cf2c8');
+    burst(cp.x + 8, 12 * T - 64, '#5cf2c8', 16, 160); say(cp.x + 8, 12 * T - 80, t('checkpoint'), '#5cf2c8');
   }
 }
 
@@ -115,16 +174,18 @@ function checkCheckpoint() {
 function checkRocket() {
   const r = S.rocket, p = S.p;
   if (r.show && r.y >= r.ty && p.x + p.w > r.x + 8 && p.x < r.x + r.w - 8 && p.y + p.h > r.y + 60) {
-    S.state = 'win'; S.winT = 0; p.hidden = true; r.go = true;
+    S.state = 'win'; S.winT = 0; r.go = true;
+    for (const q of S.players) if (q.p) q.p.hidden = true; // toute l'équipe embarque
     S.score += 1000 + Math.max(0, 300 - Math.floor(S.timer)) * 10;
     music(null); JINGLES.win();
   }
 }
 
-// La caméra suit le joueur horizontalement.
+// La caméra suit le joueur horizontalement (en coop : le milieu des deux joueurs).
 export function camera(dt) {
-  const { cam, view, p } = S;
-  const tx = Math.max(0, Math.min(S.COLS * T - view.w, p.x - view.w * .38));
+  const { cam, view } = S, ps = alive().map(q => q.p);
+  const want = S.coop && ps.length ? ps.reduce((a, p) => a + p.x + p.w / 2, 0) / ps.length - view.w / 2 : S.players[0].p.x - view.w * .38;
+  const tx = Math.max(0, Math.min(S.COLS * T - view.w, want));
   cam.x += (tx - cam.x) * Math.min(1, dt * 6);
   cam.y = ROWS * T - view.h;
 }

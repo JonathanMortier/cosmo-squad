@@ -3,15 +3,17 @@
 import { KEYS } from '../config.js';
 import { S } from '../state.js';
 import { $ } from '../utils.js';
+import { t, num, clock } from '../i18n.js';
 
 const hsEl = $('hs');
 
 // Nettoie une entrée (les données partagées ne sont pas fiables)
 const clean = e => ({
   name: String(e && e.name || 'Anonyme').slice(0, 12),
-  hero: String(e && e.hero || '').slice(0, 10),
+  hero: String(e && e.hero || '').slice(0, 12),
   score: Math.max(0, Math.floor(Number(e && e.score) || 0)),
   level: Math.max(1, Math.floor(Number(e && e.level) || 1)),
+  time: Math.max(0, Math.floor(Number(e && e.time) || 0)), // durée de la partie en secondes (0 : inconnue)
   at: Number(e && e.at) || 0
 });
 
@@ -35,16 +37,19 @@ export function renderHS() {
   const l = top5();
   hsEl.replaceChildren();
   if (!l.length) {
-    const li = document.createElement('li'); li.className = 'empty'; li.textContent = "Aucun score pour l'instant";
+    const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('noScores');
     hsEl.append(li); return;
   }
   for (const e of l) {
     const li = document.createElement('li');
     if (myAt && e.at === myAt) li.className = 'me'; // le score qu'on vient d'enregistrer
     const n = document.createElement('span'); n.className = 'n'; n.textContent = e.name;
-    const lv = document.createElement('span'); lv.className = 'l'; lv.textContent = (e.hero ? e.hero + ' · ' : '') + 'niv ' + e.level;
-    const s = document.createElement('span'); s.textContent = e.score.toLocaleString('fr-FR');
-    li.append(n, lv, s); hsEl.append(li);
+    // une colonne par information (alignées d'une ligne à l'autre, voir #hs dans style.css)
+    const h = document.createElement('span'); h.className = 'h'; h.textContent = e.hero;
+    const lv = document.createElement('span'); lv.className = 'l'; lv.textContent = t('lvl') + ' ' + e.level;
+    const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = e.time ? clock(e.time) : '';
+    const s = document.createElement('span'); s.className = 's'; s.textContent = num(e.score);
+    li.append(n, h, lv, tm, s); hsEl.append(li);
   }
 }
 
@@ -55,7 +60,7 @@ export const qualifies = () => { const l = top5(); return S.score > 0 && (l.leng
 
 // Enregistre le score. Renvoie true s'il est partagé, false s'il est gardé sur l'appareil.
 export async function saveScore(name) {
-  const e = { name: name || 'Anonyme', hero: S.H.n, score: S.score, level: S.level, at: Date.now() };
+  const e = { name: name || t('anon'), hero: S.coop ? S.players.map(q => q.H.n).join('+') : S.H.n, score: S.score, level: S.level, time: Math.floor(S.total), at: Date.now() };
   myAt = e.at;
   if (db) {
     try {

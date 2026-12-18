@@ -16,14 +16,71 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 
 ## Commandes
 
-| Action | Clavier | Téléphone |
-|---|---|---|
-| Se déplacer | Flèches, Q/D ou A/D | Boutons ◀ ▶ |
-| Sauter | Espace, Haut, W ou Z | Saut |
-| Tirer | X, K ou J | Tir |
-| Son (musique+sons / sons / muet) | M | Bouton « Musique et sons » |
-| Choisir héros / arme | 1–8 / 1–4, flèches + Entrée | Toucher la carte |
-| Fin de niveau | Entrée = suivant, H = changer de héros | Boutons |
+| Action | Clavier | Manette Xbox | Téléphone |
+|---|---|---|---|
+| Se déplacer | Flèches, Q/D ou A/D | Stick gauche ou croix | Boutons ◀ ▶ |
+| Sauter | Espace, Haut, W ou Z | A | Saut |
+| Tirer | X, K ou J | X, B ou gâchette droite | Tir |
+| Son (musique+sons / sons / muet) | M | View | Bouton « Musique et sons » |
+| Choisir héros / arme | 1–8 / 1–4, flèches + Entrée | Croix ou stick + A | Toucher la carte |
+| Fin de niveau | Entrée = suivant, H = changer de héros | A ou Start = suivant, Y = changer de héros | Boutons |
+| Nom du record | Clavier | Haut/bas = lettre, droite = lettre suivante, gauche = effacer, A = valider | Clavier |
+
+La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
+
+## Langues
+
+Le bouton drapeau, en haut à droite, change la langue du jeu : français, anglais, italien, allemand ou espagnol (touche <kbd>L</kbd> pour passer à la suivante). Le jeu démarre en français ; la langue choisie est ensuite gardée sur l'appareil. Tous les textes sont dans `js/i18n.js`.
+
+## Difficulté progressive
+
+Chaque niveau est un peu plus dur que le précédent, et la bannière de début de niveau affiche la difficulté (1 à 5 étoiles, une de plus à chaque monde) :
+
+- niveaux plus longs, trous plus larges ;
+- sbires plus nombreux (jusqu'à 6 par zone), plus rapides et plus souvent blindés ;
+- plus de Glorbs ressorts, cracheurs et ailés, qui ondulent plus haut ;
+- dès le niveau 8, des **Glorbs chasseurs** (œil rouge) foncent vers le joueur proche, sans sauter dans le vide ;
+- caisses de munitions et bonus lâchés un peu plus rares ;
+- boss plus résistants, plus rapides et qui tirent plus souvent.
+
+## Chronomètre
+
+Un chronomètre tourne pendant chaque niveau (en haut, à côté du score). Plus on finit vite, plus le bonus en entrant dans la fusée est grand. L'écran de fin de niveau rappelle le temps du niveau. Au game over, le temps total de la partie s'affiche avec le score et il est enregistré dans le tableau des meilleurs scores.
+
+## Jouer à 2 (coop locale, bêta)
+
+Sur l'écran titre, choisis **Jouer à 2** (touche <kbd>2</kbd>, ou <kbd>Y</kbd> à la manette).
+
+- Le joueur 1 joue au clavier, le joueur 2 à la manette. Avec deux manettes, chacun prend la sienne.
+- Chaque joueur choisit son héros et son arme, et garde ses munitions.
+- Les vies (5 au départ) et le score sont communs.
+- Un joueur touché revient près de son coéquipier. S'il n'y a plus de vie, il est éliminé et revient dès que l'équipe en regagne une (bonus vie ou 100 pièces).
+- La partie s'arrête quand les deux joueurs sont éliminés.
+- La caméra suit les deux joueurs, qui doivent rester dans le même écran.
+- Le premier qui entre dans la fusée termine le niveau pour toute l'équipe.
+- Les boss ont 50 % de vie en plus.
+
+![Deux joueurs](shots/11-coop.png)
+
+## Jouer sur 2 téléphones (bêta)
+
+Chaque joueur joue sur son propre téléphone, et les deux écrans montrent la même partie.
+
+1. Sur le téléphone 1, choisis **2 téléphones** sur l'écran titre (touche <kbd>3</kbd>). Un QR code et un code à 4 caractères s'affichent.
+2. Sur le téléphone 2, scanne le QR code avec l'appareil photo. Ou ouvre le jeu, choisis **2 téléphones**, puis **Rejoindre une partie**, et tape le code.
+3. Chaque joueur choisit son héros et son arme sur son téléphone, puis la partie commence. Les règles sont celles de la coop locale.
+
+Fonctionnement :
+
+- Le téléphone 1 fait tourner la partie. Il envoie l'état du jeu au téléphone 2 environ 20 fois par seconde.
+- Le téléphone 2 envoie seulement ses commandes.
+- La liaison est directe entre les deux appareils (WebRTC, avec la bibliothèque PeerJS). Le service public de PeerJS (0.peerjs.com) ne sert qu'à mettre les deux téléphones en relation : il voit leurs adresses IP, pas la partie. Si la liaison directe échoue, les relais TURN de PeerJS prennent le relais, par exemple sur certains réseaux mobiles.
+- Le bouton **Annuler** (en haut à gauche, ou <kbd>Échap</kbd>) ramène à l'écran titre à tout moment.
+- Si les deux appareils n'arrivent pas à se relier en 20 secondes, un message le dit ; le téléphone 2 peut réessayer avec le même code.
+- Si un téléphone ne donne plus de nouvelles pendant 6 secondes, la partie continue en solo sur le téléphone 1. Sur le téléphone 2, un message invite à revenir au menu.
+- Il y a un léger décalage sur le téléphone 2, surtout en 4G/5G. Les bruitages se jouent sur le téléphone 1 ; le téléphone 2 a la musique et les jingles.
+
+![Deux téléphones](shots/12-deux-telephones.png)
 
 ## Héros
 
@@ -37,6 +94,7 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 | Glorb ailé (bleu) | 2 | Vole en ondulant au-dessus des trous et des plateformes | 250 |
 | Glorb ressort (rose) | 3 | Rebondit sans arrêt sur son ressort | 250 |
 | Glorb cracheur (orange) | 4 | S'arrête, se charge, puis crache des boules de feu qui rebondissent 3 fois | 300 |
+| Glorb chasseur (œil rouge) | 8 | Repère le joueur proche et fonce vers lui, mais s'arrête au bord du vide | 200 |
 | Méga-Glorb (boss) | 5, 10, 15… | Saute, tire du plasma, appelle des renforts | 5 000 × numéro |
 
 Chaque nouveau monstre est présenté par son nom la première fois qu'on le croise. Plus on avance, plus ils sont nombreux. L'épée d'Orion renvoie les boules de feu, et les bombes les éteignent.
@@ -55,6 +113,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), B
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -76,6 +135,9 @@ js/
   combat.js           dégâts, explosions, bonus lâchés
   audio.js            musique et sons (WebAudio)
   input.js            clavier et boutons tactiles
+  gamepad.js          manette (API Gamepad)
+  i18n.js             langues et traductions
+  net.js              jeu sur 2 téléphones (WebRTC)
   render/
     canvas.js         canevas et adaptation à l'écran
     world.js          dessin du décor et du niveau
@@ -85,8 +147,9 @@ js/
     screens.js        écrans titre, fin de niveau, game over, enchaînement
     choosers.js       choix du héros et de l'arme
     scores.js         meilleurs scores
-    qr.js             QR code de l'écran d'accueil
+    qr.js             QR codes (écran d'accueil, jeu sur 2 téléphones)
   vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)
+  vendor/peerjs.min.js  PeerJS 1.5.5, liaison WebRTC (licence MIT, voir peerjs.LICENSE)
 ```
 
 Toutes les données de la partie vivent dans l'objet `S` de `state.js` ; les modules le lisent et le modifient. Pour ajouter un héros ou une arme, on commence par `config.js`, puis on ajoute son dessin dans `render/sprites.js`.
@@ -97,6 +160,6 @@ Voir le dossier `shots/`.
 
 ## Notes techniques
 
-- HTML5 Canvas et JavaScript (modules ES), sans compilation ; seule bibliothèque : le générateur de QR code. Niveaux générés à partir d'une graine.
+- HTML5 Canvas et JavaScript (modules ES), sans compilation ; bibliothèques : le générateur de QR code et PeerJS (chargé seulement pour le jeu sur 2 téléphones). Niveaux générés à partir d'une graine.
 - Musique et sons synthétisés en direct avec WebAudio.
 - Les meilleurs scores utilisent la base de données des artifacts Claude quand elle est disponible, sinon le `localStorage` du navigateur.

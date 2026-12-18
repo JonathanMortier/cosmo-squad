@@ -13,30 +13,42 @@
 <div id="app">
  <header>
   <h1>Cosmo Squad</h1>
-  <div><p>De la Lune au vaisseau-mère</p><button id="sndb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg><span></span></button><claude-share></claude-share></div>
+  <div><p data-i18n="tagline">De la Lune au vaisseau-mère</p><div id="lang"><button id="langb" type="button" aria-haspopup="menu" aria-expanded="false"></button><div id="langm" role="menu" hidden></div></div><button id="sndb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg><span></span></button><claude-share></claude-share></div>
  </header>
  <div id="stage">
+  <div id="padmsg" hidden role="status"></div>
   <canvas id="c"></canvas>
   <div id="msg">
    <div id="box">
     <h2 id="mt">Cosmo Squad</h2>
     <p id="mp">Les sbires du Docteur Néant ont envahi la galaxie. Aide Nova à rejoindre sa fusée, niveau après niveau. Un boss t'attend tous les 5 niveaux !</p>
     <form id="hf" hidden autocomplete="off">
-     <label for="nm">Nouveau record ! Ton nom :</label>
+     <label for="nm" data-i18n="newRecord">Nouveau record ! Ton nom :</label>
      <input id="nm" name="nm" maxlength="12" spellcheck="false" enterkeyhint="done">
      <button type="submit">OK</button>
     </form>
     <div id="hsw">
-     <h3>Meilleurs scores</h3>
+     <h3 data-i18n="highScores">Meilleurs scores</h3>
      <ol id="hs"></ol>
      <p id="hsnote" hidden></p>
     </div>
-    <div id="btns"><button id="mb" type="button">Jouer</button><button id="mb2" type="button" hidden>Changer de héros</button></div>
+    <div id="netw" hidden>
+     <canvas id="netqr" role="img" hidden></canvas>
+     <p id="netcode"></p>
+     <form id="jf" hidden autocomplete="off">
+      <label for="jc" data-i18n="joinCode">Code de la partie :</label>
+      <input id="jc" name="jc" maxlength="4" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+      <button type="submit">OK</button>
+     </form>
+     <p id="netst" role="status"></p>
+    </div>
+    <div id="btns"><button id="mb" type="button">Jouer</button><button id="mb2" type="button" hidden>Changer de héros</button><button id="mb3" type="button" hidden>Jouer à 2</button><button id="mb4" type="button" hidden>2 téléphones</button></div>
    </div>
   </div>
+  <button id="netx" type="button" hidden>Annuler</button>
   <div id="qr" hidden>
    <canvas id="qrc" role="img"></canvas>
-   <span>Scanne pour jouer sur ton téléphone</span>
+   <span data-i18n="scan">Scanne pour jouer sur ton téléphone</span>
   </div>
   <div id="sel" hidden>
    <h2 id="selT">Choisis ton héros</h2>
@@ -46,12 +58,12 @@
  </div>
  <div id="ctrl">
   <div id="pad">
-   <div class="btn" id="bl" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></div>
-   <div class="btn" id="br" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></div>
+   <div class="btn" id="bl" data-i18n-aria="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></div>
+   <div class="btn" id="br" data-i18n-aria="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></div>
   </div>
   <div id="act">
-   <div class="btn off" id="fire" aria-label="Tirer">Tir</div>
-   <div class="btn" id="jump" aria-label="Sauter">Saut</div>
+   <div class="btn off" id="fire" data-i18n-aria="fireA" aria-label="Tirer"><span data-i18n="fire">Tir</span></div>
+   <div class="btn" id="jump" data-i18n-aria="jumpA" aria-label="Sauter"><span data-i18n="jump">Saut</span></div>
   </div>
  </div>
  <footer>
@@ -59,6 +71,8 @@
   <span><kbd>Espace</kbd> ou <kbd>↑</kbd> sauter</span>
   <span><kbd>X</kbd> ou <kbd>K</kbd> tirer</span>
   <span><kbd>M</kbd> musique et sons</span>
+  <span>Manette : <kbd>A</kbd> sauter, <kbd>X</kbd> tirer, <kbd>Y</kbd> changer de héros</span>
+  <span>À deux : <kbd>2</kbd> sur l'écran titre, le joueur 2 à la manette</span>
   <span>Fin de niveau : <kbd>Entrée</kbd> suivant, <kbd>H</kbd> changer de héros</span>
   <span>Saute sur la tête des sbires et des boss pour les écraser</span>
   <span>Caisses turquoise = munitions</span>
