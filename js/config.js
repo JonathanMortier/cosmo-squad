@@ -5,8 +5,9 @@ export const ROWS = 14;   // nombre de lignes d'un niveau
 export const STEP = 1 / 120; // pas de temps fixe de la simulation
 
 // Cases solides : sol, roche, plateforme, bloc « ? », bloc vide, caisse turquoise,
-// bloc « ? » qui cache un champi cosmique (même aspect qu'un bloc « ? »)
-export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!', 'M']);
+// bloc « ? » qui cache un champi cosmique (même aspect qu'un bloc « ? »),
+// plateforme friable (« C », et « c » quand elle tremble avant de tomber)
+export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!', 'M', 'C', 'c']);
 export const MUSH_TIME = 15; // durée du champi cosmique (secondes)
 
 export const G = 1150;    // gravité
@@ -60,7 +61,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles (bêta) ; champi cosmique, modes de difficulté (partout)
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB, bosses: LAB, decor: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles, boss variés, nouveaux décors (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),

@@ -105,6 +105,19 @@ Le décor des niveaux est le même dans les trois modes (en Difficile, certaines
 
 À partir du niveau 3, des plateformes bougent au-dessus des trous : de gauche à droite, puis aussi de haut en bas à partir du niveau 5 (avec des pièces en haut). Plus on avance, plus il y en a et plus elles vont vite. Le héros posé dessus est emporté ; on les traverse par en dessous.
 
+## Pièges et décor (bêta)
+
+De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de boss) :
+
+| Élément | Dès le niveau | Effet |
+|---|---|---|
+| Ressort (orange et jaune) | 2 | Marche ou tombe dessus : il te propulse tout en haut de l'écran, où des pièces t'attendent |
+| Pics (gris, sur le sol) | 4 | Les toucher fait perdre une vie ; saute par-dessus (1 à 3 cases) |
+| Plateforme friable (bois fissuré) | 6 | Elle tremble dès qu'on s'y pose, tombe une demi-seconde plus tard et revient après 5 secondes. Parfois un pont entier au-dessus d'un trou : ne t'arrête pas ! |
+| Zone de basse gravité (voile turquoise) | 8 | Au-dessus de certains trous : on saute un peu plus haut et on retombe lentement ; des pièces flottent plus haut |
+
+Plus on avance, plus il y en a.
+
 ## Champi cosmique
 
 Dans chaque niveau (sauf les boss), un des blocs **?** cache un champi cosmique. Frappe le bloc par-dessous : le champi sort et glisse. Si tu l'attrapes, pendant 15 secondes :
@@ -129,6 +142,16 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 | Glorb chasseur (œil rouge) | 8 | Repère le joueur proche et fonce vers lui, mais s'arrête au bord du vide | 200 |
 | Méga-Glorb (boss) | 5, 10, 15… | Saute, tire du plasma, appelle des renforts | 5 000 × numéro |
 
+Sur la bêta, chaque monde a son propre boss (sur `main`, c'est toujours le Méga-Glorb) :
+
+| Boss | Niveau | Attaques |
+|---|---|---|
+| Méga-Glorb (violet) | 5 | Saute, tire du plasma, appelle des renforts |
+| Glorb bélier (rouge, cornes) | 10 | Tremble puis charge à toute vitesse ; s'il percute un mur, il reste sonné quelques secondes (c'est le moment de l'écraser). Lance aussi des boules de feu qui rebondissent |
+| Glorb météore (gris, roche en fusion) | 15 | Saute et fait tomber une pluie de météores autour du héros : leur ombre au sol grossit avant l'impact |
+| Glorb spectre (turquoise, translucide) | 20 | Disparaît (intouchable), réapparaît au-dessus du héros et tire un cercle de plasma ; appelle des Glorbs ailés |
+| Empereur Glorb (rose, couronne) | 25, 30… | Change d'attaque toutes les 6 secondes : celles des quatre autres boss |
+
 Chaque nouveau monstre est présenté par son nom la première fois qu'on le croise. Plus on avance, plus ils sont nombreux. L'épée d'Orion renvoie les boules de feu, et les bombes les éteignent.
 
 ## Armes
@@ -145,7 +168,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones et les plateformes mobiles (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés et les pièges du décor (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -160,6 +183,8 @@ js/
   utils.js            outils : hasard à graine, collisions, stockage local
   level.js            génération des niveaux et des arènes de boss
   physics.js          déplacement avec collisions, particules, textes
+  lifts.js            plateformes mobiles
+  decor.js            ressorts, pics, plateformes friables, basse gravité
   game.js             mise à jour d'une image : bonus, pièces, fusée, caméra
   player.js           héros : course, sauts, pouvoirs, blocs frappés
   weapons.js          tirs et épée

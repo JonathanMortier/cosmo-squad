@@ -32,6 +32,7 @@ export const S = {
   // Niveau (rempli par buildLevel)
   W: WORLDS[0], COLS: 0, grid: null,
   coins: [], enemies: [], items: [], bullets: [], plasma: [], lifts: [],
+  springs: [], zones: [], crumbles: [], // décor (bêta) : ressorts, zones de basse gravité, plateformes friables qui tombent
   parts: [], texts: [], crates: [],
   rocket: null, checkpoint: null, boss: null,
 

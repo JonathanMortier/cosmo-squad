@@ -39,7 +39,7 @@ export function hud(){
   if(S.boss&&!S.boss.dead&&S.boss.wake<=0){
     const bw=Math.min(320,S.view.w-80),bx=(S.view.w-bw)/2,by=S.view.w<560?92:66;
     ctx.fillStyle='#08061cbb';rr(ctx,bx-8,by-22,bw+16,44,8);ctx.fill();
-    ctx.textAlign='center';ctx.fillStyle='#ff9de0';ctx.font='10px "Press Start 2P",monospace';ctx.fillText(t('megaGlorb')+' '+'★'.repeat(Math.min(S.boss.k,5)),S.view.w/2,by-16);
+    ctx.textAlign='center';ctx.fillStyle='#ff9de0';ctx.font='10px "Press Start 2P",monospace';ctx.fillText(t('bossNames')[S.boss.type||0]+' '+'★'.repeat(Math.min(S.boss.k,5)),S.view.w/2,by-16);
     ctx.fillStyle='#2a1450';ctx.fillRect(bx,by,bw,10);ctx.fillStyle=S.boss.hp<S.boss.max/2?'#ff3b5c':'#b07cff';ctx.fillRect(bx,by,bw*Math.max(0,S.boss.hp)/S.boss.max,10);
   }
   if(S.banner){

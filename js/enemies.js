@@ -121,42 +121,110 @@ function spit(e, dt) {
 }
 
 // Le boss vise le joueur le plus proche.
+// Boss : un par monde (b.type) — 0 Méga-Glorb (sauts, plasma), 1 Glorb bélier (charges, boules de feu),
+// 2 Glorb météore (pluie de météores), 3 Glorb spectre (disparaît, réapparaît, tirs en cercle),
+// 4 Empereur Glorb (enchaîne les attaques des autres).
 export function updateBoss(dt) {
   const b = S.boss, p = nearest(b.x + 36);
   if (b.dead) { b.dead -= dt; if (b.dead <= 0) S.boss = null; return; }
   b.inv -= dt; b.flash -= dt;
   if (b.wake > 0) { b.wake -= dt; b.vy += G * dt; move(b, dt); return; } // réveil
-  const angry = b.hp < b.max / 2; // plus rapide et tire plus souvent sous la moitié de sa vie
-  b.vx = b.dir * b.spd * (angry ? 1.25 : 1); b.vy += G * dt;
+  const angry = b.hp < b.max / 2; // plus rapide et attaque plus souvent sous la moitié de sa vie
+  // l'Empereur change d'attaque toutes les 6 secondes (quand il n'est pas en pleine action)
+  if (b.type === 4 && (b.subT -= dt) <= 0 && !b.st) { b.subT = 6; b.sub = (b.sub + 1) % 4; }
+  const kind = b.type === 4 ? b.sub : b.type;
+  b.vy += G * dt;
+  if (kind === 1) ram(b, p, dt, angry);
+  else if (kind === 3) ghost(b, p, dt, angry);
+  else b.vx = b.dir * b.spd * (angry ? 1.25 : 1);
   const wasOn = b.on, r = move(b, dt);
-  if (r.wall) b.dir *= -1;
+  if (r.wall) {
+    if (b.st === 'dash') { b.st = 'stun'; b.stT = 1.3; S.shake = .45; burst(b.x + 36, b.y + 40, '#ffd34d', 18, 220); snd(90, .5, 'sawtooth', 40, .12); }
+    b.dir *= -1;
+  }
   if (b.on && !wasOn) { S.shake = .2; burst(b.x + 36, b.y + 70, '#ddd', 14, 160); }
-  // saute vers le joueur
-  b.jumpT -= dt;
-  if (b.jumpT <= 0 && b.on) { b.vy = -600 - b.k * 25; b.jumpT = b.jumpI * (.7 + Math.random() * .6); b.dir = Math.sign(p.x - b.x) || 1; }
-  // tire du plasma (3 tirs en éventail à partir du 2e boss)
+  if (kind === 0 || kind === 2) { // sauts vers le joueur
+    b.jumpT -= dt;
+    if (b.jumpT <= 0 && b.on) { b.vy = -600 - b.k * 25; b.jumpT = b.jumpI * (.7 + Math.random() * .6); b.dir = Math.sign(p.x - b.x) || 1; }
+  }
   b.fireT -= dt;
   if (b.fireT <= 0) {
     b.fireT = b.fireI * (angry ? .7 : 1);
-    const d = Math.sign(p.x + 10 - (b.x + 36)) || -1, sp = 220 + 30 * Math.min(b.k, 6), vys = b.k >= 2 ? [-260, -120, 20] : [-140];
-    for (const vy of vys) S.plasma.push({ x: b.x + 36 + d * 30, y: b.y + 30, vx: d * sp, vy, life: 4 });
-    snd(260, .25, 'sawtooth', 120, .07);
+    const d = Math.sign(p.x + 10 - (b.x + 36)) || -1;
+    if (kind === 0) { // plasma (3 tirs en éventail à partir du 2e boss)
+      const sp = 220 + 30 * Math.min(b.k, 6), vys = b.k >= 2 ? [-260, -120, 20] : [-140];
+      for (const vy of vys) S.plasma.push({ x: b.x + 36 + d * 30, y: b.y + 30, vx: d * sp, vy, life: 4 });
+      snd(260, .25, 'sawtooth', 120, .07);
+    } else if (kind === 1) { // boules de feu qui rebondissent (pas pendant une charge)
+      if (!b.st || b.st === 'walk') { S.plasma.push({ k: 'fire', x: b.x + 36 + d * 30, y: b.y + 20, vx: d * 240, vy: -320, life: 4, n: 0 }); snd(420, .2, 'sawtooth', 200, .06); }
+    } else if (kind === 2) { // pluie de météores autour du joueur (une ombre au sol prévient)
+      b.fireT *= 1.7;
+      const n = Math.min(8, 3 + b.k);
+      for (let i = 0; i < n; i++) S.plasma.push({ k: 'meteor', x: p.x + 10 + (Math.random() - .5) * 560, y: -60 - i * 70 - Math.random() * 40, vx: (Math.random() - .5) * 40, vy: 120, g: 420, life: 6 });
+      snd(160, .6, 'triangle', 60, .08); S.shake = Math.max(S.shake, .15);
+    }
   }
-  // appelle des sbires à partir du 3e boss
-  if (b.k >= 3) {
+  // appelle des sbires à partir du 3e boss (le spectre appelle des Glorbs ailés)
+  if (b.k >= 3 || kind === 3) {
     b.spawnT -= dt;
     if (b.spawnT <= 0) {
       b.spawnT = Math.max(3, 7 - b.k * .5);
-      if (S.enemies.filter(e => !e.dead).length < 3)
-        S.enemies.push({ x: b.x + 23, y: b.y + 30, w: 26, h: 24, vx: 0, vy: -300, dir: -b.dir, dead: 0, on: false, act: true, hp: 1, spd: 90 });
+      if (S.enemies.filter(e => !e.dead).length < 3) {
+        if (kind === 3) S.enemies.push({ kind: 'fly', x: b.x + 23, y: b.y - 20, x0: b.x + 23, y0: b.y - 20, w: 26, h: 24, vx: 0, vy: 0, dir: -b.dir, dead: 0, on: false, act: true, hp: 1, spd: 80, ph: 0, amp: 30 });
+        else S.enemies.push({ x: b.x + 23, y: b.y + 30, w: 26, h: 24, vx: 0, vy: -300, dir: -b.dir, dead: 0, on: false, act: true, hp: 1, spd: 90 });
+      }
     }
   }
+}
+
+// Glorb bélier : marche, se prépare (tremble), fonce jusqu'au mur, reste étourdi un moment
+function ram(b, p, dt, angry) {
+  if (!b.st) { b.st = 'walk'; b.stT = 2.5; }
+  b.stT -= dt;
+  if (b.st === 'walk') {
+    b.vx = b.dir * b.spd * .7;
+    if (b.stT <= 0 && b.on) { b.st = 'wind'; b.stT = angry ? .55 : .8; b.dir = Math.sign(p.x - b.x) || 1; snd(140, .6, 'sawtooth', 300, .07); }
+  } else if (b.st === 'wind') {
+    b.vx = 0; if (Math.random() < .5) burst(b.x + 36 - b.dir * 30, b.y + 68, '#ddd', 2, 60);
+    if (b.stT <= 0) { b.st = 'dash'; snd(200, .4, 'square', 90, .08); }
+  } else if (b.st === 'dash') {
+    b.vx = b.dir * (b.spd * 3 + 120);
+    if (Math.random() < .7) S.parts.push({ x: b.x + 36 - b.dir * 36, y: b.y + 30 + Math.random() * 30, vx: -b.dir * 80, vy: 0, life: .3, c: '#ffd34d', s: 4 });
+  } else if (b.st === 'stun') {
+    b.vx = 0;
+    if (b.stT <= 0) { b.st = 'walk'; b.stT = (angry ? 1.6 : 2.6) + Math.random(); b.dir = Math.sign(p.x - b.x) || 1; }
+  }
+}
+
+// Glorb spectre : marche, s'efface (intouchable), réapparaît au-dessus du joueur et tire en cercle
+function ghost(b, p, dt, angry) {
+  if (!b.st) { b.st = 'walk'; b.stT = 3; b.alpha = 1; }
+  b.stT -= dt;
+  if (b.st === 'walk') {
+    b.vx = b.dir * b.spd * .8; b.alpha = 1;
+    if (b.stT <= 0) { b.st = 'fade'; b.stT = .6; snd(700, .5, 'sine', 200, .06); }
+  } else if (b.st === 'fade') {
+    b.vx = 0; b.alpha = Math.max(0, b.stT / .6);
+    if (b.stT <= 0) { // réapparaît au-dessus du joueur
+      b.x = Math.max(2 * T, Math.min((S.COLS - 2) * T - b.w, p.x + 10 - b.w / 2 + (Math.random() - .5) * 240)); b.y = 2 * T; b.vy = 0;
+      b.st = 'show'; b.stT = .7;
+    }
+  } else if (b.st === 'show') {
+    b.vx = 0; b.alpha = 1 - Math.max(0, b.stT / .7);
+    if (b.stT <= 0) {
+      b.st = 'walk'; b.stT = (angry ? 2 : 3) + Math.random(); b.alpha = 1;
+      const n = Math.min(12, 6 + b.k), sp = 170 + 15 * Math.min(b.k, 6);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283; S.plasma.push({ x: b.x + 36, y: b.y + 35, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0, life: 3.5 }); }
+      snd(500, .35, 'square', 900, .07); burst(b.x + 36, b.y + 35, '#5cf2c8', 20, 220);
+    }
+  }
+  if (b.alpha < .5) b.inv = Math.max(b.inv, .05); // intouchable quand il est presque invisible
 }
 
 // Contact entre le joueur courant et le boss.
 export function bossContact() {
   const b = S.boss, p = S.p;
-  if (!b || b.dead || b.wake > 0) return true;
+  if (!b || b.dead || b.wake > 0 || b.alpha < .5) return true;
   if (hit(p, b) && p.safe <= 0) {
     if (p.big > 0) { // champi cosmique : le boss perd un point de vie, le héros est repoussé
       p.vx = -Math.sign(b.x + b.w / 2 - p.x - 10) * 300; p.vy = -380; p.safe = .5;
@@ -174,12 +242,13 @@ export function bossContact() {
 export function updatePlasma(dt) {
   for (const b of S.plasma) {
     const fire = b.k === 'fire', py = b.y;
-    b.vy += (fire ? 900 : 160) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    b.vy += (fire ? 900 : b.g ?? 160) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     if (fire && Math.random() < .5)
       S.parts.push({ x: b.x, y: b.y, vx: -b.vx * .1 + (Math.random() - .5) * 30, vy: -20 - Math.random() * 30, life: .3, c: Math.random() < .5 ? '#ff7a1a' : '#ffd34d', s: 2 + Math.random() * 2 });
     const tx = Math.floor(b.x / T), ty = Math.floor(b.y / T);
     if (solid(tx, ty)) {
       if (fire && b.vy > 0 && !solid(tx, Math.floor(py / T)) && b.n < 3) { b.y = ty * T - 1; b.vy = -330; b.n++; }
+      else if (b.k === 'meteor') { b.life = 0; burst(b.x, b.y, '#ff7a1a', 14, 180); burst(b.x, b.y, '#8fa3b8', 8, 140); S.shake = Math.max(S.shake, .12); continue; }
       else { b.life = 0; burst(b.x, b.y, fire ? '#ff7a1a' : '#ff6b8a', 6, 90); continue; }
     }
   }

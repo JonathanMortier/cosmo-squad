@@ -237,8 +237,8 @@ function pack() {
     E: S.enemies.map(e => [e.id, r(e.x), r(e.y), e.dir, d(e.dead), e.kind || 'walk', e.hp, d(e.squash), d(e.charge), e.hunt ? 1 : 0, e.h, e.tough ? 1 : 0]),
     I: S.items.map(it => [r(it.x), r(it.y), it.type, d(it.t)]),
     B: S.bullets.map(b => [r(b.x), r(b.y), b.k, r(b.vx), r(b.vy)]),
-    F: S.plasma.map(b => [r(b.x), r(b.y), b.k === 'fire' ? 1 : 0, r(b.vx), r(b.vy)]),
-    X: S.boss ? [r(S.boss.x), r(S.boss.y), S.boss.dir, S.boss.hp, S.boss.max, S.boss.k, d(S.boss.dead), d(S.boss.flash), d(S.boss.inv), d(S.boss.wake)] : 0,
+    F: S.plasma.map(b => [r(b.x), r(b.y), b.k === 'fire' ? 1 : b.k === 'meteor' ? 2 : 0, r(b.vx), r(b.vy)]),
+    X: S.boss ? [r(S.boss.x), r(S.boss.y), S.boss.dir, S.boss.hp, S.boss.max, S.boss.k, d(S.boss.dead), d(S.boss.flash), d(S.boss.inv), d(S.boss.wake), S.boss.type || 0, d(S.boss.alpha ?? 1), S.boss.st || 0, S.boss.sub || 0] : 0,
     R: S.rocket ? [r(S.rocket.y), S.rocket.show ? 1 : 0, S.rocket.go ? 1 : 0] : 0,
     K: S.checkpoint && S.checkpoint.hit ? 1 : 0,
     T: S.texts.map(x => [r(x.x), r(x.y), x.s, x.c, d(x.life)])
@@ -310,12 +310,12 @@ function apply(m) {
   });
   S.items = m.I.map(([x, y, type, t]) => ({ x, y, w: 20, h: 20, type, t }));
   S.bullets = m.B.map(([x, y, k, vx, vy]) => ({ x, y, k, vx, vy }));
-  S.plasma = m.F.map(([x, y, f, vx, vy]) => ({ x, y, k: f ? 'fire' : undefined, vx, vy }));
+  S.plasma = m.F.map(([x, y, f, vx, vy]) => ({ x, y, k: f === 1 ? 'fire' : f === 2 ? 'meteor' : undefined, vx, vy }));
   if (m.X) {
-    const [x, y, dir, hp, max, k, dead, flash, inv, wake] = m.X, fresh = !S.boss;
+    const [x, y, dir, hp, max, k, dead, flash, inv, wake, type, alpha, st, sub] = m.X, fresh = !S.boss;
     if (!S.boss) S.boss = { w: 72, h: 70, x, y };
     aim(S.boss, x, y, fresh);
-    Object.assign(S.boss, { dir, hp, max, k, dead, flash, inv, wake });
+    Object.assign(S.boss, { dir, hp, max, k, dead, flash, inv, wake, type, alpha, st: st || null, sub });
   } else S.boss = null;
   if (m.R && S.rocket) { S.rocket.y = m.R[0]; S.rocket.show = !!m.R[1]; S.rocket.go = !!m.R[2]; }
   if (S.checkpoint) S.checkpoint.hit = !!m.K;

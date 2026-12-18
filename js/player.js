@@ -7,6 +7,7 @@ import { snd, JINGLES } from './audio.js';
 import { hurt } from './combat.js';
 import { fire, updateSlash } from './weapons.js';
 import { carry, land } from './lifts.js';
+import { lowGrav, decorPlayer, stepOn } from './decor.js';
 
 // Crée le joueur au départ du niveau, ou au point de sauvegarde s'il est atteint.
 export function newPlayer() {
@@ -53,7 +54,10 @@ export function updatePlayer(dt) {
     snd(330, .18, 'square', 660, .05); burst(p.x + 10, p.y + p.h, '#cfc9e6', 6, 60);
   }
   // gravité (plus forte si on relâche Saut : sauts de hauteur variable)
-  if (p.dash <= 0) { p.vy += G * dt * (p.vy < 0 && !keys.jump ? 2.4 : 1); p.vy = Math.min(p.vy, 700); }
+  // zone de basse gravité : on monte un peu plus haut et on retombe lentement
+  const lg = S.zones.length && lowGrav(p), gm = lg ? (p.vy < 0 ? .8 : .4) : 1;
+  if (p.vy >= 0) p.boost = false; // élan d'un ressort : hauteur fixe, même sans garder Saut appuyé
+  if (p.dash <= 0) { p.vy += G * gm * dt * (p.vy < 0 && !keys.jump && !p.boost ? 2.4 : 1); p.vy = Math.min(p.vy, lg ? 260 : 700); }
   // vol plané (Zia)
   p.glide = H.glide && keys.jump && p.vy > 0 && !p.on;
   if (p.glide) p.vy = Math.min(p.vy, 85);
@@ -61,8 +65,10 @@ export function updatePlayer(dt) {
   if (H.shield && !p.shield && (p.shT -= dt) <= 0) { p.shield = true; snd(900, .2, 'triangle', 1400, .05); }
 
   carry(p); // posé sur une plateforme mobile : elle l'emmène
-  const was = p.on, bottom = p.y + p.h, r = move(p, dt);
+  const was = p.on, bottom = p.y + p.h, vy0 = p.vy, r = move(p, dt);
   if (S.lifts.length) land(p, bottom);
+  stepOn(p); decorPlayer(p, vy0);
+  if (p.hidden || S.p !== p) return false; // tombé sur des pics : vie perdue
   if (p.on) { p.coy = .1; p.airJ = H.air || 0; p.dashOK = true; if (!was) burst(p.x + 10, p.y + p.h, '#cfc9e6', 5, 50); }
   if (r.wall && p.dash > 0) p.dash = 0;
   if (r.head) bumpBlock(r.head);

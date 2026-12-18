@@ -43,6 +43,7 @@ function drawBg(){
 }
 
 function drawTile(c,x,y,tx,ty){
+  if(drawDecorTile(c,x,y))return;
   if(c==='#'){
     const top=!solid(tx,ty-1);
     ctx.fillStyle=S.W.body;ctx.fillRect(x,y,T+.5,T+.5);
@@ -67,6 +68,46 @@ function drawTile(c,x,y,tx,ty){
     if(!used){const pu=.75+.25*Math.sin(S.t*5);ctx.fillStyle='#fff3c2';ctx.beginPath();
       ctx.moveTo(x+16,y+7);ctx.lineTo(x+16+7*pu,y+16);ctx.lineTo(x+16,y+25);ctx.lineTo(x+16-7*pu,y+16);ctx.fill()}
   }
+}
+
+// Pics (non solides, posés sur le sol), plateformes friables (fissurées ; « c » : elle tremble avant de tomber)
+function drawDecorTile(c,x,y){
+  if(c==='^'){
+    ctx.fillStyle='#3a3452';ctx.fillRect(x,y+T-5,T,5);
+    for(let i=0;i<3;i++){const a=x+2+i*10;
+      ctx.fillStyle='#c8c3e0';ctx.beginPath();ctx.moveTo(a,y+T-4);ctx.lineTo(a+5,y+T-18);ctx.lineTo(a+10,y+T-4);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(a+5,y+T-18);ctx.lineTo(a+6.5,y+T-11);ctx.lineTo(a+4,y+T-11);ctx.fill()}
+    return true;
+  }
+  if(c==='C'||c==='c'){
+    const sh=c==='c'?(Math.random()-.5)*4:0;x+=sh;
+    ctx.fillStyle=c==='c'?'#a8805a':'#8a6a4a';ctx.fillRect(x,y,T+.5,T*.6);ctx.fillStyle='#d6b07a';ctx.fillRect(x,y,T+.5,5);
+    ctx.fillStyle='#5a4030';ctx.fillRect(x,y+T*.6-4,T+.5,4);
+    ctx.strokeStyle='#4a3020';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+9,y+5);ctx.lineTo(x+13,y+10);ctx.lineTo(x+10,y+15);
+    ctx.moveTo(x+23,y+5);ctx.lineTo(x+20,y+11);ctx.lineTo(x+24,y+16);ctx.stroke();
+    return true;
+  }
+  return false;
+}
+
+// Ressort : socle, spirale et plateau (écrasé quand on vient de rebondir)
+function drawSpring(s){
+  const q=s.sq>0?Math.sin(s.sq/.25*Math.PI):0,x=s.x,b=s.y+s.h,top=s.y+q*8;
+  rr(ctx,x+1,b-6,s.w-2,6,2);ctx.fillStyle='#4b4466';ctx.fill();
+  ctx.strokeStyle='#ffd34d';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
+  const h=b-6-(top+6);for(let i=0;i<=5;i++){const yy=b-6-h*i/5;ctx.lineTo(x+(i%2?s.w-6:6),yy)}ctx.stroke();ctx.lineCap='butt';
+  rr(ctx,x-1,top,s.w+2,7,3);ctx.fillStyle='#ff7a1a';ctx.fill();ctx.fillStyle='#ffd0a0';ctx.fillRect(x+3,top+1.5,s.w-6,2);
+}
+
+// Zone de basse gravité : voile turquoise et bulles qui montent lentement
+function drawZone(z){
+  const w=z.x1-z.x0,h=12*T;
+  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(92,242,200,0)');g.addColorStop(1,'rgba(92,242,200,.13)');
+  ctx.fillStyle=g;ctx.fillRect(z.x0,0,w,h);
+  ctx.fillStyle='rgba(92,242,200,.35)';ctx.fillRect(z.x0,0,2,h);ctx.fillRect(z.x1-2,0,2,h);
+  for(let i=0;i<Math.floor(w/20);i++){const r=hash(i,z.x0),yy=h-((S.t*(18+r*20)+r*h)%h),xx=z.x0+8+((i*20+Math.sin(S.t+i)*6)%(w-16));
+    ctx.globalAlpha=.25+.35*r;ctx.fillStyle='#bff8e8';ctx.beginPath();ctx.arc(xx,yy,1.5+r*2.5,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
 }
 
 // Plateforme mobile : coque métallique, bords lumineux, réacteurs dessous (flamme vers le bas)
@@ -120,7 +161,26 @@ function drawFoe(e){
 function drawBoss(){
   const b=S.boss;ctx.save();ctx.translate(Math.round(b.x+b.w/2),Math.round(b.y+b.h));
   if(b.dead){ctx.globalAlpha=Math.max(0,b.dead/1.2);ctx.rotate((1.2-b.dead)*.5)}
-  drawGlorb(ctx,b.dir,0,{sc:2.6,angry:b.hp<b.max/2,flash:b.flash>0||(b.inv>0&&Math.floor(S.t*20)%2)});
+  const ty=b.type||0,BODY=[null,'#b8402a','#5f7088','#3fd6b0','#d060b0'];
+  if(b.st==='wind')ctx.translate((Math.random()-.5)*5,0); // le bélier tremble avant de charger
+  if(ty===3)ctx.globalAlpha*=.25+.6*(b.alpha??1); // spectre : translucide
+  drawGlorb(ctx,b.dir,0,{sc:2.6,angry:b.hp<b.max/2,flash:b.flash>0||(b.inv>0&&b.alpha>=.5&&Math.floor(S.t*20)%2),body:BODY[ty],feet:ty!==3});
+  ctx.scale(2.6,2.6);
+  if(ty===1){ // cornes de bélier
+    ctx.strokeStyle='#efe3c4';ctx.lineWidth=3.2;ctx.lineCap='round';
+    for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*8,-23);ctx.quadraticCurveTo(s*20,-30,s*18,-17);ctx.quadraticCurveTo(s*16,-11,s*12,-14);ctx.stroke()}
+  }else if(ty===2){ // roche : cratères et fissures de lave
+    ctx.fillStyle='#475670';for(const[x,y,r]of[[-7,-9,2.6],[7,-13,2.2],[2,-5,1.8]]){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+    ctx.strokeStyle=`rgba(255,122,26,${.6+.4*Math.sin(S.t*6)})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-10,-14);ctx.lineTo(-6,-17);ctx.lineTo(-3,-13);ctx.moveTo(9,-6);ctx.lineTo(5,-9);ctx.stroke();
+  }else if(ty===3){ // bas du spectre en vagues
+    ctx.fillStyle='#3fd6b0';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*5.5,-3+Math.sin(S.t*8+i)*1.5,3,0,Math.PI);ctx.fill()}
+  }else if(ty===4){ // couronne de l'Empereur
+    ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.moveTo(-9,-25);ctx.lineTo(-10,-34);ctx.lineTo(-5,-29);ctx.lineTo(0,-36);ctx.lineTo(5,-29);ctx.lineTo(10,-34);ctx.lineTo(9,-25);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ff3b5c';ctx.beginPath();ctx.arc(0,-29,1.6,0,7);ctx.fill();ctx.fillStyle='#5cf2c8';ctx.beginPath();ctx.arc(-6,-28,1.2,0,7);ctx.arc(6,-28,1.2,0,7);ctx.fill();
+  }
+  if(b.st==='stun'){ // étourdi : étoiles qui tournent
+    ctx.fillStyle='#ffd34d';for(let i=0;i<3;i++){const a=S.t*5+i*2.1;ctx.beginPath();ctx.arc(Math.cos(a)*12,-36+Math.sin(a)*3,1.8,0,7);ctx.fill()}
+  }
   ctx.restore();
 }
 function drawItem(it){
@@ -162,10 +222,12 @@ export function draw(){
   drawBg();
   const sx=S.shake>0?(Math.random()-.5)*S.shake*24:0,sy=S.shake>0?(Math.random()-.5)*S.shake*24:0;
   ctx.save();ctx.translate(-Math.round(S.cam.x)+sx,-Math.round(S.cam.y)+sy);
+  for(const z of S.zones)if(z.x1>S.cam.x&&z.x0<S.cam.x+S.view.w)drawZone(z);
   const c0=Math.max(0,Math.floor(S.cam.x/T)),c1=Math.min(S.COLS-1,Math.ceil((S.cam.x+S.view.w)/T));
   for(let ty=0;ty<ROWS;ty++)for(let tx=c0;tx<=c1;tx++){const c=S.grid[ty][tx];if(c!==' ')drawTile(c,tx*T,ty*T,tx,ty)}
   drawCheckpoint();drawRocket();
   for(const l of S.lifts)if(l.x+l.w>S.cam.x-20&&l.x<S.cam.x+S.view.w+20)drawLift(l);
+  for(const s of S.springs)if(s.x+s.w>S.cam.x-20&&s.x<S.cam.x+S.view.w+20)drawSpring(s);
   for(const c of S.coins)if(c.x>S.cam.x-20&&c.x<S.cam.x+S.view.w+20)drawCoin(c);
   for(const it of S.items)drawItem(it);
   for(const e of S.enemies)if(e.x>S.cam.x-40&&e.x<S.cam.x+S.view.w+40)drawFoe(e);
@@ -177,7 +239,12 @@ export function draw(){
     if(b.k===2){ctx.fillRect(b.x-26,b.y-2,52,4);ctx.fillStyle='#fff';ctx.fillRect(b.x-26,b.y-.5,52,1)}
     else if(b.k===3){ctx.fillStyle='#2a2140';ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.fillStyle=Math.floor(S.t*12)%2?'#ffd34d':'#ff3b5c';ctx.beginPath();ctx.arc(b.x+3,b.y-7,2.5,0,7);ctx.fill()}
     else ctx.fillRect(b.x-7,b.y-2,14,4)}
-  for(const b of S.plasma){if(b.k==='fire'){drawFireball(ctx,b);continue}ctx.fillStyle='#ff3b5c66';ctx.beginPath();ctx.arc(b.x,b.y,10,0,7);ctx.fill();ctx.fillStyle='#ffd0dc';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}
+  for(const b of S.plasma){if(b.k==='fire'){drawFireball(ctx,b);continue}
+    if(b.k==='meteor'){ // météore : ombre au sol qui grossit, puis la roche en feu
+      const gy=12*T,near=Math.max(0,Math.min(1,1-(gy-b.y)/600));
+      ctx.fillStyle=`rgba(255,59,92,${.2+.5*near})`;ctx.beginPath();ctx.ellipse(b.x,gy-2,8+16*near,3+3*near,0,0,7);ctx.fill();
+      ctx.fillStyle='#ff7a1a66';ctx.beginPath();ctx.ellipse(b.x,b.y-16,7,18,0,0,7);ctx.fill();
+      ctx.fillStyle='#6a5a66';ctx.beginPath();ctx.arc(b.x,b.y,10,0,7);ctx.fill();ctx.fillStyle='#ffb36b';ctx.beginPath();ctx.arc(b.x-3,b.y+3,3,0,7);ctx.fill();continue}ctx.fillStyle='#ff3b5c66';ctx.beginPath();ctx.arc(b.x,b.y,10,0,7);ctx.fill();ctx.fillStyle='#ffd0dc';ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}
   for(const q of S.parts){ctx.globalAlpha=Math.min(1,q.life*2);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
   ctx.globalAlpha=1;
   ctx.font='10px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='middle';

@@ -64,6 +64,7 @@ export function explode(x, y) {
 
 export function hitBoss(d) {
   const b = S.boss;
+  if (b.alpha < .5) return; // Glorb spectre presque invisible : intouchable
   b.hp -= d; b.flash = .15; S.shake = .15;
   snd(180, .15, 'square', 90, .1); burst(b.x + 36, b.y + 20, '#ff9de0', 8, 160);
   if (b.hp <= 0) { // boss vaincu : la fusée descend

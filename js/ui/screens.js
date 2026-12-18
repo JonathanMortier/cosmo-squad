@@ -59,7 +59,7 @@ export function startLevel(n) {
   S.timer = 0; S.cam.x = 0; S.state = 'play';
   msg.hidden = true; hideChoosers(); showQR(false);
   S.banner = n % 5 === 0
-    ? { t: 2.4, a: t('boss'), b: t('level', n) + ' · ' + t('worlds')[S.W.i] }
+    ? { t: 2.4, a: t('boss'), b: t('bossNames')[S.boss ? S.boss.type || 0 : 0] + ' · ' + t('level', n) + ' · ' + t('worlds')[S.W.i] }
     : { t: 2, a: t('level', n), b: (S.coop ? S.players.map(q => q.H.n).join(' & ') : S.H.n + ' · ' + t('weapons')[S.wpn][0]) + ' · ' + t('worlds')[S.W.i] };
   S.banner.c = t('diff') + (FEATURES.modes ? ' (' + t('modes')[MODE_IDS.indexOf(S.mode)] + ')' : ''); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
   music(n % 5 === 0 ? 'boss' : 'w' + (Math.floor((n - 1) / 5) % 5));

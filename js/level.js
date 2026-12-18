@@ -15,6 +15,7 @@ export function buildLevel(n) {
   S.W = WORLDS[Math.floor((n - 1) / 5) % WORLDS.length];
   S.coins = []; S.enemies = []; S.parts = []; S.items = []; S.bullets = [];
   S.plasma = []; S.texts = []; S.boss = null; S.checkpoint = null; S.crates = []; S.lifts = [];
+  S.springs = []; S.zones = []; S.crumbles = [];
 
   const R = rng(n * 7919 + 13), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   // mode de difficulté ; ses tirages (nombre de sbires) ont leur propre suite, pour que le décor ne change pas
@@ -73,6 +74,8 @@ export function buildLevel(n) {
       spd: Math.min(210, 70 + 25 * k), fireI: Math.max(.7, 2.6 - .35 * k), fireT: 2.5, jumpI: Math.max(1.4, 3.6 - .3 * k), jumpT: 3,
       spawnT: 5, wake: 1.8, dead: 0 };
     S.boss.hp = S.boss.max = Math.round(S.boss.max * M.boss); S.boss.spd *= M.spd;
+    // un boss différent par monde (bêta) ; l'Empereur (5e monde) commence par la charge
+    Object.assign(S.boss, { type: FEATURES.bosses ? S.W.i : 0, sub: 0, subT: 6, st: null, stT: 0, alpha: 1 });
     S.rocket = { x: 40 * T, y: -200, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: false };
     return;
   }
@@ -157,6 +160,61 @@ export function buildLevel(n) {
       if (h) { const w = 2 * T; S.lifts.push({ x0: (h.x + h.g / 2) * T - w / 2, y0: 10 * T, ax: Math.max(T * .75, (h.g * T - w) / 2 + T * .5), ay: 0, w, h: 12, f: f * .8, ph: RL() * 6.28 }); }
     }
     for (const l of S.lifts) { l.x = l.x0 + l.ax * Math.sin(l.ph); l.y = l.y0 + l.ay * Math.sin(l.ph); l.dx = l.dy = 0; }
+  }
+
+  // Nouveaux éléments de décor (bêta), avec leurs propres tirages pour ne pas changer le reste du niveau :
+  // ressorts (niveau 2), pics (niveau 4), plateformes friables (niveau 6), basse gravité (niveau 8).
+  if (FEATURES.decor && n >= 2) {
+    const RD = rng(n * 313 + 11), rd = (a, b) => a + Math.floor(RD() * (b - a + 1));
+    const empty = (x0, x1, y0, y1) => { for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) if (grid[y][xx] !== ' ') return false; return true; };
+    const floor = (x0, x1) => { for (let xx = x0; xx <= x1; xx++) if (grid[12][xx] !== '#') return false; return true; };
+    const coinAt = (cx, cy, k) => { for (let i = 0; i < k; i++) S.coins.push({ x: (cx + i) * T + 16, y: cy * T + 16, t: RD() * 6 }); };
+    const order = a => a.map(v => [RD(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
+    const taken = []; // cases déjà décorées (on garde de l'espace entre deux éléments)
+    const cpx = S.checkpoint ? Math.floor(S.checkpoint.x / T) : -99;
+    // places libres sur le sol pour un élément de w cases, avec le ciel libre jusqu'à la ligne top
+    const spots = (w, top) => {
+      const r = [];
+      for (let xx = 16; xx < COLS - 26; xx++)
+        if (floor(xx - 2, xx + w + 1) && empty(xx - 1, xx + w, top, 11) && Math.abs(xx - cpx) > 4 && taken.every(t => Math.abs(t - xx) > 5)) r.push(xx);
+      return order(r);
+    };
+    // Ressorts : on rebondit très haut, des pièces attendent en l'air
+    let k = Math.min(3, 1 + Math.floor(n / 6));
+    for (const sx of spots(1, 0)) {
+      if (!k) break;
+      if (taken.some(t => Math.abs(t - sx) <= 5)) continue;
+      S.springs.push({ x: sx * T + 1, y: 12 * T - 20, w: 30, h: 20, sq: 0 });
+      coinAt(sx - 1, 1, 3); taken.push(sx); k--;
+    }
+    // Pics : 1 à 3 cases sur le sol, jamais sous un bloc
+    if (n >= 4) {
+      k = Math.min(5, 1 + Math.floor((n - 4) / 3));
+      for (let tries = 0; k && tries < 12; tries++) {
+        const w = rd(1, Math.min(3, 1 + Math.floor((n - 2) / 4))), sx = spots(w, 7)[0];
+        if (sx == null) continue;
+        for (let i = 0; i < w; i++) grid[11][sx + i] = '^';
+        taken.push(sx); k--;
+      }
+    }
+    // Plateformes friables : la plateforme des grands trous, ou un pont au-dessus d'un trou à sauter
+    const bridged = new Set();
+    if (n >= 6) {
+      const p = Math.min(.6, .3 + (n - 6) * .03);
+      for (const pt of pits) if (grid[pt.py][pt.px] === '=' && RD() < p) grid[pt.py][pt.px] = grid[pt.py][pt.px + 1] = 'C';
+      for (const h of holes) if (h.g >= 3 && RD() < p * .6) { for (let i = 0; i < h.g; i++) grid[12][h.x + i] = 'C'; bridged.add(h); }
+    }
+    // Basse gravité : au-dessus de certains trous, on flotte (des pièces attendent plus haut)
+    if (n >= 8) {
+      const gaps = order([...holes.filter(h => h.g >= 3 && !bridged.has(h)), ...pits]);
+      k = Math.min(3, 1 + Math.floor((n - 8) / 5));
+      for (const h of gaps) {
+        if (!k) break;
+        if (S.zones.length && RD() < .4) continue;
+        S.zones.push({ x0: (h.x - 2) * T, x1: (h.x + h.g + 2) * T });
+        coinAt(h.x + Math.floor(h.g / 2) - 1, 3, 3); k--;
+      }
+    }
   }
 
   // Difficile : sbires « coriaces » (couleur rouge) : blindés à 3 points de vie, sbires spéciaux
