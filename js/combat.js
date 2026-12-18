@@ -10,7 +10,7 @@ import { t } from './i18n.js';
 // Le joueur est touché (fall = tombé dans le vide : le bouclier ne protège pas).
 export function hurt(fall) {
   const p = S.p, H = S.H;
-  if (p.inv > 0 && !fall) return;
+  if ((p.inv > 0 || p.big > 0) && !fall) return; // invincible (après un coup, ou champi cosmique)
   if (!fall && H.shield && p.shield) {
     p.shield = false; p.shT = 8; p.inv = 1.2; S.shake = .2;
     burst(p.x + 10, p.y + 15, '#5cf2c8', 18, 200); snd(700, .25, 'square', 200, .07); say(p.x + 10, p.y - 10, t('shield'), '#5cf2c8');

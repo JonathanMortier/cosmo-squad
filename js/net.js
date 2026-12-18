@@ -188,7 +188,7 @@ export function sendLevel(n) {
   S.enemies.forEach((e, i) => { e.id = i; }); nextId = S.enemies.length;
   S.coins.forEach((c, i) => { c.id = i; });
   S.mods = []; sentCoins = sentMods = -1; sendT = 0;
-  send({ t: 'level', n, pl: S.players.map(q => [q.hero, q.wpn, q.out ? 1 : 0]), li: S.lives, sc: S.score, co: S.coinN });
+  send({ t: 'level', n, pl: S.players.map(q => [q.hero, q.wpn, q.out ? 1 : 0]), li: S.lives, sc: S.score, co: S.coinN, md: S.mode });
 }
 
 // Écran de fin de niveau ou game over, affiché aussi sur le téléphone 2
@@ -232,7 +232,7 @@ function pack() {
     P: S.players.map(q => {
       const p = q.p || {};
       return [r(p.x), r(p.y), p.face, p.on ? 1 : 0, p.hidden ? 1 : 0, d(p.inv), r(p.run || 0), p.glide ? 1 : 0, d(p.slash), d(p.dash),
-        p.shield ? 1 : 0, q.ammo, q.out ? 1 : 0, q.wait > 0 ? 1 : 0, q.wpn, q.hero];
+        p.shield ? 1 : 0, q.ammo, q.out ? 1 : 0, q.wait > 0 ? 1 : 0, q.wpn, q.hero, d(p.big || 0)];
     }),
     E: S.enemies.map(e => [e.id, r(e.x), r(e.y), e.dir, d(e.dead), e.kind || 'walk', e.hp, d(e.squash), d(e.charge), e.hunt ? 1 : 0, e.h]),
     I: S.items.map(it => [r(it.x), r(it.y), it.type, d(it.t)]),
@@ -258,6 +258,7 @@ function twoSlots() {
 
 function onGuestData(m) {
   if (m.t === 'level') {
+    if (m.md) S.mode = m.md; // même mode de difficulté que le téléphone 1
     twoSlots();
     m.pl.forEach(([h, w, out], i) => { use(i); setHero(h); S.wpn = w; S.players[i].out = !!out; });
     use(0);
@@ -292,11 +293,11 @@ function apply(m) {
     const p = q.p, hid = !!a[4];
     aim(p, a[0], a[1], p.hidden && !hid);
     p.face = a[2]; p.on = !!a[3]; p.hidden = hid; p.inv = a[5]; p.run = a[6]; p.glide = !!a[7]; p.slash = a[8]; p.dash = a[9]; p.shield = !!a[10];
-    q.ammo = a[11]; q.out = !!a[12]; q.wait = a[13]; q.wpn = a[14];
+    q.ammo = a[11]; q.out = !!a[12]; q.wait = a[13]; q.wpn = a[14]; p.big = a[16] || 0;
     if (q.hero !== a[15]) { use(i); setHero(a[15]); use(0); }
   });
   const me = S.players[1]; // bouton Tir de ce téléphone : celui du joueur 2
-  if (me) setFireEnabled(me.ammo > 0 || !!(me.H && me.H.sword));
+  if (me) setFireEnabled(me.ammo > 0 || !!(me.H && me.H.sword) || !!(me.p && me.p.big > 0));
   const old = new Map(S.enemies.map(e => [e.id, e]));
   S.enemies = m.E.map(a => {
     let e = old.get(a[0]), fresh = !e;

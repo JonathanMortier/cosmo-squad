@@ -82,6 +82,29 @@ Fonctionnement :
 
 ![Deux téléphones](shots/12-deux-telephones.png)
 
+## Modes de difficulté
+
+Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←</kbd> <kbd>→</kbd>). Le choix est gardé sur l'appareil.
+
+| | Facile | Normal | Difficile |
+|---|---|---|---|
+| Vitesse des sbires (et du boss) | × 0,75 | × 1 | × 1,25 |
+| Nombre de sbires | environ 1/3 en moins | normal | environ 40 % en plus |
+| Sbires blindés | beaucoup plus rares | normal | plus fréquents, 3 points de vie |
+| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | 2 |
+| Vie du boss | × 0,7 | × 1 | × 1,4 |
+
+Le décor des niveaux est le même dans les trois modes ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
+
+## Champi cosmique
+
+Dans chaque niveau (sauf les boss), un des blocs **?** cache un champi cosmique. Frappe le bloc par-dessous : le champi sort et glisse. Si tu l'attrapes, pendant 15 secondes :
+
+- ton héros est invincible et 1,5 fois plus grand ; il renverse les sbires qu'il touche ;
+- Tir lance des boules de feu à volonté, qui rebondissent (tes munitions ne bougent pas).
+
+Le compte à rebours s'affiche dans la barre d'infos, et le héros clignote pendant les 3 dernières secondes.
+
 ## Héros
 
 Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munitions doublées), Kiko (super saut), Orion (épée), Octo (aimant et bonus doublés).

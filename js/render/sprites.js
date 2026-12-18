@@ -1,6 +1,7 @@
 // Dessins des personnages, des sbires et des armes (formes vectorielles, sans images).
 import { WPN } from '../config.js';
 import { S } from '../state.js';
+import { rr } from './canvas.js';
 
 // Dessine un héros : origine au centre, en haut de la boîte (pieds à y=30), tourné vers la droite.
 export function drawHero(c,id,o){
@@ -126,6 +127,21 @@ export function drawSpitter(c,e){
 }
 
 // Boule de feu des Glorbs cracheurs
+// Champi cosmique (centré sur l'origine) : chapeau violet à taches turquoise lumineuses, pied clair
+export function drawMushroom(c,s=1){
+  c.save();c.scale(s,s);
+  const g=.5+.5*Math.sin(S.t*6);
+  c.fillStyle=`rgba(176,124,255,${.25+.2*g})`;c.beginPath();c.arc(0,-1,15,0,7);c.fill();
+  c.fillStyle='#efe6ff';rr(c,-5,-1,10,10,3);c.fill();
+  c.fillStyle='#cbbcf0';c.fillRect(-5,6,10,2);
+  c.fillStyle='#7a3cff';c.beginPath();c.moveTo(-12,1);c.quadraticCurveTo(-12,-13,0,-13);c.quadraticCurveTo(12,-13,12,1);c.closePath();c.fill();
+  c.fillStyle='#b07cff';c.beginPath();c.moveTo(-9,-1);c.quadraticCurveTo(-9,-11,0,-11);c.quadraticCurveTo(4,-11,6,-9);c.quadraticCurveTo(-4,-8,-9,-1);c.fill();
+  c.fillStyle=`rgba(92,242,200,${.7+.3*g})`;
+  for(const[x,y,r]of[[-6,-5,2.2],[3,-8,2.6],[7,-3,1.8],[-1,-2,1.5]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  c.fillStyle='#fff';c.fillRect(-1,-14-2*g,2,2);
+  c.restore();
+}
+
 export function drawFireball(c,b){
   const f=1+Math.sin(S.t*30+b.x)*.12;
   c.fillStyle='#ff7a1a55';c.beginPath();c.arc(b.x,b.y,11*f,0,7);c.fill();

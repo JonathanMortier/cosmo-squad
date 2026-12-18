@@ -36,7 +36,7 @@ const fr = {
   player: n => `Joueur ${n} : `,
   level: n => `Niveau ${n}`,
   boss: 'BOSS !', hudLvl: 'NIV', hudBoss: 'BOSS', megaGlorb: 'MÉGA-GLORB', arrival: 'ARRIVÉE',
-  p: 'J', life: '+1 VIE', shield: 'BOUCLIER !', checkpoint: 'SAUVEGARDE', newFoe: 'NOUVEAU : ', out: 'ÉLIMINÉ',
+  p: 'J', life: '+1 VIE', shield: 'BOUCLIER !', checkpoint: 'SAUVEGARDE', mush: 'CHAMPI COSMIQUE !', newFoe: 'NOUVEAU : ', out: 'ÉLIMINÉ',
   mute: 'Muet', sfx: 'Sons seuls', all: 'Musique et sons', sound: l => `Son : ${l} (touche M)`,
   padOn: '🎮 Manette connectée', padOff: 'Manette déconnectée',
   scan: 'Scanne pour jouer sur ton téléphone', qrTo: u => 'QR code vers ' + u,
@@ -52,6 +52,8 @@ const fr = {
     'Saute sur la tête des sbires et des boss pour les écraser',
     'Caisses turquoise = munitions'
   ],
+  footerModes: 'Difficulté : <kbd>←</kbd> <kbd>→</kbd> sur l’écran titre',
+  footerMush: 'Certains blocs <b>?</b> cachent un champi cosmique : 15 s d\'invincibilité et de boules de feu',
   footerPad: 'Manette : <kbd>A</kbd> sauter, <kbd>X</kbd> tirer, <kbd>Y</kbd> changer de héros',
   footerCoop: "À deux : <kbd>2</kbd> sur l'écran titre, le joueur 2 à la manette",
   footerNet: 'Sur 2 téléphones : <kbd>3</kbd> sur l’écran titre',
@@ -73,6 +75,7 @@ const fr = {
   ],
   foes: { walk: 'Glorb', fly: 'Glorb ailé', bounce: 'Glorb ressort', spit: 'Glorb cracheur', hunt: 'Glorb chasseur' },
   diff: 'Difficulté',
+  modes: ['Facile', 'Normal', 'Difficile'],
   play3: "2 téléphones",
   back: "Retour",
   cancel: "Annuler", quit: "Quitter la partie",
@@ -122,7 +125,7 @@ const en = {
   player: n => `Player ${n}: `,
   level: n => `Level ${n}`,
   boss: 'BOSS!', hudLvl: 'LVL', hudBoss: 'BOSS', megaGlorb: 'MEGA-GLORB', arrival: 'FINISH',
-  p: 'P', life: '+1 LIFE', shield: 'SHIELD!', checkpoint: 'CHECKPOINT', newFoe: 'NEW: ', out: 'OUT',
+  p: 'P', life: '+1 LIFE', shield: 'SHIELD!', checkpoint: 'CHECKPOINT', mush: 'COSMIC MUSHROOM!', newFoe: 'NEW: ', out: 'OUT',
   mute: 'Muted', sfx: 'Sounds only', all: 'Music and sounds', sound: l => `Sound: ${l} (M key)`,
   padOn: '🎮 Controller connected', padOff: 'Controller disconnected',
   scan: 'Scan to play on your phone', qrTo: u => 'QR code to ' + u,
@@ -138,6 +141,8 @@ const en = {
     "Jump on minions' and bosses' heads to squash them",
     'Turquoise crates = ammo'
   ],
+  footerModes: 'Difficulty: <kbd>←</kbd> <kbd>→</kbd> on the title screen',
+  footerMush: 'Some <b>?</b> blocks hide a cosmic mushroom: 15 s of invincibility and fireballs',
   footerPad: 'Controller: <kbd>A</kbd> jump, <kbd>X</kbd> fire, <kbd>Y</kbd> change hero',
   footerCoop: 'Two players: <kbd>2</kbd> on the title screen, player 2 on the controller',
   footerNet: 'On 2 phones: <kbd>3</kbd> on the title screen',
@@ -159,6 +164,7 @@ const en = {
   ],
   foes: { walk: 'Glorb', fly: 'Winged Glorb', bounce: 'Spring Glorb', spit: 'Spitting Glorb', hunt: 'Hunter Glorb' },
   diff: 'Difficulty',
+  modes: ['Easy', 'Normal', 'Hard'],
   play3: "2 phones",
   back: "Back",
   cancel: "Cancel", quit: "Leave game",
@@ -208,7 +214,7 @@ const it = {
   player: n => `Giocatore ${n}: `,
   level: n => `Livello ${n}`,
   boss: 'BOSS!', hudLvl: 'LIV', hudBoss: 'BOSS', megaGlorb: 'MEGA-GLORB', arrival: 'ARRIVO',
-  p: 'G', life: '+1 VITA', shield: 'SCUDO!', checkpoint: 'SALVATAGGIO', newFoe: 'NUOVO: ', out: 'ELIMINATO',
+  p: 'G', life: '+1 VITA', shield: 'SCUDO!', checkpoint: 'SALVATAGGIO', mush: 'FUNGO COSMICO!', newFoe: 'NUOVO: ', out: 'ELIMINATO',
   mute: 'Muto', sfx: 'Solo suoni', all: 'Musica e suoni', sound: l => `Audio: ${l} (tasto M)`,
   padOn: '🎮 Controller collegato', padOff: 'Controller scollegato',
   scan: 'Inquadra per giocare sul telefono', qrTo: u => 'Codice QR verso ' + u,
@@ -224,6 +230,8 @@ const it = {
     'Salta sulla testa degli scagnozzi e dei boss per schiacciarli',
     'Casse turchesi = munizioni'
   ],
+  footerModes: 'Difficoltà: <kbd>←</kbd> <kbd>→</kbd> nella schermata iniziale',
+  footerMush: 'Alcuni blocchi <b>?</b> nascondono un fungo cosmico: 15 s di invincibilità e palle di fuoco',
   footerPad: 'Controller: <kbd>A</kbd> saltare, <kbd>X</kbd> sparare, <kbd>Y</kbd> cambia eroe',
   footerCoop: 'In due: <kbd>2</kbd> nella schermata iniziale, il giocatore 2 con il controller',
   footerNet: 'Su 2 telefoni: <kbd>3</kbd> nella schermata iniziale',
@@ -245,6 +253,7 @@ const it = {
   ],
   foes: { walk: 'Glorb', fly: 'Glorb alato', bounce: 'Glorb a molla', spit: 'Glorb sputafuoco', hunt: 'Glorb cacciatore' },
   diff: 'Difficoltà',
+  modes: ['Facile', 'Normale', 'Difficile'],
   play3: "2 telefoni",
   back: "Indietro",
   cancel: "Annulla", quit: "Esci dalla partita",
@@ -294,7 +303,7 @@ const de = {
   player: n => `Spieler ${n}: `,
   level: n => `Level ${n}`,
   boss: 'BOSS!', hudLvl: 'LVL', hudBoss: 'BOSS', megaGlorb: 'MEGA-GLORB', arrival: 'ZIEL',
-  p: 'S', life: '+1 LEBEN', shield: 'SCHILD!', checkpoint: 'SPEICHERPUNKT', newFoe: 'NEU: ', out: 'RAUS',
+  p: 'S', life: '+1 LEBEN', shield: 'SCHILD!', checkpoint: 'SPEICHERPUNKT', mush: 'KOSMO-PILZ!', newFoe: 'NEU: ', out: 'RAUS',
   mute: 'Stumm', sfx: 'Nur Geräusche', all: 'Musik und Geräusche', sound: l => `Ton: ${l} (Taste M)`,
   padOn: '🎮 Controller verbunden', padOff: 'Controller getrennt',
   scan: 'Scannen, um auf dem Handy zu spielen', qrTo: u => 'QR-Code zu ' + u,
@@ -310,6 +319,8 @@ const de = {
     'Spring Schergen und Bossen auf den Kopf, um sie zu zerquetschen',
     'Türkise Kisten = Munition'
   ],
+  footerModes: 'Schwierigkeit: <kbd>←</kbd> <kbd>→</kbd> im Titelbildschirm',
+  footerMush: 'Manche <b>?</b>-Blöcke verstecken einen Kosmo-Pilz: 15 s unbesiegbar mit Feuerbällen',
   footerPad: 'Controller: <kbd>A</kbd> springen, <kbd>X</kbd> schießen, <kbd>Y</kbd> Held wechseln',
   footerCoop: 'Zu zweit: <kbd>2</kbd> im Titelbildschirm, Spieler 2 mit dem Controller',
   footerNet: 'Auf 2 Handys: <kbd>3</kbd> im Titelbildschirm',
@@ -331,6 +342,7 @@ const de = {
   ],
   foes: { walk: 'Glorb', fly: 'Flügel-Glorb', bounce: 'Feder-Glorb', spit: 'Spuck-Glorb', hunt: 'Jäger-Glorb' },
   diff: 'Schwierigkeit',
+  modes: ['Leicht', 'Normal', 'Schwer'],
   play3: "2 Handys",
   back: "Zurück",
   cancel: "Abbrechen", quit: "Spiel verlassen",
@@ -380,7 +392,7 @@ const es = {
   player: n => `Jugador ${n}: `,
   level: n => `Nivel ${n}`,
   boss: '¡JEFE!', hudLvl: 'NIV', hudBoss: 'JEFE', megaGlorb: 'MEGA-GLORB', arrival: 'LLEGADA',
-  p: 'J', life: '+1 VIDA', shield: '¡ESCUDO!', checkpoint: 'PUNTO DE CONTROL', newFoe: 'NUEVO: ', out: 'ELIMINADO',
+  p: 'J', life: '+1 VIDA', shield: '¡ESCUDO!', checkpoint: 'PUNTO DE CONTROL', mush: '¡CHAMPIÑÓN CÓSMICO!', newFoe: 'NUEVO: ', out: 'ELIMINADO',
   mute: 'Silencio', sfx: 'Solo sonidos', all: 'Música y sonidos', sound: l => `Sonido: ${l} (tecla M)`,
   padOn: '🎮 Mando conectado', padOff: 'Mando desconectado',
   scan: 'Escanea para jugar en tu móvil', qrTo: u => 'Código QR hacia ' + u,
@@ -396,6 +408,8 @@ const es = {
     'Salta sobre la cabeza de los secuaces y los jefes para aplastarlos',
     'Cajas turquesa = munición'
   ],
+  footerModes: 'Dificultad: <kbd>←</kbd> <kbd>→</kbd> en la pantalla de inicio',
+  footerMush: 'Algunos bloques <b>?</b> esconden un champiñón cósmico: 15 s de invencibilidad y bolas de fuego',
   footerPad: 'Mando: <kbd>A</kbd> saltar, <kbd>X</kbd> disparar, <kbd>Y</kbd> cambiar de héroe',
   footerCoop: 'A dos: <kbd>2</kbd> en la pantalla de inicio, el jugador 2 con el mando',
   footerNet: 'En 2 móviles: <kbd>3</kbd> en la pantalla de inicio',
@@ -417,6 +431,7 @@ const es = {
   ],
   foes: { walk: 'Glorb', fly: 'Glorb alado', bounce: 'Glorb muelle', spit: 'Glorb escupefuego', hunt: 'Glorb cazador' },
   diff: 'Dificultad',
+  modes: ['Fácil', 'Normal', 'Difícil'],
   play3: "2 móviles",
   back: "Volver",
   cancel: "Cancelar", quit: "Salir de la partida",
@@ -495,7 +510,7 @@ function applyDom() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
   const f = document.querySelector('footer');
-  const items = t('footer').concat(FEATURES.pad ? [t('footerPad')] : [], FEATURES.coop ? [t('footerCoop')] : [], FEATURES.net ? [t('footerNet')] : []);
+  const items = t('footer').concat(FEATURES.pad ? [t('footerPad')] : [], FEATURES.coop ? [t('footerCoop')] : [], FEATURES.net ? [t('footerNet')] : [], FEATURES.modes ? [t('footerModes')] : [], FEATURES.mush ? [t('footerMush')] : []);
   if (f) f.innerHTML = items.map(s => `<span>${s}</span>`).join('');
   const b = document.getElementById('langb');
   if (b) { b.innerHTML = flag(lang); b.title = t('langMenu'); b.setAttribute('aria-label', t('langMenu') + ' : ' + LANG_NAMES[lang]); }

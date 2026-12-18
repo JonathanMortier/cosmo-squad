@@ -1,6 +1,6 @@
 // Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
-import { FEATURES } from '../config.js';
+import { FEATURES, KEYS, MODE_IDS } from '../config.js';
 import { $ } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
@@ -12,6 +12,7 @@ import { showSelect, showWeapons, hideChoosers } from './choosers.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
 import { showQR, drawQR, gameUrl } from './qr.js';
 
+const modesEl = $('modes');
 const msg = $('msg'), mt = $('mt'), mp = $('mp'), mb = $('mb'), mb2 = $('mb2'), mb3 = $('mb3'), mb4 = $('mb4');
 const hf = $('hf'), nm = $('nm'), hsw = $('hsw'), hsnote = $('hsnote');
 const netx = $('netx'), netw = $('netw'), netqr = $('netqr'), netcode = $('netcode'), netst = $('netst'), jf = $('jf'), jc = $('jc');
@@ -60,7 +61,7 @@ export function startLevel(n) {
   S.banner = n % 5 === 0
     ? { t: 2.4, a: t('boss'), b: t('level', n) + ' · ' + t('worlds')[S.W.i] }
     : { t: 2, a: t('level', n), b: (S.coop ? S.players.map(q => q.H.n).join(' & ') : S.H.n + ' · ' + t('weapons')[S.wpn][0]) + ' · ' + t('worlds')[S.W.i] };
-  S.banner.c = t('diff'); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
+  S.banner.c = t('diff') + (FEATURES.modes ? ' (' + t('modes')[MODE_IDS.indexOf(S.mode)] + ')' : ''); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
   music(n % 5 === 0 ? 'boss' : 'w' + (Math.floor((n - 1) / 5) % 5));
   JINGLES.start();
   sendLevel(n);
@@ -96,7 +97,7 @@ function overlay(title, text, btn, fn, showHS, b2 = null) {
   action = fn; hf.hidden = true; hsnote.hidden = true; netw.hidden = true;
   hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0;
   hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
-  showCancel(null);
+  showCancel(null); modesEl.hidden = true;
   S.overAt = performance.now();
 }
 
@@ -122,6 +123,7 @@ export function showTitle() {
   clearMine(); renderHS(); music('title');
   overlay(() => 'Cosmo Squad', () => t('story') + (FEATURES.coop ? ' ' + t('storyCoop') : ''), 'play', () => newGame(false), true);
   mb3.hidden = !FEATURES.coop; mb4.hidden = !FEATURES.net; // en bêta seulement pour l'instant
+  modesEl.hidden = !FEATURES.modes; paintModes();
   showQR(true);
 }
 
@@ -221,8 +223,24 @@ export function netLost(mode) {
   overlay(() => t('netLost'), () => t('netLostText'), 'back', () => { location.href = location.pathname; }, false);
 }
 
+// ---------- Modes de difficulté (Facile, Normal, Difficile) ----------
+function paintModes() {
+  for (const b of modesEl.querySelectorAll('button')) {
+    const i = MODE_IDS.indexOf(b.dataset.m);
+    b.textContent = t('modes')[i]; b.setAttribute('aria-checked', String(S.mode === b.dataset.m));
+  }
+}
+function setMode(m) {
+  if (!MODE_IDS.includes(m)) return;
+  S.mode = m; paintModes();
+  try { localStorage.setItem(KEYS.mode, m); } catch (e) {}
+}
+onLang(paintModes);
+
 export function initScreens() {
   labels();
+  if (FEATURES.modes) { try { const m = localStorage.getItem(KEYS.mode); if (MODE_IDS.includes(m)) S.mode = m; } catch (e) {} }
+  modesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
   mb3.addEventListener('click', () => newGame(true));
   mb4.addEventListener('click', () => netMenu());
   mb2.addEventListener('click', () => second && second.fn());
@@ -250,6 +268,9 @@ export function initScreens() {
     if (e.code === 'KeyL' && !e.repeat) { nextLang(); return; }
     if (e.repeat) return;
     if (msg.hidden || performance.now() - S.overAt < 600) return;
+    if (!modesEl.hidden && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { // ← → : mode de difficulté
+      e.preventDefault(); setMode(MODE_IDS[Math.max(0, Math.min(2, MODE_IDS.indexOf(S.mode) + (e.code === 'ArrowRight' ? 1 : -1)))]); return;
+    }
     if (cancelFn && (e.code === 'Escape' || ((e.code === 'Enter' || e.code === 'NumpadEnter') && mb.hidden))) { e.preventDefault(); netx.click(); return; } // Échap (ou A à la manette) : annuler
     if ((e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !mb.hidden) { e.preventDefault(); mb.click(); }
     else if (second && !mb2.hidden && e.code === 'Key' + second.key) { e.preventDefault(); mb2.click(); }
