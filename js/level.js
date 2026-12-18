@@ -1,5 +1,5 @@
 // Génération procédurale des niveaux et des arènes de boss.
-import { T, ROWS, SOLID, WORLDS, FOES } from './config.js';
+import { T, ROWS, SOLID, WORLDS, FOES, FEATURES } from './config.js';
 import { S } from './state.js';
 import { rng } from './utils.js';
 
@@ -120,6 +120,13 @@ export function buildLevel(n) {
   }
   ground(x, COLS - 1); pillar(COLS - 16, 1); pillar(COLS - 15, 2); pillar(COLS - 14, 3); coin(COLS - 15, 7, 2);
   S.rocket = { x: (COLS - 9) * T, y: 12 * T - 150, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: true };
+
+  // Champi cosmique : un bloc « ? » du niveau le cache (en bêta). Tirage à part, pour ne pas changer les niveaux.
+  if (FEATURES.mush) {
+    const qs = [];
+    for (let y = 0; y < ROWS; y++) for (let xx = 20; xx < COLS - 20; xx++) if (grid[y][xx] === '?') qs.push([xx, y]);
+    if (qs.length) { const [mx, my] = qs[(n * 7919 + 13) % qs.length]; grid[my][mx] = 'M'; }
+  }
 }
 
 // Niveau de difficulté affiché (1 à 5 étoiles) : une étoile de plus à chaque monde.

@@ -28,8 +28,11 @@ export function updateEnemies(dt) {
 // Contact entre le joueur courant et les sbires. Renvoie false si le joueur a été touché.
 export function foeContact() {
   const p = S.p;
+  // champi cosmique : le héros (plus grand) renverse les sbires qu'il touche
+  const box = p.big > 0 ? { x: p.x - 6, y: p.y - 16, w: p.w + 12, h: p.h + 16 } : p;
   for (const e of S.enemies) {
-    if (e.dead || !e.act || !hit(p, e)) continue;
+    if (e.dead || !e.act || !hit(box, e)) continue;
+    if (p.big > 0) { e.hp = 1; damageFoe(e); continue; }
     if (p.dash > 0) { damageFoe(e); if (!e.dead) e.dir = p.face; continue; }
     // écrasé par le dessus : rebond (plus haut si Saut est tenu)
     if (p.vy > 0 && p.y + p.h - e.y < 16) { p.vy = keys.jump ? -560 : -380; damageFoe(e); }
@@ -155,7 +158,10 @@ export function bossContact() {
   const b = S.boss, p = S.p;
   if (!b || b.dead || b.wake > 0) return true;
   if (hit(p, b) && p.safe <= 0) {
-    if (p.dash > 0) { p.dash = 0; p.vx = -p.face * 260; p.vy = -300; p.safe = .5; if (b.inv <= 0) { b.inv = .5; hitBoss(1); } }
+    if (p.big > 0) { // champi cosmique : le boss perd un point de vie, le héros est repoussé
+      p.vx = -Math.sign(b.x + b.w / 2 - p.x - 10) * 300; p.vy = -380; p.safe = .5;
+      if (b.inv <= 0) { b.inv = .6; hitBoss(1); }
+    } else if (p.dash > 0) { p.dash = 0; p.vx = -p.face * 260; p.vy = -300; p.safe = .5; if (b.inv <= 0) { b.inv = .5; hitBoss(1); } }
     else if (p.vy > 0 && p.y + p.h - b.y < 24 && b.inv <= 0) { // écrasé
       b.inv = .8; p.vy = -620; p.safe = .35; p.airJ = S.H.air || 0; p.dashOK = true; hitBoss(S.H.stomp || 3);
     }
@@ -184,7 +190,11 @@ export function updatePlasma(dt) {
 export function plasmaContact() {
   const p = S.p;
   for (const b of S.plasma) {
-    if (b.life > 0 && Math.abs(b.x - (p.x + 10)) < 16 && Math.abs(b.y - (p.y + 15)) < 20) { b.life = 0; hurt(); return false; }
+    if (b.life > 0 && Math.abs(b.x - (p.x + 10)) < 16 && Math.abs(b.y - (p.y + 15)) < 20) {
+      b.life = 0;
+      if (p.big > 0) { burst(b.x, b.y, '#b07cff', 6, 100); continue; } // champi cosmique : le tir s'éteint
+      hurt(); return false;
+    }
   }
   return true;
 }

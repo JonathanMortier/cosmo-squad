@@ -2,7 +2,7 @@
 import { WPN, PCOL } from '../config.js';
 import { S } from '../state.js';
 import { ctx, rr } from './canvas.js';
-import { drawWeapon } from './sprites.js';
+import { drawWeapon, drawMushroom } from './sprites.js';
 import { t, clock } from '../i18n.js';
 
 
@@ -18,7 +18,11 @@ export function hud(){
   S.players.forEach((q,i)=>{
     if(S.coop){ctx.fillStyle=q.out?'#ffffff55':PCOL[i];ctx.fillText(t('p')+(i+1),x,pd+3);x+=34}
     if(q.H.shield&&q.p){ctx.strokeStyle=q.p.shield?'#5cf2c8':'#5cf2c844';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+7,pd+9,7,0,7);ctx.stroke();x+=26}
-    if(q.ammo>0){ctx.save();ctx.translate(x+8,pd+9);ctx.scale(.8,.8);drawWeapon(ctx,q.wpn);ctx.restore();ctx.fillStyle=WPN[q.wpn].col;ctx.fillText(String(q.ammo),x+28,pd+3);x+=68}
+    if(q.p&&q.p.big>0){ // champi cosmique : secondes restantes
+      ctx.save();ctx.translate(x+9,pd+10);ctx.scale(.7,.7);drawMushroom(ctx);ctx.restore();
+      ctx.fillStyle=q.p.big<3?'#ff6b8a':'#b07cff';ctx.fillText(String(Math.ceil(q.p.big)),x+24,pd+3);x+=54;
+    }
+    else if(q.ammo>0){ctx.save();ctx.translate(x+8,pd+9);ctx.scale(.8,.8);drawWeapon(ctx,q.wpn);ctx.restore();ctx.fillStyle=WPN[q.wpn].col;ctx.fillText(String(q.ammo),x+28,pd+3);x+=68}
     else if(S.coop)x+=10;
   });
   // chrono du niveau (à côté du score si la place le permet, sinon sur la 2e ligne)

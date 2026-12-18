@@ -3,7 +3,7 @@ import { T, ROWS, G, ACC, FRIC } from './config.js';
 import { S } from './state.js';
 import { keys, takeJump, setFireEnabled } from './input.js';
 import { move, burst, say } from './physics.js';
-import { snd } from './audio.js';
+import { snd, JINGLES } from './audio.js';
 import { hurt } from './combat.js';
 import { fire, updateSlash } from './weapons.js';
 
@@ -17,7 +17,8 @@ export function newPlayer() {
     inv: 0,   // invincibilité après un coup
     run: 0, hidden: false, safe: 0, cd: 0,
     airJ: 0, dash: 0, dashOK: true,
-    shield: !!S.H.shield, shT: 0, slash: 0, sid: 0, glide: false };
+    shield: !!S.H.shield, shT: 0, slash: 0, sid: 0, glide: false,
+    big: 0 }; // temps restant du champi cosmique (invincible, plus grand, boules de feu)
 }
 
 // Renvoie false si le joueur est mort pendant cette mise à jour.
@@ -42,6 +43,9 @@ export function updatePlayer(dt) {
     else if (H.dash && p.dashOK) { p.dashOK = false; p.dash = .22; p.vy = 0; snd(220, .2, 'sawtooth', 700, .06); }
     else p.jb = .13;
   }
+  if (p.big > 0 && (p.big -= dt) <= 0) { // fin du champi cosmique
+    p.big = 0; p.inv = 1; snd(600, .4, 'triangle', 150, .08); burst(p.x + 10, p.y + 10, '#b07cff', 14, 140);
+  }
   p.jb -= dt; p.coy -= dt; p.inv -= dt; p.safe -= dt; p.cd -= dt; p.slash -= dt;
   if (p.jb > 0 && (p.on || p.coy > 0)) {
     p.vy = -H.jump; p.jb = 0; p.coy = 0;
@@ -65,7 +69,7 @@ export function updatePlayer(dt) {
   if (p.y > ROWS * T + 80) { p.inv = 0; hurt(true); return false; }
 
   if (keys.fire && p.cd <= 0) fire();
-  if (S.cur === 0) setFireEnabled(S.ammo > 0 || H.sword); // bouton tactile du joueur 1
+  if (S.cur === 0) setFireEnabled(S.ammo > 0 || H.sword || p.big > 0); // bouton tactile du joueur 1
   updateSlash();
   return true;
 }
@@ -78,6 +82,10 @@ function bumpBlock([hx, hy]) {
     grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']);
     S.items.push({ x: hx * T + 6, y: hy * T - 22, w: 20, h: 20, vx: 0, vy: -300, t: 0, type: 'gun', on: false });
     snd(700, .15, 'square', 1100, .06); burst(hx * T + 16, hy * T, '#5cf2c8', 10, 140);
+  } else if (grid[hy] && grid[hy][hx] === 'M') { // le champi cosmique sort du bloc
+    grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']);
+    S.items.push({ x: hx * T + 6, y: hy * T - 22, w: 20, h: 20, vx: 0, vy: -260, t: 0, type: 'mush', on: false, dir: S.p.face || 1 });
+    JINGLES.check(); burst(hx * T + 16, hy * T, '#b07cff', 14, 160);
   } else if (grid[hy] && grid[hy][hx] === '?') {
     grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']); S.coinN++; S.score += 100;
     say(hx * T + 16, hy * T - 8, '+100', '#ffd34d'); snd(990, .12, 'square', 1320, .06); burst(hx * T + 16, hy * T, '#ffd34d', 10, 140);

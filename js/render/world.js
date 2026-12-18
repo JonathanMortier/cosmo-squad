@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { solid } from '../level.js';
 import { ctx, rr, dpr } from './canvas.js';
-import { drawHero, drawGlorb, drawFlyer, drawBouncer, drawSpitter, drawFireball, drawWeapon } from './sprites.js';
+import { drawHero, drawGlorb, drawFlyer, drawBouncer, drawSpitter, drawFireball, drawWeapon, drawMushroom } from './sprites.js';
 import { hud } from './hud.js';
 import { t } from '../i18n.js';
 
@@ -60,7 +60,7 @@ function drawTile(c,x,y,tx,ty){
     rr(ctx,x+4,y+4,T-8,T-8,4);ctx.fillStyle='#0d6e5c';ctx.fill();
     const g=.8+.2*Math.sin(S.t*6);ctx.fillStyle=`rgba(200,255,240,${g})`;
     ctx.fillRect(x+8,y+12,14,6);ctx.fillRect(x+20,y+13,4,4);ctx.fillRect(x+10,y+17,4,6);
-  }else if(c==='?'||c==='B'){
+  }else if(c==='?'||c==='B'||c==='M'){ // « M » : bloc « ? » qui cache un champi cosmique (même aspect)
     const used=c==='B';
     rr(ctx,x+1,y+1,T-2,T-2,6);ctx.fillStyle=used?'#4b4466':'#ff7a1a';ctx.fill();
     rr(ctx,x+4,y+4,T-8,T-8,4);ctx.fillStyle=used?'#3a3452':'#d4560a';ctx.fill();
@@ -83,6 +83,12 @@ function drawPlayer(q,i){
     ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='bottom';
     ctx.fillStyle='#000a';const lb=t('p')+(i+1);ctx.fillText(lb,1,y-5);ctx.fillStyle=PCOL[i];ctx.fillText(lb,0,y-6);
     ctx.beginPath();ctx.moveTo(-4,y-3);ctx.lineTo(4,y-3);ctx.lineTo(0,y+1);ctx.fill();
+  }
+  if(p.big>0){ // champi cosmique : héros 1,5 fois plus grand (pieds au même endroit), aura violette ;
+    // il clignote pendant les 3 dernières secondes
+    const k=p.big<3&&Math.floor(S.t*8)%2?1.2:1.5,g=.5+.5*Math.sin(S.t*8);
+    ctx.fillStyle=`rgba(176,124,255,${.18+.12*g})`;ctx.beginPath();ctx.ellipse(0,p.h/2-6,22*k/1.5+4,p.h*k/2+6,0,0,7);ctx.fill();
+    ctx.translate(0,p.h);ctx.scale(k,k);ctx.translate(0,-p.h);
   }
   ctx.scale(p.face,1);
   drawHero(ctx,q.hero,{air:!p.on,ph:p.run*.06,ammo:q.ammo,shield:q.H.shield&&p.shield,glide:p.glide,slash:p.slash,dash:p.dash});
@@ -107,7 +113,8 @@ function drawItem(it){
   if(it.t>8&&Math.floor(S.t*10)%2)return;
   const x=it.x+10,y=it.y+10+Math.sin(S.t*5+it.x)*2;
   ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();
-  if(it.type==='gun'){ctx.save();ctx.translate(x,y);drawWeapon(ctx,S.wpn);ctx.restore()}
+  if(it.type==='mush'){ctx.save();ctx.translate(x,y+2);drawMushroom(ctx,1.3);ctx.restore()}
+  else if(it.type==='gun'){ctx.save();ctx.translate(x,y);drawWeapon(ctx,S.wpn);ctx.restore()}
   else if(it.type==='life'){ctx.fillStyle='#ff6b8a';ctx.beginPath();ctx.moveTo(x,y+9);ctx.bezierCurveTo(x-14,y-1,x-7,y-12,x,y-4);ctx.bezierCurveTo(x+7,y-12,x+14,y-1,x,y+9);ctx.fill()}
   else{ctx.fillStyle='#ffd34d';ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rad=i%2?5:11;ctx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}ctx.fill()}
 }
@@ -149,7 +156,9 @@ export function draw(){
   for(const e of S.enemies)if(e.x>S.cam.x-40&&e.x<S.cam.x+S.view.w+40)drawFoe(e);
   if(S.boss)drawBoss();
   S.players.forEach((q,i)=>drawPlayer(q,i));
-  for(const b of S.bullets){const c=WPN[b.k].col;ctx.fillStyle=c;
+  for(const b of S.bullets){
+    if(b.k===4){drawFireball(ctx,b);continue} // boule de feu du champi cosmique
+    const c=WPN[b.k].col;ctx.fillStyle=c;
     if(b.k===2){ctx.fillRect(b.x-26,b.y-2,52,4);ctx.fillStyle='#fff';ctx.fillRect(b.x-26,b.y-.5,52,1)}
     else if(b.k===3){ctx.fillStyle='#2a2140';ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.fillStyle=Math.floor(S.t*12)%2?'#ffd34d':'#ff3b5c';ctx.beginPath();ctx.arc(b.x+3,b.y-7,2.5,0,7);ctx.fill()}
     else ctx.fillRect(b.x-7,b.y-2,14,4)}

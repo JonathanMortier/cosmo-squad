@@ -9,6 +9,12 @@ import { damageFoe, hitBoss, explode } from './combat.js';
 
 export function fire() {
   const p = S.p;
+  if (p.big > 0) { // champi cosmique : boules de feu à volonté (les munitions ne bougent pas)
+    p.cd = .2;
+    S.bullets.push({ k: 4, x: p.x + 10 + p.face * 16, y: p.y + 12, vx: p.face * 430, vy: 60, life: 2.4, n: 0 });
+    snd(520, .1, 'sawtooth', 260, .05);
+    return;
+  }
   if (S.ammo > 0) {
     S.ammo--;
     const bx = p.x + 10 + p.face * 14, by = p.y + 15, f = p.face, b = S.bullets;
@@ -41,9 +47,16 @@ export function updateSlash() {
 export function updateBullets(dt) {
   for (const bl of S.bullets) {
     if (bl.k === 3) bl.vy += G * .8 * dt; // les bombes tombent
+    if (bl.k === 4) bl.vy += G * .9 * dt; // boules de feu : tombent et rebondissent
+    const py = bl.y;
     bl.x += bl.vx * dt; bl.y += bl.vy * dt; bl.life -= dt;
-    const box = { x: bl.x - 6, y: bl.y - 4, w: 12, h: 8 }, col = WPN[bl.k].col;
+    const box = bl.k === 4 ? { x: bl.x - 8, y: bl.y - 8, w: 16, h: 16 } : { x: bl.x - 6, y: bl.y - 4, w: 12, h: 8 };
+    const col = bl.k === 4 ? '#ff7a1a' : WPN[bl.k].col;
     if (solid(Math.floor(bl.x / T), Math.floor(bl.y / T))) {
+      // boule de feu qui retombe sur le sol : elle rebondit (4 fois au plus)
+      if (bl.k === 4 && bl.vy > 0 && !solid(Math.floor(bl.x / T), Math.floor(py / T)) && bl.n < 4) {
+        bl.y = Math.floor(bl.y / T) * T - 1; bl.vy = -320; bl.n++; continue;
+      }
       if (bl.k === 3) explode(bl.x, bl.y); else burst(bl.x, bl.y, col, 4, 80);
       bl.life = 0; continue;
     }

@@ -1,5 +1,5 @@
 // Boucle de mise à jour d'une image : effets, joueur, tirs, bonus, ennemis, fin de niveau.
-import { T, ROWS, G, WPN } from './config.js';
+import { T, ROWS, G, WPN, MUSH_TIME } from './config.js';
 import { S, alive } from './state.js';
 import { use } from './input.js';
 import { hit } from './utils.js';
@@ -139,7 +139,13 @@ function updateCoins(dt) {
 
 function moveItems(dt) {
   S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
-  for (const it of S.items) { it.t += dt; it.vy += G * dt; move(it, dt); if (it.on) it.vx *= .9; }
+  for (const it of S.items) {
+    it.t += dt; it.vy += G * dt;
+    if (it.type === 'mush') { // le champi glisse et fait demi-tour contre les murs
+      if (it.on) it.vx = it.dir * 95;
+      if (move(it, dt).wall) it.dir = -it.dir;
+    } else { move(it, dt); if (it.on) it.vx *= .9; }
+  }
 }
 
 // Bonus ramassés par le joueur courant : munitions de son arme, vie ou points
@@ -152,6 +158,10 @@ function pickItems() {
         const w = WPN[S.wpn];
         S.ammo = Math.min(w.max, S.ammo + w.refill);
         say(it.x + 10, it.y, '+' + w.refill + ' ' + t('weapons')[S.wpn][0].toUpperCase(), w.col); JINGLES.power();
+      } else if (it.type === 'mush') { // champi cosmique : invincible, plus grand, boules de feu à volonté
+        p.big = MUSH_TIME; p.inv = 0;
+        say(it.x + 10, it.y - 10, t('mush'), '#b07cff'); JINGLES.power(); S.shake = .15;
+        burst(p.x + 10, p.y + 15, '#b07cff', 24, 220); burst(p.x + 10, p.y + 15, '#5cf2c8', 14, 160);
       } else if (it.type === 'life') {
         S.lives = Math.min(9, S.lives + 1); say(it.x + 10, it.y, t('life'), '#ff6b8a'); JINGLES.life();
       } else {

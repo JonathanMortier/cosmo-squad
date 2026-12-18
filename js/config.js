@@ -4,8 +4,10 @@ export const T = 32;      // taille d'une case en pixels
 export const ROWS = 14;   // nombre de lignes d'un niveau
 export const STEP = 1 / 120; // pas de temps fixe de la simulation
 
-// Cases solides : sol, roche, plateforme, bloc « ? », bloc vide, caisse turquoise
-export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!']);
+// Cases solides : sol, roche, plateforme, bloc « ? », bloc vide, caisse turquoise,
+// bloc « ? » qui cache un champi cosmique (même aspect qu'un bloc « ? »)
+export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!', 'M']);
+export const MUSH_TIME = 15; // durée du champi cosmique (secondes)
 
 export const G = 1150;    // gravité
 export const ACC = 1500;  // accélération au sol
@@ -58,7 +60,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB }; // manette, coop à 2, jeu sur 2 téléphones
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: LAB }; // manette, coop à 2, jeu sur 2 téléphones, champi cosmique
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
 const PREFIX = BETA ? 'cosmo-squad-beta-' : 'cosmo-squad-';
