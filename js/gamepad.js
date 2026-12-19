@@ -115,8 +115,8 @@ export function pollGamepad() {
   const dir = arrow(a, now);
   if (sel) {
     // grilles de héros / d'armes : déplacer le focus, A pour choisir
-    const grid = S.state === 'select' ? $('heroes') : !$('shop').hidden ? $('shop') : $('weapons');
-    if (!grid.contains(document.activeElement)) grid.children[S.state === 'select' ? S.hero : S.wpn].focus({ preventScroll: true });
+    const grid = ['heroes', 'shop', 'perks', 'weapons'].map($).find(g => !g.hidden) || $('weapons');
+    if (!grid.contains(document.activeElement)) (grid.children[grid.id === 'heroes' ? S.hero : grid.id === 'perks' ? 0 : S.wpn] || grid.children[0]).focus({ preventScroll: true });
     if (dir) key(dir, document.activeElement);
     if (edge('ok')) document.activeElement.click();
   } else if (form) {

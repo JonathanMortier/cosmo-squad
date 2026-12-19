@@ -31,7 +31,7 @@ function best(g, cols, v) {
 
 export function fitSel() {
   if (!FEATURES.ux || sel.hidden) return;
-  const g = [...sel.querySelectorAll('#heroes,#weapons,#shop')].find(e => !e.hidden);
+  const g = [...sel.querySelectorAll('#heroes,#weapons,#shop,#perks')].find(e => !e.hidden);
   if (!g) return;
   sel.classList.add('fit'); sel.classList.remove('nodesc');
   const cards = [...g.children].filter(b => !b.hidden && b.id !== 'shopBack' && b.id !== 'shopGo').length;

@@ -1,6 +1,6 @@
 // Boucle de mise à jour d'une image : effets, joueur, tirs, bonus, ennemis, fin de niveau.
 import { T, ROWS, G, WPN, MUSH_TIME, modeOf } from './config.js';
-import { S, alive } from './state.js';
+import { S, alive, ammoMul } from './state.js';
 import { use } from './input.js';
 import { hit } from './utils.js';
 import { move, burst, say } from './physics.js';
@@ -12,9 +12,10 @@ import { updateBullets } from './weapons.js';
 import { updateEnemies, updateBoss, updatePlasma, foeContact, bossContact, plasmaContact } from './enemies.js';
 import { showWin } from './ui/screens.js';
 import { t } from './i18n.js';
+import { checkLevelUp, pickArt } from './rpg.js';
 
 export function update(dt) {
-  if (S.state === 'pause') return; // tout est figé
+  if (S.state === 'pause' || S.state === 'perk') return; // tout est figé (pause, écran d'amélioration)
   S.t += dt;
   S.shake = Math.max(0, S.shake - dt);
   if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;
@@ -33,6 +34,7 @@ export function update(dt) {
   updateBullets(dt);
   moveItems(dt);
   each(() => { updateCoins(dt); pickItems(); });
+  checkLevelUp(); // RPG : nouveau Lv → écran d'amélioration
   S.items = S.items.filter(it => it.t < 10);
   updateEnemies(dt);
   if (S.boss) updateBoss(dt);
@@ -147,7 +149,8 @@ function updateCoins(dt) {
 function moveItems(dt) {
   S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
   for (const it of S.items) {
-    it.t += dt; it.vy += G * dt;
+    if (it.type !== 'art') it.t += dt; // un artefact ne disparaît pas
+    it.vy += G * dt;
     if (it.type === 'mush') { // le champi glisse et fait demi-tour contre les murs
       if (it.on) it.vx = it.dir * 95;
       if (move(it, dt).wall) it.dir = -it.dir;
@@ -163,13 +166,15 @@ function pickItems() {
       it.t = 99;
       if (it.type === 'gun') {
         const w = WPN[S.wpn];
-        const add = Math.max(1, Math.round(w.refill * modeOf(S.mode).ammo)); // recharge plus petite en Difficile
-        S.ammo = Math.min(w.max, S.ammo + add);
+        const add = Math.max(1, Math.round(w.refill * modeOf(S.mode).ammo * ammoMul())); // recharge plus petite en Difficile
+        S.ammo = Math.min(Math.round(w.max * ammoMul()), S.ammo + add);
         say(it.x + 10, it.y, '+' + add + ' ' + t('weapons')[S.wpn][0].toUpperCase(), w.col); JINGLES.power();
       } else if (it.type === 'mush') { // champi cosmique : invincible, plus grand, boules de feu à volonté
         p.big = MUSH_TIME; p.inv = 0;
         say(it.x + 10, it.y - 10, t('mush'), '#b07cff'); JINGLES.power(); S.shake = .15;
         burst(p.x + 10, p.y + 15, '#b07cff', 24, 220); burst(p.x + 10, p.y + 15, '#5cf2c8', 14, 160);
+      } else if (it.type === 'art') { // RPG : artefact
+        pickArt(it.art);
       } else if (it.type === 'life') {
         S.lives = Math.min(9, S.lives + 1); say(it.x + 10, it.y, t('life'), '#ff6b8a'); JINGLES.life();
       } else {

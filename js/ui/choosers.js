@@ -1,5 +1,5 @@
 // Écrans de choix : héros (avant le 1er niveau ou sur demande) et arme (avant chaque niveau).
-import { HEROES, WPN, KEYS } from '../config.js';
+import { HEROES, WPN, KEYS, FEATURES } from '../config.js';
 import { S, setHero } from '../state.js';
 import { $, save } from '../utils.js';
 import { snd, music } from '../audio.js';
@@ -9,12 +9,12 @@ import { t, onLang } from '../i18n.js';
 import { fitSel } from './fit.js';
 
 const sel = $('sel'), heroesEl = $('heroes'), weaponsEl = $('weapons'), selT = $('selT');
-let selOpenAt = 0, afterSelect = null, afterWeapon = null;
+let selOpenAt = 0, afterSelect = null, afterWeapon = null, backFn = null;
 
 function openGrid(grid, title, idx) {
   sel.hidden = false; $('msg').hidden = true; showQR(false); sel.scrollTop = 0; selT.textContent = title;
   heroesEl.hidden = grid !== heroesEl; $('shop').hidden = $('wallet').hidden = true;
-  weaponsEl.hidden = grid !== weaponsEl;
+  weaponsEl.hidden = grid !== weaponsEl; $('perks').hidden = $('lvHero').hidden = true;
   [...grid.children].forEach((b, i) => b.classList.toggle('last', i === idx)); // dernier choix mis en avant
   grid.children[idx].focus({ preventScroll: true });
   fitSel();
@@ -26,14 +26,21 @@ function openGrid(grid, title, idx) {
 let title = () => '';
 const pre = who => who ? t('player', who) : '';
 export function showSelect(fn, who = 0) {
-  afterSelect = fn; S.state = 'select';
+  afterSelect = fn; S.state = 'select'; backFn = null; $('selBack').hidden = true;
   title = () => pre(who) + t('chooseHero');
   openGrid(heroesEl, title(), S.hero);
 }
-export function showWeapons(n, fn, who = 0) {
+// prev (bêta) : écran précédent, pour le bouton Retour (par exemple le choix du héros)
+export function showWeapons(n, fn, who = 0, prev = null) {
   afterWeapon = fn; S.state = 'wselect';
+  backFn = FEATURES.ux ? prev : null; $('selBack').hidden = !backFn;
   title = () => t('level', n) + ' · ' + pre(who) + t('chooseWeapon');
   openGrid(weaponsEl, title(), S.wpn);
+}
+function goBack() {
+  if (!backFn || performance.now() - selOpenAt < 400) return;
+  const fn = backFn; backFn = null; $('selBack').hidden = true;
+  snd(440, .15, 'triangle', 880); sel.hidden = true; fn();
 }
 
 // Change la langue des cartes et du titre
@@ -57,7 +64,7 @@ function card(grid, i, name, kind, desc, draw, pick) {
   b.addEventListener('click', e => {
     // ignore l'Espace relâché juste après l'ouverture (appui venu de l'écran précédent)
     if (e.detail === 0 && performance.now() - selOpenAt < 400) return;
-    snd(440, .15, 'triangle', 880); sel.hidden = true; pick();
+    snd(440, .15, 'triangle', 880); sel.hidden = true; backFn = null; $('selBack').hidden = true; pick();
   });
 }
 
@@ -76,6 +83,14 @@ export function initChoosers() {
     () => { if (S.wpn !== i) S.ammo = 0; S.wpn = i; save(S.cur ? KEYS.weapon2 : KEYS.weapon, i); afterWeapon && afterWeapon(); }));
 
   relabel(); onLang(relabel);
+
+  // bouton Retour du choix de l'arme (bêta) : Échap ou Retour arrière au clavier
+  const bk = $('selBack'), bkLabel = () => { bk.querySelector('b').textContent = '← ' + t('back'); bk.querySelector('kbd').textContent = t('escKey'); };
+  bkLabel(); onLang(bkLabel);
+  bk.addEventListener('click', e => { if (e.detail === 0) selOpenAt = 0; goBack(); });
+  addEventListener('keydown', e => {
+    if (backFn && !sel.hidden && !weaponsEl.hidden && (e.code === 'Escape' || e.code === 'Backspace')) { e.preventDefault(); selOpenAt = 0; goBack(); }
+  });
 
   // flèches pour se déplacer dans la grille
   for (const g of [heroesEl, weaponsEl]) g.addEventListener('keydown', e => {

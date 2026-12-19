@@ -8,6 +8,7 @@ import { hurt } from './combat.js';
 import { fire, updateSlash } from './weapons.js';
 import { carry, land } from './lifts.js';
 import { lowGrav, decorPlayer, stepOn } from './decor.js';
+import { maybeArt } from './rpg.js';
 
 // Crée le joueur au départ du niveau, ou au point de sauvegarde s'il est atteint.
 export function newPlayer() {
@@ -91,6 +92,7 @@ function bumpBlock([hx, hy]) {
     grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']);
     S.items.push({ x: hx * T + 6, y: hy * T - 22, w: 20, h: 20, vx: 0, vy: -300, t: 0, type: 'gun', on: false });
     snd(700, .15, 'square', 1100, .06); burst(hx * T + 16, hy * T, '#5cf2c8', 10, 140);
+    maybeArt(hx * T + 6, hy * T - 24); // RPG : parfois un artefact
   } else if (grid[hy] && grid[hy][hx] === 'M') { // le champi cosmique sort du bloc
     grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']);
     S.items.push({ x: hx * T + 6, y: hy * T - 22, w: 20, h: 20, vx: 0, vy: -260, t: 0, type: 'mush', on: false, dir: S.p.face || 1 });
@@ -98,5 +100,6 @@ function bumpBlock([hx, hy]) {
   } else if (grid[hy] && grid[hy][hx] === '?') {
     grid[hy][hx] = 'B'; S.mods.push([hx, hy, 'B']); S.coinN++; S.score += 100;
     say(hx * T + 16, hy * T - 8, '+100', '#ffd34d'); snd(990, .12, 'square', 1320, .06); burst(hx * T + 16, hy * T, '#ffd34d', 10, 140);
+    maybeArt(hx * T + 6, hy * T - 24);
   }
 }

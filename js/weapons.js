@@ -8,7 +8,12 @@ import { snd } from './audio.js';
 import { damageFoe, hitBoss, explode } from './combat.js';
 
 export function fire() {
-  const p = S.p;
+  const p = S.p, n0 = S.bullets.length;
+  shoot(p);
+  for (let i = n0; i < S.bullets.length; i++) S.bullets[i].o = S.cur; // tireur (XP du RPG)
+}
+
+function shoot(p) {
   if (p.big > 0) { // champi cosmique : boules de feu à volonté (les munitions ne bougent pas)
     p.cd = .2;
     S.bullets.push({ k: 4, x: p.x + 10 + p.face * 16, y: p.y + 12, vx: p.face * 430, vy: 60, life: 2.4, n: 0 });
@@ -46,6 +51,7 @@ export function updateSlash() {
 
 export function updateBullets(dt) {
   for (const bl of S.bullets) {
+    S.by = bl.o; // les sbires touchés par cette balle comptent pour son tireur
     if (bl.k === 3) bl.vy += G * .8 * dt; // les bombes tombent
     if (bl.k === 4) bl.vy += G * .9 * dt; // boules de feu : tombent et rebondissent
     const py = bl.y;
@@ -72,5 +78,6 @@ export function updateBullets(dt) {
     if (touched) { bl.life = 0; if (bl.k === 3) explode(bl.x, bl.y); }
     else if (bl.k === 3 && bl.life <= 0) explode(bl.x, bl.y);
   }
+  S.by = null;
   S.bullets = S.bullets.filter(b => b.life > 0);
 }

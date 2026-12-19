@@ -1,5 +1,5 @@
 // Dessin du niveau : décor, cases, pièces, personnages, tirs et particules.
-import { T, ROWS, WPN, PCOL } from '../config.js';
+import { T, ROWS, WPN, PCOL, ARTS } from '../config.js';
 import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { solid } from '../level.js';
@@ -189,6 +189,9 @@ function drawItem(it){
   ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fill();
   if(it.type==='mush'){ctx.save();ctx.translate(x,y+2);drawMushroom(ctx,1.3);ctx.restore()}
   else if(it.type==='gun'){ctx.save();ctx.translate(x,y);drawWeapon(ctx,S.wpn);ctx.restore()}
+  else if(it.type==='art'){ // RPG : artefact dans une bulle qui brille
+    const a=ARTS.find(q=>q.id===it.art);ctx.fillStyle='#5cf2c855';ctx.beginPath();ctx.arc(x,y,13+Math.sin(S.t*6)*2,0,7);ctx.fill();
+    ctx.font='18px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a?a.ic:'?',x,y+1)}
   else if(it.type==='life'){ctx.fillStyle='#ff6b8a';ctx.beginPath();ctx.moveTo(x,y+9);ctx.bezierCurveTo(x-14,y-1,x-7,y-12,x,y-4);ctx.bezierCurveTo(x+7,y-12,x+14,y-1,x,y+9);ctx.fill()}
   else{ctx.fillStyle='#ffd34d';ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rad=i%2?5:11;ctx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}ctx.fill()}
 }

@@ -2,7 +2,7 @@
 // Chaque joueur garde ses armes achetées et leurs munitions (une réserve par arme) jusqu'au game over.
 // Les pièces sont communes en coop.
 import { WPN, KEYS, modeOf } from '../config.js';
-import { S } from '../state.js';
+import { S, ammoMul } from '../state.js';
 import { $, save } from '../utils.js';
 import { snd, music } from '../audio.js';
 import { drawWeapon } from '../render/sprites.js';
@@ -17,6 +17,7 @@ let after = null, back = null, label = () => '', openAt = 0;
 export const owned = () => S.pl.owned || (S.pl.owned = new Set([S.wpn]));
 // Taille d'une recharge (plus petite en Difficile, comme les bonus d'arme)
 const pack = i => Math.max(1, Math.round(WPN[i].refill * modeOf(S.mode).ammo));
+const maxA = () => Math.round(WPN[S.wpn].max * ammoMul()); // maximum (plus grand avec l'amélioration Munitions du RPG)
 const unit = i => t('weapons')[i][1].replace(/^\d+\s*/, '');
 
 // Prend l'arme i : on range les munitions de l'arme actuelle, on reprend celles de l'arme i
@@ -35,7 +36,7 @@ export function showShop(n, fn, who = 0, prev = null) {
   after = fn; back = prev; S.state = 'wselect';
   label = () => t('level', n) + ' · ' + (who ? t('player', who) : '') + t('shop');
   sel.hidden = false; $('msg').hidden = true; showQR(false); sel.scrollTop = 0;
-  $('heroes').hidden = $('weapons').hidden = true; shopEl.hidden = $('wallet').hidden = false;
+  $('heroes').hidden = $('weapons').hidden = $('perks').hidden = $('lvHero').hidden = $('selBack').hidden = true; shopEl.hidden = $('wallet').hidden = false;
   $('shopBack').hidden = !back;
   paint();
   shopEl.children[S.wpn].focus({ preventScroll: true });
@@ -61,8 +62,8 @@ function pickWeapon(i, b) {
 
 function buyAmmo(b) {
   const w = WPN[S.wpn];
-  if (S.ammo >= w.max || S.coinN < w.pack) return nope(b);
-  S.coinN -= w.pack; S.ammo = Math.min(w.max, S.ammo + pack(S.wpn));
+  if (S.ammo >= maxA() || S.coinN < w.pack) return nope(b);
+  S.coinN -= w.pack; S.ammo = Math.min(maxA(), S.ammo + pack(S.wpn));
   snd(880, .1, 'square', 1200, .05);
   paint();
 }
@@ -81,10 +82,10 @@ function paint() {
     b.classList.toggle('last', cur);
     b.classList.toggle('no', !own && S.coinN < w.price);
   });
-  const a = kids[WPN.length], w = WPN[S.wpn], full = S.ammo >= w.max;
+  const a = kids[WPN.length], w = WPN[S.wpn], full = S.ammo >= maxA();
   a.querySelector('b').textContent = t('ammo');
   a.querySelector('i').textContent = full ? t('full') : '+' + pack(S.wpn) + ' ' + unit(S.wpn) + ' · ' + t('price', w.pack);
-  a.querySelector('span').textContent = t('ammoFor', t('weapons')[S.wpn][0]) + ' (' + S.ammo + ' / ' + w.max + ' ' + unit(S.wpn) + ')';
+  a.querySelector('span').textContent = t('ammoFor', t('weapons')[S.wpn][0]) + ' (' + S.ammo + ' / ' + maxA() + ' ' + unit(S.wpn) + ')';
   a.classList.toggle('no', full || S.coinN < w.pack);
   const ac = a.querySelector('canvas').getContext('2d');
   ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, 128, 144); drawAmmo(ac, S.wpn);

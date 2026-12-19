@@ -33,6 +33,7 @@ La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou e
 
 - **Pause** : touche P ou Échap, Start à la manette, ou le bouton ⏸ sous le score sur téléphone. Le jeu se met aussi en pause tout seul quand on quitte l'appli (appel, autre appli, écran verrouillé). Le menu pause propose « Reprendre » (Entrée) et « Quitter la partie » (Q), et donne accès à la langue, au son et au plein écran. Pas de pause sur 2 téléphones, pour ne pas bloquer l'autre joueur.
 - **Menus sur téléphone** : les boutons de jeu ne s'affichent que pendant un niveau. L'écran titre est plus compact, pour que « Jouer » reste visible même sur un petit iPhone ou en paysage. En paysage, la barre du haut se cache pendant le jeu.
+- **Retour au choix de l'arme** : le bouton « ← Retour » (ou Échap) ramène au choix du héros.
 - **Écrans de choix sans défilement** : le choix du héros, de l'arme et la boutique s'adaptent à l'écran (portrait, paysage, ordinateur) : le jeu choisit le nombre de colonnes, place l'image à côté ou au-dessus du texte et réduit un peu les cartes si besoin, pour que tout tienne sans faire défiler (`js/ui/fit.js`).
 - **Confort sur téléphone** : boutons langue, son, plein écran et difficulté d'au moins 44 px ; en portrait, en-tête sur une ligne et zone de jeu agrandie (environ 70 % de l'écran, personnages plus grands) ; barre d'infos agrandie pour rester lisible ; un « 0 » rouge sur le bouton Tir quand il n'y a plus de munitions.
 - **Fin de niveau** : les pièces et le score du niveau défilent, puis 1 à 3 étoiles selon le temps (3 étoiles en moins de 2 fois le temps de traversée du niveau sans s'arrêter, 2 en moins de 3,5 fois ; pour un boss : 45 s et 90 s).
@@ -154,6 +155,25 @@ De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de 
 
 Plus on avance, plus il y en a.
 
+## RPG : Lv du héros, améliorations et artefacts (bêta)
+
+- **XP** : chaque sbire battu rapporte de l'XP au joueur qui l'a battu (10 à 15, +5 pour un sbire blindé ou coriace). Battre un boss en donne à toute l'équipe. La jauge violette sous « Lv » dans la barre d'infos montre la progression.
+- **Lv** : il faut 40 XP pour passer au Lv 2, puis 25 de plus à chaque Lv. À chaque Lv, le jeu se fige et montre le héros avec 3 améliorations tirées au hasard (touches 1 à 3, flèches ou doigt) :
+
+| Amélioration | Effet | Max |
+|---|---|---|
+| Plus rapide | +8 % de vitesse | 5 |
+| Saut plus haut | +6 % de hauteur | 4 |
+| Une vie de plus | +1 vie tout de suite | — |
+| Plus de munitions | +30 % au départ, dans les recharges et au maximum | 3 |
+| Coups plus forts | +1 dégât à chaque coup sur les boss | 3 |
+| Protection | +0,75 s d'invincibilité après un coup | 2 |
+| Chance | plus de bonus lâchés et plus d'artefacts dans les boîtes | 3 |
+
+- **Artefacts** : une boîte (caisse turquoise ou bloc ?) contient parfois un artefact (20 %, plus avec la Chance). Le héros en porte 2 au plus ; s'il en trouve un 3e, il choisit lequel remplacer, ou le laisse. Ils donnent le pouvoir d'un autre héros : 🛡️ Bouclier, 🥾 Bottes de saut, 🗡️ Épée, 🪶 Plume cosmique (double saut), ☂️ Parapluie (vol plané), 🚀 Réacteur (dash), 🧲 Aimant. Un héros ne trouve jamais un artefact qu'il porte déjà, ni son propre pouvoir.
+- Lv, améliorations et artefacts se gardent toute la partie (même en changeant de héros) et repartent de zéro à la partie suivante. En coop, chaque joueur a les siens. Pas de RPG sur 2 téléphones.
+- Code : `js/rpg.js` (XP, écrans, artefacts), `heroStats()` dans `js/state.js` (caractéristiques du héros avec améliorations et artefacts), `PERKS` et `ARTS` dans `js/config.js`.
+
 ## Champi cosmique
 
 Dans chaque niveau (sauf les boss), un des blocs **?** cache un champi cosmique. Frappe le bloc par-dessous : le champi sort et glisse. Si tu l'attrapes, pendant 15 secondes :
@@ -204,7 +224,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique, le plein écran, la pause et les menus adaptés au téléphone (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique, le plein écran, la pause, les menus adaptés au téléphone et le RPG (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code

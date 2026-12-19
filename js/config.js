@@ -10,6 +10,32 @@ export const STEP = 1 / 120; // pas de temps fixe de la simulation
 export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!', 'M', 'C', 'c']);
 export const MUSH_TIME = 15; // durée du champi cosmique (secondes)
 
+// RPG (bêta) : le héros gagne de l'XP en battant les sbires et monte de niveau (Lv).
+// XP pour passer du Lv n au Lv n+1
+export const xpNeed = lv => 40 + 25 * (lv - 1);
+// Améliorations proposées à chaque Lv (3 au hasard parmi celles qui ne sont pas au maximum)
+export const PERKS = [
+  { id: 'speed', ic: '👟', max: 5 },  // +8 % de vitesse
+  { id: 'jump',  ic: '⬆️', max: 4 },  // +6 % de hauteur de saut
+  { id: 'heart', ic: '❤️', max: 99 }, // +1 vie tout de suite
+  { id: 'ammo',  ic: '🔋', max: 3 },  // +30 % de munitions (départ, recharges, maximum)
+  { id: 'power', ic: '💥', max: 3 },  // +1 dégât sur les boss
+  { id: 'guard', ic: '✨', max: 2 },  // +0,75 s d'invincibilité après un coup
+  { id: 'luck',  ic: '🍀', max: 3 }   // plus de bonus lâchés et d'artefacts dans les boîtes
+];
+// Artefacts : trouvés dans les boîtes (caisses turquoise et blocs ?), 2 au plus sur le héros.
+// fl : pouvoir de héros donné par l'artefact (le même que celui du héros qui l'a déjà)
+export const ARTS = [
+  { id: 'shield', ic: '🛡️', fl: 'shield' }, // bouclier qui encaisse un coup (recharge 8 s)
+  { id: 'boots',  ic: '🥾', fl: 'boots' },  // saute beaucoup plus haut
+  { id: 'sword',  ic: '🗡️', fl: 'sword' },  // épée quand il n'y a plus de munitions
+  { id: 'feather',ic: '🪶', fl: 'air' },    // double saut
+  { id: 'umbrella',ic: '☂️', fl: 'glide' }, // vol plané
+  { id: 'jet',    ic: '🚀', fl: 'dash' },   // dash en l'air
+  { id: 'magnet', ic: '🧲', fl: 'magnet' }  // aimant à pièces, bonus plus fréquents
+];
+export const ART_CHANCE = .2; // chance qu'une boîte contienne un artefact (plus avec la Chance)
+
 export const G = 1150;    // gravité
 export const ACC = 1500;  // accélération au sol
 export const FRIC = 1700; // freinage
@@ -62,7 +88,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB, bosses: LAB, decor: LAB, shop: LAB, fs: LAB, ux: LAB, pause: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles, boss variés, nouveaux décors, boutique, plein écran, menus mobiles et commandes tactiles revus, pause (bêta) ; champi cosmique, modes de difficulté (partout)
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB, bosses: LAB, decor: LAB, shop: LAB, fs: LAB, ux: LAB, pause: LAB, rpg: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles, boss variés, nouveaux décors, boutique, plein écran, menus mobiles et commandes tactiles revus, pause (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),

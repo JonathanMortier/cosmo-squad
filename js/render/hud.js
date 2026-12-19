@@ -1,5 +1,6 @@
 // Barre d'infos en jeu : pièces, vies, bouclier, munitions, score, niveau, vie du boss, bannière.
-import { WPN, PCOL, FEATURES } from '../config.js';
+import { WPN, PCOL, FEATURES, ARTS, xpNeed } from '../config.js';
+import { rpgOn } from '../rpg.js';
 import { S } from '../state.js';
 import { ctx, rr, cv } from './canvas.js';
 import { drawWeapon, drawMushroom } from './sprites.js';
@@ -15,10 +16,11 @@ export function hud(){
   const pd=14,mw=s=>ctx.measureText(s).width;
   // largeur de chaque élément (mesurée en bêta, fixe sinon) : on calcule la mise en page avant de dessiner
   const coinT='×'+String(S.coinN).padStart(2,'0'),lifeT='×'+S.lives;
-  const adv=(txt,icon,old)=>ux?icon+mw(txt)+16:old;
+  const adv=(txt,icon,old)=>ux?icon+mw(txt)+16:old,rpg=rpgOn();
   let w0=adv(coinT,20,78)+adv(lifeT,20,66);
   const pl=S.players.map((q,i)=>{let w=0;
     if(S.coop)w+=ux?mw(t('p')+(i+1))+8:34;
+    if(rpg)w+=mw(t('lvShort')+q.lv)+12+q.arts.length*22;
     if(q.H.shield&&q.p)w+=26;
     if(q.p&&q.p.big>0)w+=adv(String(Math.ceil(q.p.big)),24,54);
     else if(q.ammo>0)w+=adv(String(q.ammo),28,68);
@@ -45,6 +47,10 @@ export function hud(){
   // bouclier et munitions de chaque joueur (précédés de J1 / J2 en coop)
   S.players.forEach((q,i)=>{
     if(S.coop){ctx.fillStyle=q.out?'#ffffff55':PCOL[i];ctx.fillText(t('p')+(i+1),x,pd+3);x+=ux?mw(t('p')+(i+1))+8:34}
+    if(rpg){ // RPG : Lv du héros, avec sa jauge d'XP dessous
+      const lt=t('lvShort')+q.lv,lw=mw(lt);ctx.fillStyle='#b07cff';ctx.fillText(lt,x,pd);
+      ctx.fillStyle='#ffffff22';ctx.fillRect(x,pd+15,lw,3);ctx.fillStyle='#b07cff';ctx.fillRect(x,pd+15,lw*Math.min(1,q.xp/xpNeed(q.lv)),3);x+=lw+12;
+    }
     if(q.H.shield&&q.p){ctx.strokeStyle=q.p.shield?'#5cf2c8':'#5cf2c844';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+7,pd+9,7,0,7);ctx.stroke();x+=26}
     if(q.p&&q.p.big>0){ // champi cosmique : secondes restantes
       ctx.save();ctx.translate(x+9,pd+10);ctx.scale(.7,.7);drawMushroom(ctx);ctx.restore();
@@ -52,6 +58,11 @@ export function hud(){
     }
     else if(q.ammo>0){ctx.save();ctx.translate(x+8,pd+9);ctx.scale(.8,.8);drawWeapon(ctx,q.wpn);ctx.restore();ctx.fillStyle=WPN[q.wpn].col;ctx.fillText(String(q.ammo),x+28,pd+3);x+=adv(String(q.ammo),28,68)}
     else if(S.coop)x+=10;
+    if(rpg&&q.arts.length){ // artefacts portés
+      ctx.save();ctx.font='14px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textBaseline='middle';
+      for(const a of q.arts){ctx.fillText((ARTS.find(z=>z.id===a)||{}).ic||'',x,pd+9);x+=22}
+      ctx.restore();
+    }
   });
   if(narrow){
     const cx=L.one?xEnd+4:pd+4,cy=L.one?pd+3:pd+27;

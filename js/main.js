@@ -15,6 +15,7 @@ import { initChoosers } from './ui/choosers.js';
 import { initShop } from './ui/shop.js';
 import { initFullscreen } from './ui/fullscreen.js';
 import { initFit } from './ui/fit.js';
+import { initRpg } from './rpg.js';
 import { initScores } from './ui/scores.js';
 import { initScreens, showTitle, startLevel, joinMenu } from './ui/screens.js';
 
@@ -65,7 +66,7 @@ initInput(); if (FEATURES.pad) initGamepad();
 initCanvas();
 if (FEATURES.ux) document.body.classList.add('ux');
 if (FEATURES.pause) document.body.classList.add('pz');
-initChoosers(); initShop(); initFit(); if (FEATURES.fs) initFullscreen();
+initChoosers(); initShop(); initFit(); initRpg(); if (FEATURES.fs) initFullscreen();
 initScores();
 initScreens();
 

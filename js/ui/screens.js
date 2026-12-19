@@ -41,7 +41,7 @@ function nextLevel(n, pickHero) {
     if (k === 'hero') return showSelect(next, who(i));
     // boutique (bêta) : après le 1er niveau, on achète armes et munitions avec ses pièces
     if (FEATURES.shop && n > 1) return showShop(n, next, who(i), prev);
-    showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i));
+    showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i), prev);
   };
   const steps = [];
   if (pickHero) S.players.forEach((q, i) => steps.push(step(i, 'hero')));
@@ -282,7 +282,7 @@ function setMode(m) {
 onLang(paintModes);
 
 // Musique du niveau en cours
-function levelMusic() { music(S.level % 5 === 0 ? 'boss' : 'w' + (Math.floor((S.level - 1) / 5) % 5)); }
+export function levelMusic() { music(S.level % 5 === 0 ? 'boss' : 'w' + (Math.floor((S.level - 1) / 5) % 5)); }
 
 // ---------- Pause (bêta) ----------
 // Bouton ⏸, touche P ou Échap, Start à la manette, et automatiquement quand on quitte l'appli.

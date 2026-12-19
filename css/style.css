@@ -248,3 +248,22 @@ body.ux #fire.off::before{content:'0';position:absolute;top:-6px;right:-6px;min-
 #stars span:nth-child(2){font-size:54px;margin-top:-6px}
 @keyframes starIn{to{transform:none;opacity:1}}
 @media (max-height:420px){#stars{font-size:32px;margin-bottom:4px}#stars span:nth-child(2){font-size:40px}}
+
+/* RPG (bêta) : écran d'amélioration ou d'artefact (portrait du héros, Lv, XP, artefacts) */
+#perks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:820px;margin:auto}
+#lvHero{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 10px;max-width:640px;text-align:left;color:#d6d0ff;font:13px/1.35 Rubik,sans-serif}
+#lvHero[hidden]{display:none}
+#lvHero canvas{width:56px;height:63px;flex:none}
+#lvHero>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lvName{font:400 16px Bungee,sans-serif;color:#fff}
+#lvBar{width:min(260px,60vw);height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}
+#lvBar i{display:block;height:100%;background:linear-gradient(90deg,#8f7cff,#b07cff);border-radius:4px}
+#sel.fit #lvHero{flex:none;margin-bottom:calc(10px*var(--k))}
+#sel.fit #lvHero canvas{grid-row:auto;width:calc(56px*var(--k));height:calc(63px*var(--k))}
+#perks button canvas{image-rendering:auto}
+/* Bouton Retour du choix de l'arme */
+#sel #selBack{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px auto 0;min-height:48px;min-width:180px;padding:8px 18px;text-align:center}
+#sel #selBack[hidden]{display:none}
+#sel #selBack .hint{position:static;margin:0}
+#sel.fit #selBack{flex:none;min-height:calc(48px*var(--k));margin-top:calc(10px*var(--k))}
+#sel #selBack b{white-space:nowrap}
