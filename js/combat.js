@@ -1,5 +1,5 @@
 // Dégâts : joueur touché, sbires et boss blessés, explosions, bonus lâchés.
-import { FOES, modeOf } from './config.js';
+import { FOES, FEATURES, modeOf } from './config.js';
 import { S, startAmmo, alive } from './state.js';
 import { burst, say } from './physics.js';
 import { snd, boom, music, JINGLES } from './audio.js';
@@ -36,9 +36,18 @@ export function hurt(fall) {
 function dropFrom(x, y) {
   const base = Math.max(.22, .35 - Math.max(0, S.level - 10) * .006); // plus rares au fil des niveaux
   if (Math.random() > (S.H.magnet ? base * 2 : base) * (1 + .25 * (ups().luck || 0))) return; // RPG : Chance
-  // armes plus rares en Difficile : une partie des bonus d'arme deviennent des points
-  const r = Math.random(), pg = .45 * modeOf(S.mode).guns, type = r < pg ? 'gun' : r < .78 ? 'pts' : 'life';
+  const { gun, life } = dropOdds(S.level, S.mode);
+  const r = Math.random(), type = r < gun ? 'gun' : r < 1 - life ? 'pts' : 'life';
   S.items.push({ x: x - 10, y: y - 14, w: 20, h: 20, vx: (Math.random() - .5) * 80, vy: -340, t: 0, type, on: false });
+}
+
+// Part de chaque bonus quand un sbire en lâche un. Armes plus rares en Difficile.
+// Bêta : vies et armes de plus en plus rares au fil des niveaux ; ce qu'elles perdent devient des points.
+//   vie : 22 % au niveau 1 → 15 % au 10 → 8 % au 20 → 5,5 % au minimum (dès le 23)
+//   arme : 45 % au niveau 1 → 33 % au 10 → 19 % au 20 → 13,5 % au minimum (dès le 25), × le mode
+export function dropOdds(n, mode = 'normal') {
+  const g = FEATURES.drops ? Math.max(.3, 1 - (n - 1) * .03) : 1, l = FEATURES.drops ? Math.max(.25, 1 - (n - 1) * .035) : 1;
+  return { gun: .45 * modeOf(mode).guns * g, life: .22 * l };
 }
 
 function killFoe(e) {

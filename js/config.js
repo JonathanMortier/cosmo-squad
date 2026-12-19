@@ -88,7 +88,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB, bosses: LAB, decor: LAB, shop: LAB, fs: LAB, ux: LAB, pause: LAB, rpg: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles, boss variés, nouveaux décors, boutique, plein écran, menus mobiles et commandes tactiles revus, pause (bêta) ; champi cosmique, modes de difficulté (partout)
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB, bosses: LAB, decor: LAB, shop: LAB, fs: LAB, ux: LAB, pause: LAB, rpg: LAB, drops: LAB }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles, boss variés, nouveaux décors, boutique, plein écran, menus mobiles et commandes tactiles revus, pause (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),
