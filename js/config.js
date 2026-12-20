@@ -5,9 +5,36 @@ export const ROWS = 14;   // nombre de lignes d'un niveau
 export const STEP = 1 / 120; // pas de temps fixe de la simulation
 
 // Cases solides : sol, roche, plateforme, bloc « ? », bloc vide, caisse turquoise,
-// bloc « ? » qui cache un champi cosmique (même aspect qu'un bloc « ? »)
-export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!', 'M']);
+// bloc « ? » qui cache un champi cosmique (même aspect qu'un bloc « ? »),
+// plateforme friable (« C », et « c » quand elle tremble avant de tomber)
+export const SOLID = new Set(['#', 'R', '=', '?', 'B', '!', 'M', 'C', 'c']);
 export const MUSH_TIME = 15; // durée du champi cosmique (secondes)
+
+// RPG (bêta) : le héros gagne de l'XP en battant les sbires et monte de niveau (Lv).
+// XP pour passer du Lv n au Lv n+1
+export const xpNeed = lv => 40 + 25 * (lv - 1);
+// Améliorations proposées à chaque Lv (3 au hasard parmi celles qui ne sont pas au maximum)
+export const PERKS = [
+  { id: 'speed', ic: '👟', max: 5 },  // +8 % de vitesse
+  { id: 'jump',  ic: '⬆️', max: 4 },  // +6 % de hauteur de saut
+  { id: 'heart', ic: '❤️', max: 99 }, // +1 vie tout de suite
+  { id: 'ammo',  ic: '🔋', max: 3 },  // +30 % de munitions (départ, recharges, maximum)
+  { id: 'power', ic: '💥', max: 3 },  // +1 dégât sur les boss
+  { id: 'guard', ic: '✨', max: 2 },  // +0,75 s d'invincibilité après un coup
+  { id: 'luck',  ic: '🍀', max: 3 }   // plus de bonus lâchés et d'artefacts dans les boîtes
+];
+// Artefacts : trouvés dans les boîtes (caisses turquoise et blocs ?), 2 au plus sur le héros.
+// fl : pouvoir de héros donné par l'artefact (le même que celui du héros qui l'a déjà)
+export const ARTS = [
+  { id: 'shield', ic: '🛡️', fl: 'shield' }, // bouclier qui encaisse un coup (recharge 8 s)
+  { id: 'boots',  ic: '🥾', fl: 'boots' },  // saute beaucoup plus haut
+  { id: 'sword',  ic: '🗡️', fl: 'sword' },  // épée quand il n'y a plus de munitions
+  { id: 'feather',ic: '🪶', fl: 'air' },    // double saut
+  { id: 'umbrella',ic: '☂️', fl: 'glide' }, // vol plané
+  { id: 'jet',    ic: '🚀', fl: 'dash' },   // dash en l'air
+  { id: 'magnet', ic: '🧲', fl: 'magnet' }  // aimant à pièces, bonus plus fréquents
+];
+export const ART_CHANCE = .2; // chance qu'une boîte contienne un artefact (plus avec la Chance)
 
 export const G = 1150;    // gravité
 export const ACC = 1500;  // accélération au sol
@@ -25,12 +52,13 @@ export const HEROES = [
   {n:'Octo', k:'Pieuvre', d:'Aimant à pièces, et les sbires lâchent 2 fois plus de bonus.', run:225, jump:630, magnet:1}
 ];
 
-// Armes choisies avant chaque niveau : munitions de départ, recharge par bonus, maximum.
+// Armes choisies avant chaque niveau : munitions de départ, recharge par bonus, maximum,
+// et dans la boutique (bêta) : prix de l'arme et d'une recharge, en pièces.
 export const WPN = [
-  {n:'Blaster', k:'15 tirs', d:'Tir rapide en ligne droite.', start:15, refill:15, max:40, col:'#5cf2c8'},
-  {n:'Triple', k:'8 salves', d:'3 tirs en éventail, parfait contre les groupes de sbires.', start:8, refill:8, max:24, col:'#ffd34d'},
-  {n:'Laser', k:'6 rayons', d:'Rayon qui traverse tout et fait double dégâts.', start:6, refill:6, max:18, col:'#ff6b9e'},
-  {n:'Bombes', k:'5 bombes', d:'Lancées en cloche, elles explosent et touchent tout autour.', start:5, refill:5, max:15, col:'#ff7a1a'}
+  {n:'Blaster', k:'15 tirs', d:'Tir rapide en ligne droite.', start:15, refill:15, max:40, col:'#5cf2c8', price:15, pack:8},
+  {n:'Triple', k:'8 salves', d:'3 tirs en éventail, parfait contre les groupes de sbires.', start:8, refill:8, max:24, col:'#ffd34d', price:25, pack:10},
+  {n:'Laser', k:'6 rayons', d:'Rayon qui transperce jusqu’à 2 ennemis et fait double dégâts.', start:6, refill:6, max:18, col:'#ff6b9e', price:40, pack:15},
+  {n:'Bombes', k:'5 bombes', d:'Lancées en cloche, elles explosent et touchent tout autour.', start:5, refill:5, max:15, col:'#ff7a1a', price:30, pack:12}
 ];
 
 // Types de sbires : nom (annoncé à la première rencontre), points, couleur des débris,
@@ -60,15 +88,17 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true }; // manette, coop à 2, jeu sur 2 téléphones (bêta) ; champi cosmique, modes de difficulté (partout)
+export const FEATURES = { pad: LAB, coop: LAB, net: LAB, mush: true, modes: true, lifts: LAB, bosses: LAB, decor: LAB, shop: LAB, fs: LAB, ux: LAB, pause: LAB, rpg: LAB, drops: true }; // manette, coop à 2, jeu sur 2 téléphones, plateformes mobiles, boss variés, nouveaux décors, boutique, plein écran, menus mobiles et commandes tactiles revus, pause (bêta) ; champi cosmique, modes de difficulté (partout)
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
-// points de vie (blindés et sbires spéciaux en Difficile), vie du boss. Normal = le jeu d'origine.
+// points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),
+// armes (caisses turquoise et bonus d'arme lâchés par les sbires). Normal = le jeu d'origine.
 export const MODES = {
-  easy:   { spd: .75, count: .65, armor: .4, hp: 0, boss: .7 },
-  normal: { spd: 1,   count: 1,   armor: 1,  hp: 0, boss: 1 },
-  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4 }
+  easy:   { spd: .75, count: .65, armor: .4, hp: 0, boss: .7, ammo: 1,  guns: 1 },
+  normal: { spd: 1,   count: 1,   armor: 1,  hp: 0, boss: 1,  ammo: 1,  guns: 1 },
+  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4, ammo: .6, guns: .55 }
 };
+export const modeOf = m => MODES[m] || MODES.normal;
 export const MODE_IDS = ['easy', 'normal', 'hard'];
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
@@ -80,6 +110,8 @@ export const KEYS = {
   weapon2: PREFIX + 'wpn2',
   audio: PREFIX + 'audio',
   lang: PREFIX + 'lang',
+  name: PREFIX + 'name', // dernier nom saisi pour un record (bêta)
+  tips: PREFIX + 'tips', // bulles d'aide des boutons tactiles déjà montrées
   scores: PREFIX + 'hs',
   mode: PREFIX + 'mode'
 };

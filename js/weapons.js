@@ -8,7 +8,12 @@ import { snd } from './audio.js';
 import { damageFoe, hitBoss, explode } from './combat.js';
 
 export function fire() {
-  const p = S.p;
+  const p = S.p, n0 = S.bullets.length;
+  shoot(p);
+  for (let i = n0; i < S.bullets.length; i++) S.bullets[i].o = S.cur; // tireur (XP du RPG)
+}
+
+function shoot(p) {
   if (p.big > 0) { // champi cosmique : boules de feu à volonté (les munitions ne bougent pas)
     p.cd = .2;
     S.bullets.push({ k: 4, x: p.x + 10 + p.face * 16, y: p.y + 12, vx: p.face * 430, vy: 60, life: 2.4, n: 0 });
@@ -46,6 +51,7 @@ export function updateSlash() {
 
 export function updateBullets(dt) {
   for (const bl of S.bullets) {
+    S.by = bl.o; // les sbires touchés par cette balle comptent pour son tireur
     if (bl.k === 3) bl.vy += G * .8 * dt; // les bombes tombent
     if (bl.k === 4) bl.vy += G * .9 * dt; // boules de feu : tombent et rebondissent
     const py = bl.y;
@@ -60,9 +66,10 @@ export function updateBullets(dt) {
       if (bl.k === 3) explode(bl.x, bl.y); else burst(bl.x, bl.y, col, 4, 80);
       bl.life = 0; continue;
     }
-    if (bl.k === 2) { // laser : 2 dégâts, une fois par cible
-      for (const e of S.enemies) if (!e.dead && !bl.hits.has(e) && hit(box, e)) { bl.hits.add(e); damageFoe(e); if (!e.dead) damageFoe(e); }
-      if (S.boss && !S.boss.dead && !bl.hits.has(S.boss) && hit(box, S.boss)) { bl.hits.add(S.boss); hitBoss(2); }
+    if (bl.k === 2) { // laser : 2 dégâts, une fois par cible, et 2 cibles au plus
+      for (const e of S.enemies) if (bl.hits.size < 2 && !e.dead && !bl.hits.has(e) && hit(box, e)) { bl.hits.add(e); damageFoe(e); if (!e.dead) damageFoe(e); }
+      if (bl.hits.size < 2 && S.boss && !S.boss.dead && !bl.hits.has(S.boss) && hit(box, S.boss)) { bl.hits.add(S.boss); hitBoss(2); }
+      if (bl.hits.size >= 2) { bl.life = 0; burst(bl.x, bl.y, col, 6, 120); }
       continue;
     }
     let touched = false;
@@ -71,5 +78,6 @@ export function updateBullets(dt) {
     if (touched) { bl.life = 0; if (bl.k === 3) explode(bl.x, bl.y); }
     else if (bl.k === 3 && bl.life <= 0) explode(bl.x, bl.y);
   }
+  S.by = null;
   S.bullets = S.bullets.filter(b => b.life > 0);
 }

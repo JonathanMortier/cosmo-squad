@@ -1,14 +1,15 @@
 // Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
-import { FEATURES, KEYS, MODE_IDS } from '../config.js';
-import { $ } from '../utils.js';
+import { FEATURES, KEYS, MODE_IDS, HEROES } from '../config.js';
+import { $, save, loadStr } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
-import { music, JINGLES, cycleAudio } from '../audio.js';
-import { KM, use } from '../input.js';
+import { music, JINGLES, cycleAudio, snd } from '../audio.js';
+import { KM, use, keysOf, showTips, hideTips } from '../input.js';
 import { t, num, clock, onLang, nextLang } from '../i18n.js';
 import { hostGame, joinGame, stop as stopNet, sendLevel, sendScreen, askPick } from '../net.js';
 import { showSelect, showWeapons, hideChoosers } from './choosers.js';
+import { showShop, firstWeapon } from './shop.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
 import { showQR, drawQR, gameUrl } from './qr.js';
 
@@ -24,25 +25,30 @@ let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 // coop : 2 joueurs (même écran, ou 2 téléphones si S.net) ; vies communes : 5 au lieu de 3
 export function newGame(coop = S.coop) {
   setTeam(coop);
-  S.score = 0; S.coinN = 0; S.lives = coop ? 5 : 3; S.total = 0;
+  S.score = 0; S.coinN = S.coinAll = 0; S.lives = coop ? 5 : 3; S.total = 0;
   nextLevel(1, true);
 }
 
-// héros (si demandé) → arme → niveau, pour chaque joueur à tour de rôle.
+// héros (si demandé) → arme (ou boutique) → niveau, pour chaque joueur à tour de rôle.
 // À 2 téléphones, le joueur 2 choisit sur son propre téléphone.
 function nextLevel(n, pickHero) {
   const who = i => S.coop ? i + 1 : 0; // numéro du joueur affiché en coop
   const remote = i => i === 1 && S.net === 'host';
-  const step = (i, k) => next => {
+  const step = (i, k) => (next, prev) => {
     if (!S.players[i]) return next(); // joueur 2 parti entre-temps
     if (remote(i)) return askPick(k, n, next);
     use(i);
-    k === 'hero' ? showSelect(next, who(i)) : showWeapons(n, next, who(i));
+    if (k === 'hero') return showSelect(next, who(i));
+    // boutique (bêta) : après le 1er niveau, on achète armes et munitions avec ses pièces
+    if (FEATURES.shop && n > 1) return showShop(n, next, who(i), prev);
+    showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i), prev);
   };
   const steps = [];
   if (pickHero) S.players.forEach((q, i) => steps.push(step(i, 'hero')));
   S.players.forEach((q, i) => steps.push(step(i, 'wpn')));
-  const run = k => k < steps.length ? steps[k](() => run(k + 1)) : (use(0), startLevel(n));
+  // prev : écran précédent pour le bouton Retour de la boutique (le 1er écran revient à la fin du niveau)
+  const back = () => { S.state = 'win'; showWin(); };
+  const run = k => k < steps.length ? steps[k](() => run(k + 1), k > 0 ? () => run(k - 1) : n > 1 ? back : null) : (use(0), startLevel(n));
   run(0);
 }
 
@@ -52,17 +58,20 @@ export function startLevel(n) {
     use(i); q.wait = 0; newPlayer();
     if (i === 1) S.p.x -= 40; // le joueur 2 part juste derrière
     if (q.out) S.p.hidden = true; // éliminé : revient dès que l'équipe regagne une vie
-    S.ammo = Math.max(S.ammo, startAmmo());
+    // avec la boutique, les munitions se gardent d'un niveau à l'autre ; on en offre seulement la moitié d'une dotation
+    S.ammo = Math.max(S.ammo, FEATURES.shop && n > 1 ? Math.ceil(startAmmo() / 2) : startAmmo());
   });
   use(0);
   if (S.coop && S.boss) S.boss.hp = S.boss.max = Math.round(S.boss.max * 1.5); // boss plus solide à deux
   S.timer = 0; S.cam.x = 0; S.state = 'play';
+  S.score0 = S.score; S.coin0 = S.coinN; // pour le décompte de fin de niveau
   msg.hidden = true; hideChoosers(); showQR(false);
   S.banner = n % 5 === 0
-    ? { t: 2.4, a: t('boss'), b: t('level', n) + ' · ' + t('worlds')[S.W.i] }
+    ? { t: 2.4, a: t('boss'), b: t('bossNames')[S.boss ? S.boss.type || 0 : 0] + ' · ' + t('level', n) + ' · ' + t('worlds')[S.W.i] }
     : { t: 2, a: t('level', n), b: (S.coop ? S.players.map(q => q.H.n).join(' & ') : S.H.n + ' · ' + t('weapons')[S.wpn][0]) + ' · ' + t('worlds')[S.W.i] };
   S.banner.c = t('diff') + (FEATURES.modes ? ' (' + t('modes')[MODE_IDS.indexOf(S.mode)] + ')' : ''); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
-  music(n % 5 === 0 ? 'boss' : 'w' + (Math.floor((n - 1) / 5) % 5));
+  levelMusic();
+  showTips(KEYS.tips); // 1re partie au doigt : bulles d'aide sur les boutons
   JINGLES.start();
   sendLevel(n);
 }
@@ -95,9 +104,9 @@ function overlay(title, text, btn, fn, showHS, b2 = null) {
   };
   paint(); mb.hidden = !btn; mb2.hidden = !b2; mb3.hidden = true; mb4.hidden = true;
   action = fn; hf.hidden = true; hsnote.hidden = true; netw.hidden = true;
-  hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0;
+  hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0; msg.classList.remove('title');
   hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
-  showCancel(null); modesEl.hidden = true;
+  showCancel(null); modesEl.hidden = true; $('stars').hidden = true;
   S.overAt = performance.now();
 }
 
@@ -124,18 +133,48 @@ export function showTitle() {
   overlay(() => 'Cosmo Squad', () => t('story') + (FEATURES.coop ? ' ' + t('storyCoop') : ''), 'play', () => newGame(false), true);
   mb3.hidden = !FEATURES.coop; mb4.hidden = !FEATURES.net; // en bêta seulement pour l'instant
   modesEl.hidden = !FEATURES.modes; paintModes();
+  msg.classList.add('title'); // écran titre (mise en page compacte sur téléphone)
   showQR(true);
 }
 
 export function showWin() {
   if (!msg.hidden) return;
-  const next = S.level + 1;
-  overlay(() => t('levelDone', S.level),
-    () => t('coinsScore', S.coinN, num(S.score)) + ' · ' + t('timeIs', clock(S.timer)) + (next % 5 === 0 ? t('bossNext') : ''),
+  const next = S.level + 1, ux = FEATURES.ux;
+  // bêta : pièces et score défilent depuis leur valeur en début de niveau, puis 1 à 3 étoiles selon le temps
+  let k = ux ? 0 : 1;
+  const c0 = S.coin0 ?? S.coinN, s0 = S.score0 ?? S.score, at = (a, b) => Math.round(a + (b - a) * k);
+  const text = () => t('coinsScore', at(c0, S.coinN), num(at(s0, S.score))) + ' · ' + t('timeIs', clock(S.timer)) + (next % 5 === 0 ? t('bossNext') : '');
+  overlay(() => t('levelDone', S.level), text,
     'nextLevel', () => nextLevel(next, false), false,
     { k: 'changeHero', key: 'H', fn: () => nextLevel(next, true) });
+  if (ux) reward(text, v => k = v);
   sendScreen('win');
 }
+
+// Étoiles de fin de niveau : 3 si on a fait vite, selon la longueur du niveau et la vitesse du héros
+// (niveau de boss : selon la durée du combat)
+export function starsFor(level = S.level, time = S.timer, cols = S.COLS || 120, run = (HEROES[S.hero] || HEROES[0]).run) {
+  if (level % 5 === 0) return time <= 45 ? 3 : time <= 90 ? 2 : 1;
+  const straight = cols * 32 / run; // secondes pour traverser le niveau sans s'arrêter
+  return time <= straight * 2 ? 3 : time <= straight * 3.5 ? 2 : 1;
+}
+
+let rewardT = 0;
+function reward(text, setK) {
+  const n = starsFor(), el = $('stars'), t0 = performance.now(), D = 900;
+  el.innerHTML = [0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}" style="animation-delay:${.25 + i * .3}s">★</span>`).join('');
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', t('starsA', n)); el.hidden = false;
+  for (let i = 0; i < n; i++) setTimeout(() => { if (!el.hidden) snd(660 + i * 220, .12, 'square', 990 + i * 330, .05); }, 250 + i * 300);
+  cancelAnimationFrame(rewardT);
+  const step = now => {
+    if (msg.hidden || el.hidden) return setK(1);
+    const k = Math.min(1, (now - t0) / D); setK(1 - (1 - k) ** 3);
+    mp.textContent = text();
+    if (k < 1) rewardT = requestAnimationFrame(step);
+  };
+  rewardT = requestAnimationFrame(step);
+}
+onLang(() => { const el = $('stars'); if (!el.hidden) el.setAttribute('aria-label', t('starsA', el.querySelectorAll('.on').length)); });
 
 export function gameOver() {
   S.state = 'over'; S.overAt = performance.now();
@@ -143,7 +182,12 @@ export function gameOver() {
   overlay(() => t('gameOver'), () => t('scoreLevel', num(S.score), S.level) + ' · ' + t('timeIs', clock(S.total)), 'replay', newGame, true);
   if (qualifies()) { // nouveau record : on demande le nom
     hf.hidden = false; mb.hidden = true; nm.value = '';
-    setTimeout(() => nm.focus({ preventScroll: true }), 50);
+    // bêta : nom du dernier record déjà rempli ; sur téléphone, pas de clavier tant qu'on ne touche pas le champ
+    const last = FEATURES.ux ? loadStr(KEYS.name).slice(0, 12) : '';
+    if (last) nm.value = last;
+    if (!(last && document.body.classList.contains('touch')))
+      setTimeout(() => { nm.focus({ preventScroll: true }); if (last) nm.select(); }, 50);
+    else setTimeout(() => $('hf').querySelector('button').focus({ preventScroll: true }), 50);
   }
   sendScreen('over');
 }
@@ -237,7 +281,38 @@ function setMode(m) {
 }
 onLang(paintModes);
 
+// Musique du niveau en cours
+export function levelMusic() { music(S.level % 5 === 0 ? 'boss' : 'w' + (Math.floor((S.level - 1) / 5) % 5)); }
+
+// ---------- Pause (bêta) ----------
+// Bouton ⏸, touche P ou Échap, Start à la manette, et automatiquement quand on quitte l'appli.
+// Pas de pause à 2 téléphones (la partie de l'autre joueur continuerait).
+export function pauseGame() {
+  if (!FEATURES.pause || S.state !== 'play' || S.net) return;
+  S.state = 'pause'; music(null); hideTips();
+  for (const i of [0, 1]) { const k = keysOf(i); for (const x in k) k[x] = false; } // plus de touche « coincée »
+  overlay(() => t('pause'), () => t('pauseInfo', S.level), 'resume', resumeGame, false, { k: 'quit', key: 'Q', fn: showTitle });
+}
+export function resumeGame() {
+  if (S.state !== 'pause') return;
+  msg.hidden = true; S.state = 'play'; levelMusic();
+}
+
 export function initScreens() {
+  if (FEATURES.pause) {
+    $('pauseb').addEventListener('click', e => { pauseGame(); e.currentTarget.blur(); });
+    addEventListener('keydown', e => {
+      if (e.repeat || (e.code !== 'KeyP' && e.code !== 'Escape') || e.target === nm) return;
+      if (S.state === 'play') { e.preventDefault(); pauseGame(); }
+      else if (S.state === 'pause') { e.preventDefault(); resumeGame(); }
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+    addEventListener('pagehide', pauseGame);
+  }
+  const tipLabels = () => { $('pad').dataset.tip = t('tipMove'); $('jump').dataset.tip = t('tipJump'); $('fire').dataset.tip = t('tipFire');
+    $('pauseb').setAttribute('aria-label', t('pauseA')); $('pauseb').title = t('pauseA'); };
+  tipLabels(); onLang(tipLabels);
+
   labels();
   if (FEATURES.modes) { try { const m = localStorage.getItem(KEYS.mode); if (MODE_IDS.includes(m)) S.mode = m; } catch (e) {} }
   modesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
@@ -251,6 +326,7 @@ export function initScreens() {
     e.preventDefault();
     const name = nm.value.trim().replace(/\s+/g, ' ').slice(0, 12).toUpperCase();
     hf.hidden = true; nm.blur();
+    if (FEATURES.ux && name) save(KEYS.name, name);
     const ok = await saveScore(name);
     if (!ok) { hsnote.textContent = t('savedLocal'); hsnote.hidden = false; }
     mb.hidden = false; S.overAt = performance.now(); mb.focus({ preventScroll: true });

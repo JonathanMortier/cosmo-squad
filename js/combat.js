@@ -1,11 +1,12 @@
 // Dégâts : joueur touché, sbires et boss blessés, explosions, bonus lâchés.
-import { FOES } from './config.js';
+import { FOES, FEATURES, modeOf } from './config.js';
 import { S, startAmmo, alive } from './state.js';
 import { burst, say } from './physics.js';
 import { snd, boom, music, JINGLES } from './audio.js';
 import { newPlayer } from './player.js';
 import { gameOver } from './ui/screens.js';
 import { t } from './i18n.js';
+import { gainXP, ups } from './rpg.js';
 
 // Le joueur est touché (fall = tombé dans le vide : le bouclier ne protège pas).
 export function hurt(fall) {
@@ -28,15 +29,25 @@ export function hurt(fall) {
     return;
   }
   if (S.lives <= 0) { p.hidden = true; gameOver(); return; }
-  newPlayer(); S.p.inv = 2;
+  newPlayer(); S.p.inv = 2 + .75 * (ups(S.pl).guard || 0); // RPG : invincible plus longtemps
 }
 
 // Bonus aléatoire : 35 % de chance (70 % avec Octo) → arme, points ou vie.
 function dropFrom(x, y) {
   const base = Math.max(.22, .35 - Math.max(0, S.level - 10) * .006); // plus rares au fil des niveaux
-  if (Math.random() > (S.H.magnet ? base * 2 : base)) return;
-  const r = Math.random(), type = r < .45 ? 'gun' : r < .78 ? 'pts' : 'life';
+  if (Math.random() > (S.H.magnet ? base * 2 : base) * (1 + .25 * (ups().luck || 0))) return; // RPG : Chance
+  const { gun, life } = dropOdds(S.level, S.mode);
+  const r = Math.random(), type = r < gun ? 'gun' : r < 1 - life ? 'pts' : 'life';
   S.items.push({ x: x - 10, y: y - 14, w: 20, h: 20, vx: (Math.random() - .5) * 80, vy: -340, t: 0, type, on: false });
+}
+
+// Part de chaque bonus quand un sbire en lâche un. Armes plus rares en Difficile.
+// Bêta : vies et armes de plus en plus rares au fil des niveaux ; ce qu'elles perdent devient des points.
+//   vie : 22 % au niveau 1 → 15 % au 10 → 8 % au 20 → 5,5 % au minimum (dès le 23)
+//   arme : 45 % au niveau 1 → 33 % au 10 → 19 % au 20 → 13,5 % au minimum (dès le 25), × le mode
+export function dropOdds(n, mode = 'normal') {
+  const g = FEATURES.drops ? Math.max(.3, 1 - (n - 1) * .03) : 1, l = FEATURES.drops ? Math.max(.25, 1 - (n - 1) * .035) : 1;
+  return { gun: .45 * modeOf(mode).guns * g, life: .22 * l };
 }
 
 function killFoe(e) {
@@ -44,11 +55,12 @@ function killFoe(e) {
   e.dead = .5; S.score += f.pts;
   say(e.x + 13, e.y, '+' + f.pts); snd(520, .15, 'square', 140, .08); burst(e.x + 13, e.y + 12, f.col, 12, 150);
   dropFrom(e.x + 13, e.y);
+  gainXP(Math.round(f.pts / 20) + (e.tough || e.armd ? 5 : 0)); // RPG : XP pour le joueur qui l'a battu
 }
 
 // Un coup sur un sbire (les blindés en encaissent deux).
 export function damageFoe(e) {
-  if (e.hp > 1) { e.hp--; burst(e.x + 13, e.y + 4, '#c8d0e0', 10, 140); snd(800, .08, 'square', 500, .06); S.score += 50; }
+  if (e.hp > 1) { e.hp--; e.armd = true; burst(e.x + 13, e.y + 4, '#c8d0e0', 10, 140); snd(800, .08, 'square', 500, .06); S.score += 50; }
   else killFoe(e);
 }
 
@@ -63,7 +75,8 @@ export function explode(x, y) {
 
 export function hitBoss(d) {
   const b = S.boss;
-  b.hp -= d; b.flash = .15; S.shake = .15;
+  if (b.alpha < .5) return; // Glorb spectre presque invisible : intouchable
+  b.hp -= d + (ups().power || 0); b.flash = .15; S.shake = .15; // RPG : coups plus forts
   snd(180, .15, 'square', 90, .1); burst(b.x + 36, b.y + 20, '#ff9de0', 8, 160);
   if (b.hp <= 0) { // boss vaincu : la fusée descend
     b.dead = 1.2; S.score += 5000 * b.k; say(b.x + 36, b.y, '+' + 5000 * b.k, '#ffd34d'); S.shake = .8;
@@ -72,5 +85,6 @@ export function hitBoss(d) {
     S.items.push({ x: b.x + 26, y: b.y, w: 20, h: 20, vx: 0, vy: -400, t: 0, type: 'life', on: false });
     for (const e of S.enemies) if (!e.dead) { e.dead = .5; burst(e.x + 13, e.y + 12, '#b07cff', 8, 120); }
     S.plasma = []; S.rocket.show = true; music(null); JINGLES.boss();
+    for (const q of S.players) gainXP(40 + 20 * b.k, q); // RPG : toute l'équipe gagne de l'XP
   }
 }

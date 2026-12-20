@@ -35,3 +35,6 @@ export function loadInt(key, min, max, def) {
 export function save(key, value) {
   try { localStorage.setItem(key, value); } catch (e) {}
 }
+export function loadStr(key, def = '') {
+  try { const v = localStorage.getItem(key); return v === null ? def : v; } catch (e) { return def; }
+}

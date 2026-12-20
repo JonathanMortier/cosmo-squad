@@ -27,7 +27,7 @@ let toastTimer = 0;
 
 const down = (gp, i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5));
 
-const blank = () => ({ left: false, right: false, up: false, down: false, jump: false, fire: false, ok: false, hero: false, audio: false, any: false });
+const blank = () => ({ left: false, right: false, up: false, down: false, jump: false, fire: false, ok: false, hero: false, audio: false, pause: false, any: false });
 
 // Manettes branchées, dans l'ordre de branchement
 const connected = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(g => g && g.connected);
@@ -46,6 +46,7 @@ function read(pads) {
     a.ok    ||= down(gp, A) || down(gp, START);
     a.hero  ||= down(gp, Y);
     a.audio ||= down(gp, VIEW);
+    a.pause ||= down(gp, START);
     a.any = true;
   }
   return a;
@@ -105,6 +106,7 @@ export function pollGamepad() {
       }
     });
     if (edge('audio')) key('KeyM');
+    if (edge('pause')) key('KeyP'); // Start : pause
     prev = a; return;
   }
   release();
@@ -113,8 +115,8 @@ export function pollGamepad() {
   const dir = arrow(a, now);
   if (sel) {
     // grilles de héros / d'armes : déplacer le focus, A pour choisir
-    const grid = S.state === 'select' ? $('heroes') : $('weapons');
-    if (!grid.contains(document.activeElement)) grid.children[S.state === 'select' ? S.hero : S.wpn].focus({ preventScroll: true });
+    const grid = ['heroes', 'shop', 'perks', 'weapons'].map($).find(g => !g.hidden) || $('weapons');
+    if (!grid.contains(document.activeElement)) (grid.children[grid.id === 'heroes' ? S.hero : grid.id === 'perks' ? 0 : S.wpn] || grid.children[0]).focus({ preventScroll: true });
     if (dir) key(dir, document.activeElement);
     if (edge('ok')) document.activeElement.click();
   } else if (form) {

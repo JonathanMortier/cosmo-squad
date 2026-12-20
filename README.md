@@ -21,12 +21,30 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 | Se déplacer | Flèches, Q/D ou A/D | Stick gauche ou croix | Boutons ◀ ▶ |
 | Sauter | Espace, Haut, W ou Z | A | Saut |
 | Tirer | X, K ou J | X, B ou gâchette droite | Tir |
+| Pause (bêta) | P ou Échap | Start | Bouton ⏸ en haut à droite |
 | Son (musique+sons / sons / muet) | M | View | Bouton « Musique et sons » |
 | Choisir héros / arme | 1–8 / 1–4, flèches + Entrée | Croix ou stick + A | Toucher la carte |
 | Fin de niveau | Entrée = suivant, H = changer de héros | A ou Start = suivant, Y = changer de héros | Boutons |
 | Nom du record | Clavier | Haut/bas = lettre, droite = lettre suivante, gauche = effacer, A = valider | Clavier |
 
 La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
+
+## Pause et téléphone (bêta)
+
+- **Pause** : touche P ou Échap, Start à la manette, ou le bouton ⏸ sous le score sur téléphone. Le jeu se met aussi en pause tout seul quand on quitte l'appli (appel, autre appli, écran verrouillé). Le menu pause propose « Reprendre » (Entrée) et « Quitter la partie » (Q), et donne accès à la langue, au son et au plein écran. Pas de pause sur 2 téléphones, pour ne pas bloquer l'autre joueur.
+- **Menus sur téléphone** : les boutons de jeu ne s'affichent que pendant un niveau. L'écran titre est plus compact, pour que « Jouer » reste visible même sur un petit iPhone ou en paysage. En paysage, la barre du haut se cache pendant le jeu.
+- **Retour au choix de l'arme** : le bouton « ← Retour » (ou Échap) ramène au choix du héros.
+- **Écrans de choix sans défilement** : le choix du héros, de l'arme et la boutique s'adaptent à l'écran (portrait, paysage, ordinateur) : le jeu choisit le nombre de colonnes, place l'image à côté ou au-dessus du texte et réduit un peu les cartes si besoin, pour que tout tienne sans faire défiler (`js/ui/fit.js`).
+- **Confort sur téléphone** : boutons langue, son, plein écran et difficulté d'au moins 44 px ; en portrait, en-tête sur une ligne et zone de jeu agrandie (environ 70 % de l'écran, personnages plus grands) ; barre d'infos agrandie pour rester lisible ; un « 0 » rouge sur le bouton Tir quand il n'y a plus de munitions.
+- **Fin de niveau** : les pièces et le score du niveau défilent, puis 1 à 3 étoiles selon le temps (3 étoiles en moins de 2 fois le temps de traversée du niveau sans s'arrêter, 2 en moins de 3,5 fois ; pour un boss : 45 s et 90 s).
+- **Game over** : le nom du dernier record est déjà rempli. Sur téléphone, le clavier ne s'ouvre que si on touche le champ : un seul « OK » suffit.
+- **Commandes tactiles** : on peut glisser le doigt de ◀ à ▶ sans le lever. Au premier niveau joué sur téléphone, des bulles montrent une seule fois à quoi servent les boutons.
+
+## Plein écran (bêta)
+
+Le bouton ⛶ à côté du son (ou la touche **F**) passe le jeu en plein écran ; la touche Échap ou le même bouton en sortent. Sur ordinateur, le jeu prend alors tout l'écran et les boutons langue, son et plein écran se rangent en bas à droite.
+
+Sur iPhone, Safari ne permet pas le plein écran : touche Partager, puis « Sur l'écran d'accueil ». Ouvert depuis son icône, le jeu s'affiche sans les barres du navigateur (sur Android aussi, avec « Ajouter à l'écran d'accueil »).
 
 ## Langues
 
@@ -91,10 +109,82 @@ Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←
 | Vitesse des sbires (et du boss) | × 0,75 | × 1 | × 1,25 |
 | Nombre de sbires | environ 1/3 en moins | normal | environ 40 % en plus |
 | Sbires blindés | beaucoup plus rares | normal | plus fréquents, 3 points de vie |
-| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | 2 |
+| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | la moitié à 2 |
+| Sbires simples | 1 point de vie | 1 | un quart à 2 |
 | Vie du boss | × 0,7 | × 1 | × 1,4 |
+| Munitions (au départ et par recharge) | normales | normales | × 0,6 |
+| Caisses turquoise et bonus d'arme | normaux | normaux | environ moitié moins |
 
-Le décor des niveaux est le même dans les trois modes ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
+En Difficile, les sbires renforcés sont **rouges** (halo rouge pour les sbires spéciaux). Au-dessus de chaque sbire qui a plus d'un point de vie, de petits carrés montrent les points qui lui restent.
+
+Le décor des niveaux est le même dans les trois modes (en Difficile, certaines caisses turquoise sont seulement remplacées par des blocs **?**) ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
+
+## Plateformes mobiles (bêta)
+
+À partir du niveau 3, des plateformes bougent au-dessus des trous : de gauche à droite, puis aussi de haut en bas à partir du niveau 5 (avec des pièces en haut). Plus on avance, plus il y en a et plus elles vont vite. Le héros posé dessus est emporté ; on les traverse par en dessous.
+
+## Boutique (bêta)
+
+Au niveau 1, on choisit son arme comme avant. Ensuite, à la fin de chaque niveau, la boutique remplace le choix de l'arme : on dépense les pièces ramassées.
+
+| Arme | Prix | Recharge de munitions |
+|---|---|---|
+| Blaster | 15 pièces | +15 tirs pour 8 pièces |
+| Triple | 25 pièces | +8 salves pour 10 pièces |
+| Laser | 40 pièces | +6 rayons pour 15 pièces |
+| Bombes | 30 pièces | +5 bombes pour 12 pièces |
+
+- Une arme achetée est livrée chargée et reste à toi jusqu'au game over : on peut en changer gratuitement dans la boutique, chaque arme garde ses munitions.
+- Les munitions se gardent d'un niveau à l'autre ; au début d'un niveau, on en a au moins la moitié d'une dotation de départ.
+- Une recharge ne dépasse pas le maximum de l'arme. En Difficile, les recharges sont plus petites (comme les bonus d'arme).
+- Les cartes trop chères sont grisées. Touches 1 à 4 : armes, 5 : munitions, Entrée : continuer, Échap : retour.
+- Le bouton **Retour** revient à l'écran précédent : le choix du héros (si on a demandé à en changer), la boutique du joueur 1 (en coop), ou sinon l'écran de fin de niveau.
+- Une vie toutes les 100 pièces **ramassées**, même si on en a dépensé.
+- En coop, les pièces sont communes et chaque joueur passe à la boutique à son tour. Sur 2 téléphones, le joueur 2 choisit encore son arme sans payer.
+
+## Pièges et décor (bêta)
+
+De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de boss) :
+
+| Élément | Dès le niveau | Effet |
+|---|---|---|
+| Ressort (orange et jaune) | 2 | Marche ou tombe dessus : il te propulse tout en haut de l'écran, où des pièces t'attendent |
+| Pics (gris, sur le sol) | 4 | Les toucher fait perdre une vie ; saute par-dessus (1 à 3 cases) |
+| Plateforme friable (bois fissuré) | 6 | Elle tremble dès qu'on s'y pose, tombe une demi-seconde plus tard et revient après 5 secondes. Parfois un pont entier au-dessus d'un trou : ne t'arrête pas ! |
+| Zone de basse gravité (voile turquoise) | 8 | Au-dessus de certains trous : on saute un peu plus haut et on retombe lentement ; des pièces flottent plus haut |
+
+Plus on avance, plus il y en a.
+
+## RPG : Lv du héros, améliorations et artefacts (bêta)
+
+- **XP** : chaque sbire battu rapporte de l'XP au joueur qui l'a battu (10 à 15, +5 pour un sbire blindé ou coriace). Battre un boss en donne à toute l'équipe. La jauge violette sous « Lv » dans la barre d'infos montre la progression.
+- **Lv** : il faut 40 XP pour passer au Lv 2, puis 25 de plus à chaque Lv. À chaque Lv, le jeu se fige et montre le héros avec 3 améliorations tirées au hasard (touches 1 à 3, flèches ou doigt) :
+
+| Amélioration | Effet | Max |
+|---|---|---|
+| Plus rapide | +8 % de vitesse | 5 |
+| Saut plus haut | +6 % de hauteur | 4 |
+| Une vie de plus | +1 vie tout de suite | — |
+| Plus de munitions | +30 % au départ, dans les recharges et au maximum | 3 |
+| Coups plus forts | +1 dégât à chaque coup sur les boss | 3 |
+| Protection | +0,75 s d'invincibilité après un coup | 2 |
+| Chance | plus de bonus lâchés et plus d'artefacts dans les boîtes | 3 |
+
+- **Artefacts** : une boîte (caisse turquoise ou bloc ?) contient parfois un artefact (20 %, plus avec la Chance). Le héros en porte 2 au plus ; s'il en trouve un 3e, il choisit lequel remplacer, ou le laisse. Ils donnent le pouvoir d'un autre héros : 🛡️ Bouclier, 🥾 Bottes de saut, 🗡️ Épée, 🪶 Plume cosmique (double saut), ☂️ Parapluie (vol plané), 🚀 Réacteur (dash), 🧲 Aimant. Un héros ne trouve jamais un artefact qu'il porte déjà, ni son propre pouvoir.
+- Lv, améliorations et artefacts se gardent toute la partie (même en changeant de héros) et repartent de zéro à la partie suivante. En coop, chaque joueur a les siens. Pas de RPG sur 2 téléphones.
+- Code : `js/rpg.js` (XP, écrans, artefacts), `heroStats()` dans `js/state.js` (caractéristiques du héros avec améliorations et artefacts), `PERKS` et `ARTS` dans `js/config.js`.
+
+## Bonus des sbires de plus en plus rares
+
+Quand un sbire lâche un bonus, c'est une arme, une vie ou des points. Les vies et les armes deviennent plus rares au fil des niveaux, et ce qu'elles perdent devient des points (`dropOdds()` dans `js/combat.js`) :
+
+| Niveau | 1 | 5 | 10 | 15 | 20 | 25 et + |
+|---|---|---|---|---|---|---|
+| Vie | 22 % | 19 % | 15 % | 11 % | 7 % | 5,5 % |
+| Arme (Facile, Normal) | 45 % | 40 % | 33 % | 26 % | 19 % | 13,5 % |
+| Arme (Difficile) | 25 % | 22 % | 18 % | 14 % | 11 % | 7,5 % |
+
+La chance qu'un sbire lâche un bonus baisse aussi à partir du niveau 10 (35 % → 22 %). Les vies gagnées en battant un boss et toutes les 100 pièces ne changent pas.
 
 ## Champi cosmique
 
@@ -120,11 +210,21 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 | Glorb chasseur (œil rouge) | 8 | Repère le joueur proche et fonce vers lui, mais s'arrête au bord du vide | 200 |
 | Méga-Glorb (boss) | 5, 10, 15… | Saute, tire du plasma, appelle des renforts | 5 000 × numéro |
 
+Sur la bêta, chaque monde a son propre boss (sur `main`, c'est toujours le Méga-Glorb) :
+
+| Boss | Niveau | Attaques |
+|---|---|---|
+| Méga-Glorb (violet) | 5 | Saute, tire du plasma, appelle des renforts |
+| Glorb bélier (rouge, cornes) | 10 | Tremble puis charge à toute vitesse ; s'il percute un mur, il reste sonné quelques secondes (c'est le moment de l'écraser). Lance aussi des boules de feu qui rebondissent |
+| Glorb météore (gris, roche en fusion) | 15 | Saute et fait tomber une pluie de météores autour du héros : leur ombre au sol grossit avant l'impact |
+| Glorb spectre (turquoise, translucide) | 20 | Disparaît (intouchable), réapparaît au-dessus du héros et tire un cercle de plasma ; appelle des Glorbs ailés |
+| Empereur Glorb (rose, couronne) | 25, 30… | Change d'attaque toutes les 6 secondes : celles des quatre autres boss |
+
 Chaque nouveau monstre est présenté par son nom la première fois qu'on le croise. Plus on avance, plus ils sont nombreux. L'épée d'Orion renvoie les boules de feu, et les bombes les éteignent.
 
 ## Armes
 
-Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
+Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transpercent jusqu'à 2 ennemis, double dégâts), Bombes (5 explosions de zone). Les caisses turquoise et les bonus rechargent l'arme.
 
 ## Version bêta (branche develop)
 
@@ -136,7 +236,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons perçants), B
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique, le plein écran, la pause, les menus adaptés au téléphone, et le RPG (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -151,6 +251,8 @@ js/
   utils.js            outils : hasard à graine, collisions, stockage local
   level.js            génération des niveaux et des arènes de boss
   physics.js          déplacement avec collisions, particules, textes
+  lifts.js            plateformes mobiles
+  decor.js            ressorts, pics, plateformes friables, basse gravité
   game.js             mise à jour d'une image : bonus, pièces, fusée, caméra
   player.js           héros : course, sauts, pouvoirs, blocs frappés
   weapons.js          tirs et épée
@@ -169,6 +271,8 @@ js/
   ui/
     screens.js        écrans titre, fin de niveau, game over, enchaînement
     choosers.js       choix du héros et de l'arme
+    shop.js           boutique : armes et munitions contre des pièces
+    fullscreen.js     plein écran (et aide pour l'iPhone)
     scores.js         meilleurs scores
     qr.js             QR codes (écran d'accueil, jeu sur 2 téléphones)
   vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)

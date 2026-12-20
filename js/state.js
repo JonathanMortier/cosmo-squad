@@ -1,12 +1,31 @@
 // État partagé de la partie. Tous les modules lisent et modifient cet objet unique.
-import { HEROES, WORLDS, WPN, KEYS } from './config.js';
+import { HEROES, WORLDS, WPN, KEYS, ARTS, modeOf } from './config.js';
 import { loadInt } from './utils.js';
 
 // Un emplacement par joueur : héros, arme, munitions et corps (p).
 // En solo il n'y en a qu'un ; en coop, deux.
 export function mkSlot(hero, wpn) {
-  return { hero, H: HEROES[hero], wpn, ammo: 0, p: null, out: false, wait: 0 };
+  return { hero, H: HEROES[hero], wpn, ammo: 0, p: null, out: false, wait: 0,
+    owned: null, bag: null, // boutique (bêta) : armes achetées, munitions rangées de chaque arme
+    lv: 1, xp: 0, up: 0, ups: {}, arts: [] }; // RPG (bêta) : Lv, XP, Lv à fêter, améliorations, artefacts
 }
+
+// Caractéristiques du héros d'un joueur : celles de son héros, plus ses améliorations et ses artefacts (bêta)
+export function heroStats(q) {
+  const base = HEROES[q.hero], u = q.ups || {}, H = Object.assign({}, base);
+  for (const a of q.arts || []) {
+    const fl = (ARTS.find(x => x.id === a) || {}).fl;
+    if (fl === 'boots') H.jump = Math.max(H.jump, 760);
+    else if (fl) H[fl] = H[fl] || 1;
+  }
+  H.run = Math.round(H.run * (1 + .08 * (u.speed || 0)));
+  H.jump = Math.round(H.jump * (1 + .06 * (u.jump || 0)));
+  return H;
+}
+// Pouvoir déjà donné par le héros lui-même (son artefact ne servirait à rien)
+export const innate = (hero, fl) => fl === 'boots' ? HEROES[hero].jump >= 700 : !!HEROES[hero][fl];
+// Bonus de munitions des améliorations (×1,3 par niveau)
+export const ammoMul = (q = S.pl) => 1 + .3 * ((q.ups && q.ups.ammo) || 0);
 const slot1 = mkSlot(loadInt(KEYS.hero, 0, HEROES.length - 1, 0), loadInt(KEYS.weapon, 0, WPN.length - 1, 0));
 
 export const S = {
@@ -14,7 +33,8 @@ export const S = {
   state: 'title',
 
   // Partie
-  level: 1, score: 0, coinN: 0, lives: 3, // vies et score communs en coop
+  level: 1, score: 0, coinN: 0, coinAll: 0, lives: 3, // coinN : pièces en poche (dépensées à la boutique), coinAll : toutes celles ramassées
+  // vies et score communs en coop
 
   // Joueurs. S.cur désigne le joueur « courant » : S.p, S.hero, S.H, S.wpn et S.ammo
   // renvoient vers son emplacement (voir use() dans input.js).
@@ -31,7 +51,8 @@ export const S = {
 
   // Niveau (rempli par buildLevel)
   W: WORLDS[0], COLS: 0, grid: null,
-  coins: [], enemies: [], items: [], bullets: [], plasma: [],
+  coins: [], enemies: [], items: [], bullets: [], plasma: [], lifts: [],
+  springs: [], zones: [], crumbles: [], // décor (bêta) : ressorts, zones de basse gravité, plateformes friables qui tombent
   parts: [], texts: [], crates: [],
   rocket: null, checkpoint: null, boss: null,
 
@@ -48,12 +69,12 @@ export const S = {
 
 export function setHero(i) {
   S.hero = i;
-  S.H = HEROES[i];
+  S.H = heroStats(S.pl);
 }
 
 // Munitions au début d'un niveau ou d'une vie (Luma : le double).
 export function startAmmo() {
-  return WPN[S.wpn].start * (S.H.ammo ? 2 : 1);
+  return Math.max(1, Math.round(WPN[S.wpn].start * (S.H.ammo ? 2 : 1) * modeOf(S.mode).ammo * ammoMul())); // moins en Difficile
 }
 
 // Prépare les joueurs d'une nouvelle partie (le joueur 2 reprend ses derniers choix).

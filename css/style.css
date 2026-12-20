@@ -42,7 +42,7 @@ body.touch .hint{display:none}
 #mb2,#mb3{background:#8f7cff!important;box-shadow:0 5px 0 #5a46c8!important}
 #sel{position:absolute;inset:0;overflow:auto;background:#08061cee;padding:16px;text-align:center}
 #sel h2{font:400 clamp(22px,4.5vw,38px)/1.05 Bungee,Impact,sans-serif;margin:4px 0 12px;color:#fff;text-shadow:0 3px 0 var(--acc)}
-#heroes,#weapons{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:820px;margin:auto}
+#heroes,#weapons,#shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:820px;margin:auto}
 #sel button{position:relative;display:grid;grid-template-columns:64px 1fr;gap:4px 10px;align-items:center;text-align:left;background:#120d33;border:2px solid var(--line);border-radius:14px;padding:8px 10px;color:var(--ink);cursor:pointer;font:13px/1.35 Rubik,sans-serif;min-height:96px}
 #sel button:hover,#sel button:focus-visible{border-color:var(--acc);outline:none;background:#1c1450}
 #sel button.last{border-color:#8f7cff}
@@ -99,6 +99,7 @@ body.touch #ctrl{display:flex;justify-content:space-between;align-items:center;p
  body.touch #pad .btn{width:66px;height:66px}
  body.touch #jump{width:82px;height:82px}
  body.touch #fire{width:62px;height:62px}
+ body.touch #sel{padding-left:max(64px,calc(env(safe-area-inset-left) + 56px))} /* place pour la langue et le son */
 }
 
 /* QR code de l'écran d'accueil (ordinateur seulement) */
@@ -144,3 +145,125 @@ body.touch #qr{display:none}
 #modes button[aria-checked=true]{color:#120d33;background:#5cf2c8;border-color:#5cf2c8}
 #modes button[data-m=hard][aria-checked=true]{background:#ff6b8a;border-color:#ff6b8a}
 #modes button:active{transform:none;box-shadow:none}
+
+/* Boutique (bêta) : pièces en poche, cartes trop chères grisées, bouton Continuer sur toute la largeur */
+#wallet{margin:-4px 0 12px;font:400 16px Bungee,sans-serif;color:#ffd34d}
+#sel button.no{opacity:.5}
+#sel button.no2{animation:nope .3s}
+@keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#sel #shopBack{grid-column:1/2;display:flex;justify-content:center;align-items:center;min-height:52px;text-align:center}
+#sel #shopBack[hidden]{display:none}
+#sel #shopBack .hint{top:50%;transform:translateY(-50%)}
+#sel #shopBack:not([hidden])+#shopGo{grid-column:2/-1}
+#sel #shopGo{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-height:52px;background:var(--acc);border-color:var(--acc);text-align:center}
+#sel #shopGo b{color:#1a1033}
+#sel #shopGo .hint{top:50%;transform:translateY(-50%)}
+#shop button b{font-size:13px}
+#sel #shop button:not(#shopGo):not(#shopBack){grid-template-columns:52px 1fr}
+#sel #shop canvas{width:52px;height:58px}
+#shop button .hint{left:8px;right:auto}
+#sel #shopGo .hint,#sel #shopBack .hint{position:static;transform:none;margin-left:10px}
+
+/* Plein écran (bêta) : bouton à côté du son ; en plein écran sur ordinateur, le jeu prend tout l'écran */
+#fsb{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #ffffff30;background:#08061caa;cursor:pointer}
+#fsb:hover,#fsb:focus-visible{border-color:#5cf2c8;outline:none}
+#fsb svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#fsb[data-on="1"] .in,#fsb:not([data-on="1"]) .out{display:none}
+body.touch #fsb{width:44px;height:44px}
+#padmsg.long{white-space:normal;width:min(92%,460px);text-align:center;font:600 15px/1.45 Rubik,sans-serif}
+body.fs:not(.touch) #app{max-width:none;padding:0;gap:0}
+body.fs:not(.touch) footer,body.fs:not(.touch) header h1,body.fs:not(.touch) header p,body.fs:not(.touch) header claude-share{display:none}
+body.fs:not(.touch) #stage{border-radius:0;box-shadow:none}
+body.fs:not(.touch) header{position:fixed;z-index:6;right:14px;bottom:14px;opacity:.6}
+body.fs:not(.touch) header:hover,body.fs:not(.touch) header:focus-within{opacity:1}
+@media (orientation:landscape){body.touch #fsb{width:38px;height:38px;opacity:.75}body.touch #fsb svg{width:17px;height:17px}}
+
+/* ---------- Bêta (FEATURES.ux / pause) : menus mobiles, commandes tactiles, pause ---------- */
+/* Hors des niveaux, pas de boutons de jeu : les menus ont toute la place (et rien ne les recouvre) */
+body.ux.touch:not(.playing) #ctrl{display:none}
+body.ux.touch:not(.playing) #stage{flex:1;height:auto}
+/* Menus au doigt : boutons d'action avant le tableau des scores */
+body.ux.touch #box{display:flex;flex-direction:column;align-items:center}
+body.ux.touch #box>*{width:100%}
+body.ux.touch #mt{order:0} body.ux.touch #mp{order:1} body.ux.touch #hf{order:2} body.ux.touch #netw{order:2}
+body.ux.touch #modes{order:3} body.ux.touch #btns{order:4;margin-bottom:14px} body.ux.touch #hsw{order:5}
+/* Écran titre au doigt : le titre est déjà dans l'en-tête, l'histoire se replie si la place manque */
+@media (orientation:portrait){body.ux.touch #msg.title #mt{display:none}}
+@media (max-height:720px){body.ux.touch #msg.title #mp{display:none}}
+@media (orientation:landscape){
+ body.ux.touch #msg.title #mt{font-size:30px;margin-bottom:6px}
+ body.ux.touch.playing header{display:none} /* langue, son, plein écran : dans le menu Pause pendant le jeu */
+}
+/* Bouton pause : en haut à droite, sous la barre d'infos */
+#pauseb{display:none;position:absolute;z-index:3;top:var(--hud,44px);right:var(--hudx,12px);width:44px;height:44px;padding:0;place-items:center;border-radius:50%;border:2px solid #ffffff40;background:#08061c99;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pauseb svg{width:20px;height:20px;fill:#fff}
+#pauseb:hover,#pauseb:focus-visible{border-color:#5cf2c8;outline:none}
+body.inplay #pauseb{display:grid}
+body:not(.pz) #pauseb{display:none}
+/* Bulles d'aide des boutons tactiles (1re partie) */
+#pad,#act{position:relative}
+body.tips #pad::after,body.tips #jump::after,body.tips #fire::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:#ffd34d;color:#1a1033;font:600 13px/1.2 Rubik,sans-serif;white-space:nowrap;pointer-events:none;animation:tipb 1s ease-in-out infinite alternate;box-shadow:0 4px 12px #0008}
+#jump,#fire{position:relative}
+@keyframes tipb{to{transform:translate(-50%,-5px)}}
+
+/* Écrans de choix ajustés à l'écran, sans défilement (bêta) : --k = taille des cartes, --cols = colonnes */
+#sel.fit{display:flex;flex-direction:column;overflow:hidden;--k:1}
+#sel.fit[hidden]{display:none}
+#sel.fit h2{flex:none;font-size:calc(var(--k)*clamp(18px,4.5vw,38px));margin:0 0 calc(10px*var(--k))}
+#sel.fit #wallet{flex:none;font-size:calc(16px*var(--k));margin:calc(-4px*var(--k)) 0 calc(10px*var(--k))}
+#sel.fit>div:not([hidden]){flex:1 1 auto;min-height:0;width:100%;max-width:1000px;margin:0 auto;overflow:hidden;align-content:center;
+ grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:auto;gap:calc(10px*var(--k))}
+#sel.fit button,#sel.fit #shop button:not(#shopGo):not(#shopBack){min-height:0;overflow:hidden;font-size:calc(13px*var(--k));padding:calc(8px*var(--k)) calc(10px*var(--k));
+ grid-template-columns:calc(64px*var(--k)) minmax(0,1fr);gap:calc(3px*var(--k)) calc(10px*var(--k));justify-items:start;text-align:left}
+#sel.fit canvas,#sel.fit #shop canvas{grid-row:span 3;width:calc(64px*var(--k));height:calc(72px*var(--k))}
+#sel.fit button b,#sel.fit #shop button b{font-size:calc(16px*var(--k))}
+#sel.fit button i{font-size:calc(12px*var(--k))}
+#sel.fit.v button,#sel.fit.v #shop button:not(#shopGo):not(#shopBack){grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+#sel.fit.v canvas,#sel.fit.v #shop canvas{grid-row:auto}
+#sel.fit.nodesc button span{display:none}
+#sel.fit #shopGo,#sel.fit #shopBack{min-height:calc(48px*var(--k))}
+#sel.fit .hint{font-size:calc(10px*var(--k))}
+#sel.fit.v button:not(#shopGo):not(#shopBack){align-content:start}
+#sel.fit #shopBack b,#sel.fit #shopGo b{white-space:nowrap}
+
+/* Bêta : zones tactiles d'au moins 44 px, en-tête sur une ligne et jeu plus grand en portrait */
+body.ux.touch #langb,body.ux.touch #sndb,body.ux.touch #fsb{flex:none;width:44px;height:44px;min-height:0;padding:0}
+body.ux.touch #modes button{min-height:44px}
+@media (orientation:portrait){
+ body.ux.touch header{flex-wrap:nowrap;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+ body.ux.touch header h1{font-size:min(24px,5.6vw);white-space:nowrap}
+ body.ux.touch header p{display:none}
+ body.ux.touch header>div{gap:6px;flex:none}
+ body.ux.touch.playing #stage{flex:1 1 auto;height:auto;min-height:0}
+ body.ux.touch.playing #ctrl{flex:none;padding-top:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+/* Bouton Tir sans munitions : un « 0 » rouge sur le bouton grisé */
+body.ux #fire.off{opacity:.55}
+body.ux #fire.off::before{content:'0';position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;display:grid;place-items:center;border-radius:11px;background:#ff3b5c;color:#fff;font:400 12px/1 Bungee,sans-serif;box-shadow:0 2px 6px #0008}
+/* Fin de niveau : 3 étoiles qui apparaissent l'une après l'autre */
+#stars{display:flex;justify-content:center;gap:10px;margin:-2px 0 8px;font:400 44px/1 Bungee,sans-serif}
+#stars[hidden]{display:none}
+#stars span{color:#ffffff22;transform:scale(.4);opacity:0;animation:starIn .35s cubic-bezier(.3,1.6,.5,1) forwards}
+#stars span.on{color:#ffd34d;text-shadow:0 3px 0 #c47a00,0 0 18px #ffd34d88}
+#stars span:nth-child(2){font-size:54px;margin-top:-6px}
+@keyframes starIn{to{transform:none;opacity:1}}
+@media (max-height:420px){#stars{font-size:32px;margin-bottom:4px}#stars span:nth-child(2){font-size:40px}}
+
+/* RPG (bêta) : écran d'amélioration ou d'artefact (portrait du héros, Lv, XP, artefacts) */
+#perks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:820px;margin:auto}
+#lvHero{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 10px;max-width:640px;text-align:left;color:#d6d0ff;font:13px/1.35 Rubik,sans-serif}
+#lvHero[hidden]{display:none}
+#lvHero canvas{width:56px;height:63px;flex:none}
+#lvHero>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lvName{font:400 16px Bungee,sans-serif;color:#fff}
+#lvBar{width:min(260px,60vw);height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}
+#lvBar i{display:block;height:100%;background:linear-gradient(90deg,#8f7cff,#b07cff);border-radius:4px}
+#sel.fit #lvHero{flex:none;margin-bottom:calc(10px*var(--k))}
+#sel.fit #lvHero canvas{grid-row:auto;width:calc(56px*var(--k));height:calc(63px*var(--k))}
+#perks button canvas{image-rendering:auto}
+/* Bouton Retour du choix de l'arme */
+#sel #selBack{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px auto 0;min-height:48px;min-width:180px;padding:8px 18px;text-align:center}
+#sel #selBack[hidden]{display:none}
+#sel #selBack .hint{position:static;margin:0}
+#sel.fit #selBack{flex:none;min-height:calc(48px*var(--k));margin-top:calc(10px*var(--k))}
+#sel #selBack b{white-space:nowrap}
