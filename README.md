@@ -174,9 +174,9 @@ Plus on avance, plus il y en a.
 - Lv, améliorations et artefacts se gardent toute la partie (même en changeant de héros) et repartent de zéro à la partie suivante. En coop, chaque joueur a les siens. Pas de RPG sur 2 téléphones.
 - Code : `js/rpg.js` (XP, écrans, artefacts), `heroStats()` dans `js/state.js` (caractéristiques du héros avec améliorations et artefacts), `PERKS` et `ARTS` dans `js/config.js`.
 
-## Bonus des sbires de plus en plus rares (bêta)
+## Bonus des sbires de plus en plus rares
 
-Quand un sbire lâche un bonus, c'est une arme, une vie ou des points. Sur la bêta, les vies et les armes deviennent plus rares au fil des niveaux, et ce qu'elles perdent devient des points (`dropOdds()` dans `js/combat.js`) :
+Quand un sbire lâche un bonus, c'est une arme, une vie ou des points. Les vies et les armes deviennent plus rares au fil des niveaux, et ce qu'elles perdent devient des points (`dropOdds()` dans `js/combat.js`) :
 
 | Niveau | 1 | 5 | 10 | 15 | 20 | 25 et + |
 |---|---|---|---|---|---|---|
@@ -236,7 +236,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique, le plein écran, la pause, les menus adaptés au téléphone, le RPG et les bonus plus rares (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique, le plein écran, la pause, les menus adaptés au téléphone, et le RPG (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
