@@ -7,7 +7,7 @@ import { loadInt } from './utils.js';
 export function mkSlot(hero, wpn) {
   return { hero, H: HEROES[hero], wpn, ammo: 0, p: null, out: false, wait: 0,
     owned: null, bag: null, // boutique (bêta) : armes achetées, munitions rangées de chaque arme
-    lv: 1, xp: 0, up: 0, ups: {}, arts: [] }; // RPG (bêta) : Lv, XP, Lv à fêter, améliorations, artefacts
+    lv: 1, xp: 0, up: 0, ups: {}, arts: [], found: [] }; // RPG : Lv, XP, Lv à fêter, améliorations, artefacts, artefacts rangés dans le sac
 }
 
 // Caractéristiques du héros d'un joueur : celles de son héros, plus ses améliorations et ses artefacts (bêta)

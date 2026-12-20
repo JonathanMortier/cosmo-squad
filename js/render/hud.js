@@ -20,7 +20,7 @@ export function hud(){
   let w0=adv(coinT,20,78)+adv(lifeT,20,66);
   const pl=S.players.map((q,i)=>{let w=0;
     if(S.coop)w+=ux?mw(t('p')+(i+1))+8:34;
-    if(rpg)w+=mw(t('lvShort')+q.lv)+12+q.arts.length*22;
+    if(rpg)w+=mw(t('lvShort')+q.lv)+12+q.arts.length*22+(q.found.length?30:0);
     if(q.H.shield&&q.p)w+=26;
     if(q.p&&q.p.big>0)w+=adv(String(Math.ceil(q.p.big)),24,54);
     else if(q.ammo>0)w+=adv(String(q.ammo),28,68);
@@ -61,6 +61,7 @@ export function hud(){
     if(rpg&&q.arts.length){ // artefacts portés
       ctx.save();ctx.font='14px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textBaseline='middle';
       for(const a of q.arts){ctx.fillText((ARTS.find(z=>z.id===a)||{}).ic||'',x,pd+9);x+=22}
+      if(q.found.length){ctx.fillText('🎒',x,pd+9);ctx.font='10px "Press Start 2P",monospace';ctx.fillStyle='#5cf2c8';ctx.fillText(String(q.found.length),x+17,pd+14);x+=30} // sac : artefacts à choisir en fin de niveau
       ctx.restore();
     }
   });

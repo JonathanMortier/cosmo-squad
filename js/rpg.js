@@ -15,7 +15,7 @@ import { levelMusic } from './ui/screens.js';
 export const rpgOn = () => FEATURES.rpg && !S.net;
 
 const sel = $('sel'), selT = $('selT'), perksEl = $('perks'), lvHero = $('lvHero');
-let openAt = 0, who = 0, mode = null, newArt = null, cards = [], relabel = () => {};
+let openAt = 0, who = 0, mode = null, newArt = null, cards = [], relabel = () => {}, done = null;
 
 // ---------- XP ----------
 
@@ -46,19 +46,33 @@ export function maybeArt(x, y) {
   if (!rpgOn()) return;
   const q = S.pl, luck = ups(q).luck || 0;
   if (Math.random() > ART_CHANCE * (1 + .5 * luck)) return;
-  const pool = ARTS.filter(a => !q.arts.includes(a.id) && !innate(q.hero, a.fl));
+  const pool = ARTS.filter(a => !q.arts.includes(a.id) && !q.found.includes(a.id) && !innate(q.hero, a.fl));
   if (!pool.length) return;
   const a = pool[Math.floor(Math.random() * pool.length)];
   S.items.push({ x, y, w: 20, h: 20, vx: (S.p.face || 1) * 60, vy: -380, t: 0, type: 'art', art: a.id, on: false });
   snd(1200, .2, 'triangle', 1800, .06);
 }
 
-// Artefact ramassé : place libre → on l'équipe ; sinon on choisit lequel remplacer
+// Artefact ramassé : place libre → on l'équipe ; sinon on choisit lequel remplacer.
+// Bêta (artBag) : le jeu ne s'arrête pas, l'artefact va dans le sac et on choisit à la fin du niveau.
 export function pickArt(id) {
   const q = S.pl;
-  if (q.arts.includes(id)) return;
+  if (q.arts.includes(id) || q.found.includes(id)) return;
   if (q.arts.length < 2) return equipArt(q, id);
+  if (FEATURES.artBag) {
+    q.found.push(id); JINGLES.power();
+    if (q.p) { say(q.p.x + 10, q.p.y - 24, '🎒 ' + artName(id), '#5cf2c8'); burst(q.p.x + 10, q.p.y + 15, '#5cf2c8', 12, 150); }
+    return;
+  }
   newArt = id; openScreen(S.cur, 'art');
+}
+
+// Fin du niveau : pour chaque artefact du sac, remplacer l'un des deux portés ou le laisser, puis fn()
+export function bagChoice(i, fn) {
+  const q = S.players[i];
+  if (!q || !q.found.length || !rpgOn()) return fn();
+  newArt = q.found[0]; done = () => { q.found.shift(); bagChoice(i, fn); };
+  openScreen(i, 'art');
 }
 
 function equipArt(q, id, drop) {
@@ -86,7 +100,9 @@ function openPerks(i) {
 }
 
 function openScreen(i, m, choices = []) {
-  who = i; mode = m; S.state = 'perk'; music(null);
+  who = i; mode = m;
+  if (done) { S.state = 'wselect'; music('title'); } // entre deux niveaux (sac d'artefacts)
+  else { S.state = 'perk'; music(null); }          // en plein niveau : le jeu se fige
   const q = S.players[i];
   sel.hidden = false; $('msg').hidden = true; showQR(false);
   for (const id of ['heroes', 'weapons', 'shop', 'wallet', 'selBack']) $(id).hidden = true;
@@ -140,6 +156,7 @@ function choose(c) {
   snd(660, .12, 'square', 1320, .06);
   c.fn();
   if (mode === 'perk') q.up = Math.max(0, q.up - 1);
+  if (done) { const fn = done; done = null; mode = null; perksEl.hidden = lvHero.hidden = true; return fn(); }
   close();
   checkLevelUp(); // autre Lv en attente (ou l'autre joueur en coop)
 }

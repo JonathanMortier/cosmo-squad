@@ -170,7 +170,7 @@ Plus on avance, plus il y en a.
 | Protection | +0,75 s d'invincibilité après un coup | 2 |
 | Chance | plus de bonus lâchés et plus d'artefacts dans les boîtes | 3 |
 
-- **Artefacts** : une boîte (caisse turquoise ou bloc ?) contient parfois un artefact (20 %, plus avec la Chance). Le héros en porte 2 au plus ; s'il en trouve un 3e, il choisit lequel remplacer, ou le laisse. Ils donnent le pouvoir d'un autre héros : 🛡️ Bouclier, 🥾 Bottes de saut, 🗡️ Épée, 🪶 Plume cosmique (double saut), ☂️ Parapluie (vol plané), 🚀 Réacteur (dash), 🧲 Aimant. Un héros ne trouve jamais un artefact qu'il porte déjà, ni son propre pouvoir.
+- **Artefacts** : une boîte (caisse turquoise ou bloc ?) contient parfois un artefact (20 %, plus avec la Chance). Le héros en porte 2 au plus ; s'il en trouve un 3e, il choisit lequel remplacer, ou le laisse. Sur la bêta, le jeu ne s'arrête plus : l'artefact va dans le sac (🎒 et leur nombre dans la barre d'infos) et le choix se fait à la fin du niveau, avant la boutique. Ils donnent le pouvoir d'un autre héros : 🛡️ Bouclier, 🥾 Bottes de saut, 🗡️ Épée, 🪶 Plume cosmique (double saut), ☂️ Parapluie (vol plané), 🚀 Réacteur (dash), 🧲 Aimant. Un héros ne trouve jamais un artefact qu'il porte déjà, ni son propre pouvoir.
 - Lv, améliorations et artefacts se gardent toute la partie (même en changeant de héros) et repartent de zéro à la partie suivante. En coop, chaque joueur a les siens. Pas de RPG sur 2 téléphones.
 - Code : `js/rpg.js` (XP, écrans, artefacts), `heroStats()` dans `js/state.js` (caractéristiques du héros avec améliorations et artefacts), `PERKS` et `ARTS` dans `js/config.js`.
 
@@ -236,7 +236,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones et le sac d'artefacts (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code

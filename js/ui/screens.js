@@ -10,6 +10,7 @@ import { t, num, clock, onLang, nextLang } from '../i18n.js';
 import { hostGame, joinGame, stop as stopNet, sendLevel, sendScreen, askPick } from '../net.js';
 import { showSelect, showWeapons, hideChoosers } from './choosers.js';
 import { showShop, firstWeapon } from './shop.js';
+import { bagChoice } from '../rpg.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
 import { showQR, drawQR, gameUrl } from './qr.js';
 
@@ -39,9 +40,13 @@ function nextLevel(n, pickHero) {
     if (remote(i)) return askPick(k, n, next);
     use(i);
     if (k === 'hero') return showSelect(next, who(i));
-    // boutique (bêta) : après le 1er niveau, on achète armes et munitions avec ses pièces
-    if (FEATURES.shop && n > 1) return showShop(n, next, who(i), prev);
-    showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i), prev);
+    // artefacts trouvés pendant le niveau quand les 2 emplacements étaient pleins : on choisit maintenant
+    bagChoice(i, () => {
+      use(i);
+      // boutique : après le 1er niveau, on achète armes et munitions avec ses pièces
+      if (FEATURES.shop && n > 1) return showShop(n, next, who(i), prev);
+      showWeapons(n, FEATURES.shop ? () => { firstWeapon(); next(); } : next, who(i), prev);
+    });
   };
   const steps = [];
   if (pickHero) S.players.forEach((q, i) => steps.push(step(i, 'hero')));
