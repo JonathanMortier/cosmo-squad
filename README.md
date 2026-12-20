@@ -21,15 +21,15 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 | Se déplacer | Flèches, Q/D ou A/D | Stick gauche ou croix | Boutons ◀ ▶ |
 | Sauter | Espace, Haut, W ou Z | A | Saut |
 | Tirer | X, K ou J | X, B ou gâchette droite | Tir |
-| Pause (bêta) | P ou Échap | Start | Bouton ⏸ en haut à droite |
+| Pause | P ou Échap | Start | Bouton ⏸ en haut à droite |
 | Son (musique+sons / sons / muet) | M | View | Bouton « Musique et sons » |
 | Choisir héros / arme | 1–8 / 1–4, flèches + Entrée | Croix ou stick + A | Toucher la carte |
 | Fin de niveau | Entrée = suivant, H = changer de héros | A ou Start = suivant, Y = changer de héros | Boutons |
 | Nom du record | Clavier | Haut/bas = lettre, droite = lettre suivante, gauche = effacer, A = valider | Clavier |
 
-La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
+La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
-## Pause et téléphone (bêta)
+## Pause et téléphone
 
 - **Pause** : touche P ou Échap, Start à la manette, ou le bouton ⏸ sous le score sur téléphone. Le jeu se met aussi en pause tout seul quand on quitte l'appli (appel, autre appli, écran verrouillé). Le menu pause propose « Reprendre » (Entrée) et « Quitter la partie » (Q), et donne accès à la langue, au son et au plein écran. Pas de pause sur 2 téléphones, pour ne pas bloquer l'autre joueur.
 - **Menus sur téléphone** : les boutons de jeu ne s'affichent que pendant un niveau. L'écran titre est plus compact, pour que « Jouer » reste visible même sur un petit iPhone ou en paysage. En paysage, la barre du haut se cache pendant le jeu.
@@ -40,7 +40,7 @@ La manette n'est active que sur la bêta pour l'instant. Elle marche en USB ou e
 - **Game over** : le nom du dernier record est déjà rempli. Sur téléphone, le clavier ne s'ouvre que si on touche le champ : un seul « OK » suffit.
 - **Commandes tactiles** : on peut glisser le doigt de ◀ à ▶ sans le lever. Au premier niveau joué sur téléphone, des bulles montrent une seule fois à quoi servent les boutons.
 
-## Plein écran (bêta)
+## Plein écran
 
 Le bouton ⛶ à côté du son (ou la touche **F**) passe le jeu en plein écran ; la touche Échap ou le même bouton en sortent. Sur ordinateur, le jeu prend alors tout l'écran et les boutons langue, son et plein écran se rangent en bas à droite.
 
@@ -119,11 +119,11 @@ En Difficile, les sbires renforcés sont **rouges** (halo rouge pour les sbires 
 
 Le décor des niveaux est le même dans les trois modes (en Difficile, certaines caisses turquoise sont seulement remplacées par des blocs **?**) ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
 
-## Plateformes mobiles (bêta)
+## Plateformes mobiles
 
 À partir du niveau 3, des plateformes bougent au-dessus des trous : de gauche à droite, puis aussi de haut en bas à partir du niveau 5 (avec des pièces en haut). Plus on avance, plus il y en a et plus elles vont vite. Le héros posé dessus est emporté ; on les traverse par en dessous.
 
-## Boutique (bêta)
+## Boutique
 
 Au niveau 1, on choisit son arme comme avant. Ensuite, à la fin de chaque niveau, la boutique remplace le choix de l'arme : on dépense les pièces ramassées.
 
@@ -142,7 +142,7 @@ Au niveau 1, on choisit son arme comme avant. Ensuite, à la fin de chaque nivea
 - Une vie toutes les 100 pièces **ramassées**, même si on en a dépensé.
 - En coop, les pièces sont communes et chaque joueur passe à la boutique à son tour. Sur 2 téléphones, le joueur 2 choisit encore son arme sans payer.
 
-## Pièges et décor (bêta)
+## Pièges et décor
 
 De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de boss) :
 
@@ -155,7 +155,7 @@ De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de 
 
 Plus on avance, plus il y en a.
 
-## RPG : Lv du héros, améliorations et artefacts (bêta)
+## RPG : Lv du héros, améliorations et artefacts
 
 - **XP** : chaque sbire battu rapporte de l'XP au joueur qui l'a battu (10 à 15, +5 pour un sbire blindé ou coriace). Battre un boss en donne à toute l'équipe. La jauge violette sous « Lv » dans la barre d'infos montre la progression.
 - **Lv** : il faut 40 XP pour passer au Lv 2, puis 25 de plus à chaque Lv. À chaque Lv, le jeu se fige et montre le héros avec 3 améliorations tirées au hasard (touches 1 à 3, flèches ou doigt) :
@@ -210,7 +210,7 @@ Nova (double saut), Bolt (bouclier), Zia (planeur), Rex (charge), Luma (munition
 | Glorb chasseur (œil rouge) | 8 | Repère le joueur proche et fonce vers lui, mais s'arrête au bord du vide | 200 |
 | Méga-Glorb (boss) | 5, 10, 15… | Saute, tire du plasma, appelle des renforts | 5 000 × numéro |
 
-Sur la bêta, chaque monde a son propre boss (sur `main`, c'est toujours le Méga-Glorb) :
+Chaque monde a son propre boss :
 
 | Boss | Niveau | Attaques |
 |---|---|---|
@@ -236,7 +236,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la manette, la coop à 2, le jeu sur 2 téléphones, les plateformes mobiles, les boss variés, les pièges du décor, la boutique, le plein écran, la pause, les menus adaptés au téléphone, et le RPG (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2 et le jeu sur 2 téléphones (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
