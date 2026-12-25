@@ -37,14 +37,30 @@ let wasPlay = false;               // pour ne pas tirer/sauter avec le bouton qu
 // Manettes branchées, dans l'ordre de branchement
 const connected = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(g => g && g.connected);
 
+// Croix rapportée autrement que par les boutons 12 à 15 (manettes « non standard »,
+// fréquent sur téléphone) : axes 6/7, ou axe 9 en « chapeau » (repos vers 1,29 ;
+// haut −1, droite −0,43, bas 0,14, gauche 0,71). On note la valeur de repos de chaque
+// axe la 1re fois qu'on le voit, pour ne pas prendre une gâchette au repos (−1) pour une flèche.
+const rest = {};
+function hatOf(gp) {
+  if (gp.mapping === 'standard') return [0, 0];
+  const r = rest[gp.index] ||= [...gp.axes];
+  let x = 0, y = 0;
+  if (gp.axes.length >= 8 && Math.abs(r[6] || 0) < .2 && Math.abs(r[7] || 0) < .2) { x = gp.axes[6] || 0; y = gp.axes[7] || 0; }
+  const h = gp.axes[9];
+  if (h !== undefined && (r[9] || 0) > 1.1 && h <= 1.05) {
+    const a = Math.round((h + 1) / (2 / 7)) % 8; // 0 haut, 1 haut-droite, 2 droite… 7 haut-gauche
+    x = [0, 1, 1, 1, 0, -1, -1, -1][a]; y = [-1, -1, 0, 1, 1, 1, 0, -1][a];
+  }
+  return [x, y];
+}
+
 // Lit des manettes et fusionne leurs commandes.
 function read(pads) {
   const a = blank();
   for (const gp of pads) {
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-    // croix rapportée en axes 6/7 par certaines manettes non standard
-    const hat = FEATURES.padMenu && gp.mapping !== 'standard' && gp.axes.length >= 8;
-    const hx = hat ? gp.axes[6] || 0 : 0, hy = hat ? gp.axes[7] || 0 : 0;
+    const [hx, hy] = FEATURES.padMenu ? hatOf(gp) : [0, 0];
     a.left  ||= down(gp, LEFT)  || ax < -DEAD || hx < -DEAD;
     a.right ||= down(gp, RIGHT) || ax > DEAD  || hx > DEAD;
     a.up    ||= down(gp, UP)    || ay < -DEAD || hy < -DEAD;
@@ -101,6 +117,7 @@ function route(pads) {
 export function pollGamepad() {
   const pads = connected(), a = read(pads);
   if (!a.any) { if (prev.any) release(); prev = a; return; }
+  document.body.classList.add('pad'); // surbrillance des cartes même après un toucher (voir style.css)
   const now = performance.now(), edge = k => a[k] && !prev[k];
 
   if (S.state === 'play') {
@@ -145,6 +162,17 @@ export function pollGamepad() {
   prev = a;
 }
 
+// ?pad dans l'adresse : affiche ce que la manette envoie (nom, disposition, boutons, axes, touches)
+let lastKey = '';
+function padDebug() {
+  const pads = connected(), d = $('padmsg');
+  d.hidden = false; d.classList.add('long'); clearTimeout(toastTimer);
+  d.textContent = (pads.map(gp => gp.id.slice(0, 40) + ' · ' + (gp.mapping || 'non standard') +
+    ' · boutons: ' + (gp.buttons.map((b, i) => (b.pressed || b.value > .5) ? i : -1).filter(i => i >= 0).join(',') || '—') +
+    ' · axes: ' + gp.axes.map((v, i) => Math.abs(v) > .2 ? i + '=' + v.toFixed(2) : '').filter(Boolean).join(' ')).join(' | ') || 'aucune manette') +
+    ' · touche: ' + (lastKey || '—');
+}
+
 // Petit message à la connexion / déconnexion d'une manette
 function toast(text) {
   const t = $('padmsg');
@@ -154,6 +182,19 @@ function toast(text) {
 }
 
 export function initGamepad() {
+  if (new URLSearchParams(location.search).has('pad')) {
+    addEventListener('keydown', e => { lastKey = e.code || e.key; }, true);
+    setInterval(padDebug, 100);
+  }
+  // Croix envoyée comme des flèches du clavier (certaines manettes sur téléphone) :
+  // si aucune carte n'a le focus, la 1re flèche le donne à la carte choisie
+  if (FEATURES.padMenu) addEventListener('keydown', e => {
+    if (!/^Arrow/.test(e.code || e.key) || $('sel').hidden) return;
+    const grid = ['heroes', 'shop', 'perks', 'weapons'].map($).find(g => !g.hidden);
+    if (!grid || grid.contains(document.activeElement)) return;
+    const c = grid.children[grid.id === 'heroes' ? S.hero : grid.id === 'weapons' ? S.wpn : 0] || grid.children[0];
+    if (c) { e.preventDefault(); c.focus({ preventScroll: true }); }
+  });
   addEventListener('gamepadconnected', e => {
     document.body.classList.add('pad');
     toast(t('padOn'));

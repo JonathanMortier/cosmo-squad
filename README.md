@@ -27,7 +27,7 @@ puis ouvrir http://localhost:8000. Aucune installation ni compilation n'est néc
 | Fin de niveau | Entrée = suivant, H = changer de héros | A ou Start = suivant, Y = changer de héros | Boutons |
 | Nom du record | Clavier | Haut/bas = lettre, droite = lettre suivante, gauche = effacer, A = valider | Clavier |
 
-Sur la bêta, dans les menus, **X** valide aussi et **Y** revient en arrière (choix de l'arme, boutique). La croix marche aussi sur les manettes de téléphone qui la signalent autrement. Le bouton qui lance le niveau ne fait ni sauter ni tirer tant qu'il n'est pas relâché.
+Sur la bêta, dans les menus, **X** valide aussi et **Y** revient en arrière (choix de l'arme, boutique). La croix marche aussi sur les manettes de téléphone qui la signalent autrement (axes ou flèches du clavier), et la carte choisie reste éclairée même après avoir touché l'écran. Pour voir ce qu'envoie une manette, ajoute `?pad` à l'adresse. Le bouton qui lance le niveau ne fait ni sauter ni tirer tant qu'il n'est pas relâché.
 
 La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si elle n'est pas détectée, appuie sur un bouton : le navigateur ne la montre qu'après un premier appui.
 
