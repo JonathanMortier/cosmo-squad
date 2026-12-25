@@ -95,7 +95,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: true, lifts: true, bosses: true, decor: true, shop: true, fs: true, ux: true, pause: true, rpg: true, drops: true, artBag: LAB, padMenu: LAB }; // coop à 2, jeu sur 2 téléphones, artefacts rangés jusqu'à la fin du niveau, X/Y dans les menus à la manette (bêta) ; tout le reste partout
+export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: true, lifts: true, bosses: true, decor: true, shop: true, fs: true, ux: true, pause: true, rpg: true, drops: true, artBag: LAB, padMenu: LAB, xtrem: LAB }; // coop à 2, jeu sur 2 téléphones, artefacts rangés jusqu'à la fin du niveau, X/Y dans les menus à la manette, mode Xtrem (bêta) ; tout le reste partout
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),
@@ -103,10 +103,13 @@ export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: tru
 export const MODES = {
   easy:   { spd: .75, count: .65, armor: .4, hp: 0, boss: .7, ammo: 1,  guns: 1 },
   normal: { spd: 1,   count: 1,   armor: 1,  hp: 0, boss: 1,  ammo: 1,  guns: 1 },
-  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4, ammo: .6, guns: .55 }
+  hard:   { spd: 1.25, count: 1.4, armor: 1.6, hp: 1, boss: 1.4, ammo: .6, guns: .55 },
+  // Xtrem (bêta) : sbires bien plus rapides et presque toujours en duo, beaucoup de coriaces,
+  // boss 2 fois plus solides, peu de munitions, vies lâchées 2 fois plus rares, 2 vies au départ
+  xtrem:  { spd: 1.5, count: 1.85, armor: 2.4, hp: 2, boss: 2, ammo: .45, guns: .35, life: .5, lives: 2 }
 };
 export const modeOf = m => MODES[m] || MODES.normal;
-export const MODE_IDS = ['easy', 'normal', 'hard'];
+export const MODE_IDS = ['easy', 'normal', 'hard'].concat(FEATURES.xtrem ? ['xtrem'] : []);
 
 // Clés du stockage local du navigateur (séparées en bêta pour ne pas mélanger réglages et scores)
 const PREFIX = BETA ? 'cosmo-squad-beta-' : 'cosmo-squad-';

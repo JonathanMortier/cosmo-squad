@@ -144,6 +144,8 @@ body.touch #qr{display:none}
 #modes button{font:600 14px Rubik,system-ui,sans-serif;color:#d6d0ff;background:#120d33;border:2px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px;box-shadow:none;cursor:pointer}
 #modes button[aria-checked=true]{color:#120d33;background:#5cf2c8;border-color:#5cf2c8}
 #modes button[data-m=hard][aria-checked=true]{background:#ff6b8a;border-color:#ff6b8a}
+#modes button[data-m=xtrem]{border-color:#7a1f3d}
+#modes button[data-m=xtrem][aria-checked=true]{background:#d7263d;border-color:#ffd34d;color:#fff}
 #modes button:active{transform:none;box-shadow:none}
 
 /* Boutique (bêta) : pièces en poche, cartes trop chères grisées, bouton Continuer sur toute la largeur */

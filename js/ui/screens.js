@@ -1,6 +1,6 @@
 // Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
-import { FEATURES, KEYS, MODE_IDS, HEROES } from '../config.js';
+import { FEATURES, KEYS, MODE_IDS, HEROES, modeOf } from '../config.js';
 import { $, save, loadStr } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
@@ -26,7 +26,7 @@ let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 // coop : 2 joueurs (même écran, ou 2 téléphones si S.net) ; vies communes : 5 au lieu de 3
 export function newGame(coop = S.coop) {
   setTeam(coop);
-  S.score = 0; S.coinN = S.coinAll = 0; S.lives = coop ? 5 : 3; S.total = 0;
+  S.score = 0; S.coinN = S.coinAll = 0; S.lives = (coop ? 5 : 3) - (3 - (modeOf(S.mode).lives || 3)); // Xtrem : une vie de moins S.total = 0;
   nextLevel(1, true);
 }
 
@@ -276,6 +276,7 @@ export function netLost(mode) {
 function paintModes() {
   for (const b of modesEl.querySelectorAll('button')) {
     const i = MODE_IDS.indexOf(b.dataset.m);
+    b.hidden = i < 0; if (i < 0) continue; // Xtrem : bêta seulement
     b.textContent = t('modes')[i]; b.setAttribute('aria-checked', String(S.mode === b.dataset.m));
   }
 }
@@ -350,7 +351,7 @@ export function initScreens() {
     if (e.repeat) return;
     if (msg.hidden || performance.now() - S.overAt < 600) return;
     if (!modesEl.hidden && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { // ← → : mode de difficulté
-      e.preventDefault(); setMode(MODE_IDS[Math.max(0, Math.min(2, MODE_IDS.indexOf(S.mode) + (e.code === 'ArrowRight' ? 1 : -1)))]); return;
+      e.preventDefault(); setMode(MODE_IDS[Math.max(0, Math.min(MODE_IDS.length - 1, MODE_IDS.indexOf(S.mode) + (e.code === 'ArrowRight' ? 1 : -1)))]); return;
     }
     if (cancelFn && (e.code === 'Escape' || ((e.code === 'Enter' || e.code === 'NumpadEnter') && mb.hidden))) { e.preventDefault(); netx.click(); return; } // Échap (ou A à la manette) : annuler
     if ((e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !mb.hidden) { e.preventDefault(); mb.click(); }

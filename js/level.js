@@ -219,8 +219,9 @@ export function buildLevel(n) {
 
   // Difficile : sbires « coriaces » (couleur rouge) : blindés à 3 points de vie, sbires spéciaux
   // (ailés, ressorts, cracheurs) : la moitié à 2 ; sbires simples : un quart à 2
+  // Xtrem (hp 2) : deux fois plus de coriaces (sbires spéciaux : tous à 2 ; simples : la moitié)
   if (M.hp) for (const e of S.enemies) {
-    const hp = e.hp > 1 ? 3 : RM() < (e.kind !== 'walk' ? .5 : .25) ? 2 : 1;
+    const hp = e.hp > 1 ? 3 : RM() < Math.min(1, (e.kind !== 'walk' ? .5 : .25) * M.hp) ? 2 : 1;
     if (hp > e.hp) { e.hp = hp; e.tough = true; }
   }
 

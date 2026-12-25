@@ -104,20 +104,22 @@ Fonctionnement :
 
 ## Modes de difficulté
 
-Sur l'écran titre, choisis **Facile**, **Normal** ou **Difficile** (ou <kbd>←</kbd> <kbd>→</kbd>). Le choix est gardé sur l'appareil.
+Sur l'écran titre, choisis **Facile**, **Normal**, **Difficile** ou, sur la bêta, **Xtrem** (ou <kbd>←</kbd> <kbd>→</kbd>). Le choix est gardé sur l'appareil.
 
-| | Facile | Normal | Difficile |
-|---|---|---|---|
-| Vitesse des sbires (et du boss) | × 0,75 | × 1 | × 1,25 |
-| Nombre de sbires | environ 1/3 en moins | normal | environ 40 % en plus |
-| Sbires blindés | beaucoup plus rares | normal | plus fréquents, 3 points de vie |
-| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | la moitié à 2 |
-| Sbires simples | 1 point de vie | 1 | un quart à 2 |
-| Vie du boss | × 0,7 | × 1 | × 1,4 |
-| Munitions (au départ et par recharge) | normales | normales | × 0,6 |
-| Caisses turquoise et bonus d'arme | normaux | normaux | environ moitié moins |
+| | Facile | Normal | Difficile | Xtrem (bêta) |
+|---|---|---|---|---|
+| Vitesse des sbires (et du boss) | × 0,75 | × 1 | × 1,25 | × 1,5 |
+| Nombre de sbires | environ 1/3 en moins | normal | environ 40 % en plus | presque tous en duo (environ 85 % en plus) |
+| Sbires blindés | beaucoup plus rares | normal | plus fréquents, 3 points de vie | encore plus fréquents, 3 points de vie |
+| Sbires spéciaux (ailés, ressorts, cracheurs) | 1 point de vie | 1 | la moitié à 2 | tous à 2 |
+| Sbires simples | 1 point de vie | 1 | un quart à 2 | la moitié à 2 |
+| Vie du boss | × 0,7 | × 1 | × 1,4 | × 2 |
+| Munitions (au départ et par recharge) | normales | normales | × 0,6 | × 0,45 |
+| Caisses turquoise et bonus d'arme | normaux | normaux | environ moitié moins | environ 2/3 en moins |
+| Vies lâchées par les sbires | normales | normales | normales | 2 fois plus rares |
+| Vies au départ | 3 | 3 | 3 | 2 (4 à deux) |
 
-En Difficile, les sbires renforcés sont **rouges** (halo rouge pour les sbires spéciaux). Au-dessus de chaque sbire qui a plus d'un point de vie, de petits carrés montrent les points qui lui restent.
+En Difficile et en Xtrem, les sbires renforcés sont **rouges** (halo rouge pour les sbires spéciaux). Au-dessus de chaque sbire qui a plus d'un point de vie, de petits carrés montrent les points qui lui restent.
 
 Le décor des niveaux est le même dans les trois modes (en Difficile, certaines caisses turquoise sont seulement remplacées par des blocs **?**) ; Normal est le jeu d'origine. Le mode s'affiche au début de chaque niveau et dans les meilleurs scores (sauf Normal).
 
@@ -240,7 +242,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts et les boutons X/Y de la manette dans les menus (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus et le mode Xtrem (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code

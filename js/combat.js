@@ -47,7 +47,7 @@ function dropFrom(x, y) {
 //   arme : 45 % au niveau 1 → 33 % au 10 → 19 % au 20 → 13,5 % au minimum (dès le 25), × le mode
 export function dropOdds(n, mode = 'normal') {
   const g = FEATURES.drops ? Math.max(.3, 1 - (n - 1) * .03) : 1, l = FEATURES.drops ? Math.max(.25, 1 - (n - 1) * .035) : 1;
-  return { gun: .45 * modeOf(mode).guns * g, life: .22 * l };
+  return { gun: .45 * modeOf(mode).guns * g, life: .22 * l * (modeOf(mode).life || 1) };
 }
 
 function killFoe(e) {
