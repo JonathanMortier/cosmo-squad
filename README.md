@@ -172,6 +172,8 @@ Plus on avance, plus il y en a.
 | Protection | +0,75 s d'invincibilité après un coup | 2 |
 | Chance | plus de bonus lâchés et plus d'artefacts dans les boîtes | 3 |
 
+Il n'y a pas de Lv maximum. Quand il reste moins de 3 améliorations possibles (rangs au maximum, 9 vies), l'écran propose aussi des choix sans limite : 💰 Trésor (+25 pièces), 🎯 Recharge (munitions au maximum) et ⭐ Gros score (+2000 points).
+
 - **Artefacts** : une boîte (caisse turquoise ou bloc ?) contient parfois un artefact (20 %, plus avec la Chance). Le héros en porte 2 au plus ; s'il en trouve un 3e, il choisit lequel remplacer, ou le laisse. Sur la bêta, le jeu ne s'arrête plus : l'artefact va dans le sac (🎒 et leur nombre dans la barre d'infos) et le choix se fait à la fin du niveau, avant la boutique. Ils donnent le pouvoir d'un autre héros : 🛡️ Bouclier, 🥾 Bottes de saut, 🗡️ Épée, 🪶 Plume cosmique (double saut), ☂️ Parapluie (vol plané), 🚀 Réacteur (dash), 🧲 Aimant. Un héros ne trouve jamais un artefact qu'il porte déjà, ni son propre pouvoir.
 - Lv, améliorations et artefacts se gardent toute la partie (même en changeant de héros) et repartent de zéro à la partie suivante. En coop, chaque joueur a les siens. Pas de RPG sur 2 téléphones.
 - Code : `js/rpg.js` (XP, écrans, artefacts), `heroStats()` dans `js/state.js` (caractéristiques du héros avec améliorations et artefacts), `PERKS` et `ARTS` dans `js/config.js`.

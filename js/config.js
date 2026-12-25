@@ -23,6 +23,13 @@ export const PERKS = [
   { id: 'guard', ic: '✨', max: 2 },  // +0,75 s d'invincibilité après un coup
   { id: 'luck',  ic: '🍀', max: 3 }   // plus de bonus lâchés et d'artefacts dans les boîtes
 ];
+// Choix sans limite, proposés quand il reste moins de 3 améliorations possibles
+// (sinon, une fois tout au maximum, l'écran de Lv n'avait plus aucun choix)
+export const PERKS_X = [
+  { id: 'coins',  ic: '💰', max: Infinity }, // +25 pièces (boutique)
+  { id: 'refill', ic: '🎯', max: Infinity }, // munitions rechargées au maximum
+  { id: 'score',  ic: '⭐', max: Infinity }  // +2000 points
+];
 // Artefacts : trouvés dans les boîtes (caisses turquoise et blocs ?), 2 au plus sur le héros.
 // fl : pouvoir de héros donné par l'artefact (le même que celui du héros qui l'a déjà)
 export const ARTS = [

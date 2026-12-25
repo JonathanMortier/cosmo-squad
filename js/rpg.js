@@ -1,7 +1,7 @@
 // RPG (bêta) : XP, Lv du héros, améliorations au choix et artefacts trouvés dans les boîtes.
 // Chaque joueur a son Lv, ses améliorations et ses 2 emplacements d'artefacts (voir mkSlot et heroStats dans state.js).
 // Pas de RPG sur 2 téléphones (le 2e téléphone ne fait qu'afficher la partie).
-import { PERKS, ARTS, WPN, FEATURES, ART_CHANCE, xpNeed, modeOf } from './config.js';
+import { PERKS, PERKS_X, ARTS, WPN, FEATURES, ART_CHANCE, xpNeed, modeOf } from './config.js';
 import { S, heroStats, innate } from './state.js';
 import { $ } from './utils.js';
 import { snd, music, JINGLES } from './audio.js';
@@ -95,7 +95,11 @@ function openPerks(i) {
   const q = S.players[i];
   const pool = PERKS.filter(p => (q.ups[p.id] || 0) < p.max && (p.id !== 'heart' || S.lives < 9));
   for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
-  mode = 'perk'; openScreen(i, 'perk', pool.slice(0, 3));
+  // presque tout au maximum : on complète avec des choix sans limite (jamais d'écran vide)
+  const extra = PERKS_X.filter(p => p.id !== 'coins' || FEATURES.shop);
+  const choices = pool.slice(0, 3).concat(extra).slice(0, 3);
+  if (!choices.length) { q.up = 0; return; }
+  mode = 'perk'; openScreen(i, 'perk', choices);
   JINGLES.life();
 }
 
@@ -109,7 +113,7 @@ function openScreen(i, m, choices = []) {
   perksEl.hidden = lvHero.hidden = false;
   perksEl.replaceChildren();
   cards = m === 'perk'
-    ? choices.map(p => ({ ic: p.ic, txt: () => { const [n, d] = t('perks')[PERKS.indexOf(p)]; const lv = q.ups[p.id] || 0;
+    ? choices.map(p => ({ ic: p.ic, txt: () => { const [n, d] = PERKS.includes(p) ? t('perks')[PERKS.indexOf(p)] : t('perksX')[PERKS_X.indexOf(p)]; const lv = q.ups[p.id] || 0;
         return [n, p.max < 99 ? t('perkLv', lv + 1, p.max) : '', d]; }, fn: () => applyPerk(q, p.id) }))
     : [...q.arts.map(a => ({ ic: a, art: true, txt: () => [artName(a), t('artSwap'), artDesc(a)], fn: () => equipArt(q, newArt, a) })),
        { ic: newArt, art: true, no: true, txt: () => [t('artKeep'), t('artLeave', artName(newArt)), ''], fn: () => {} }];
@@ -146,6 +150,9 @@ function openScreen(i, m, choices = []) {
 function applyPerk(q, id) {
   q.ups[id] = (q.ups[id] || 0) + 1;
   if (id === 'heart') S.lives = Math.min(9, S.lives + 1);
+  if (id === 'coins') S.coinN += 25;
+  if (id === 'score') S.score += 2000;
+  if (id === 'refill') q.ammo = Math.max(q.ammo, Math.round(WPN[q.wpn].max * (1 + .3 * (q.ups.ammo || 0))));
   if (id === 'ammo') { const w = WPN[q.wpn]; q.ammo = Math.min(Math.round(w.max * (1 + .3 * q.ups.ammo)), q.ammo + Math.max(1, Math.round(w.start * .3 * modeOf(S.mode).ammo))); }
   q.H = heroStats(q);
 }
