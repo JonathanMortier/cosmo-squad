@@ -7,12 +7,16 @@
 //            deux manettes → la 1re pour le joueur 1, la 2e pour le joueur 2.
 // Menus    : A ou Start → valider, Y → changer de héros,
 //            croix ou stick → choisir dans les grilles, View → musique et sons.
+//            Bêta (padMenu) : X valide aussi, Y revient en arrière au choix de
+//            l'arme et dans la boutique ; croix lue aussi sur les manettes
+//            « non standard » (axes 6 et 7, fréquent sur téléphone).
 // Nom      : haut/bas → changer la lettre, droite → lettre suivante,
 //            gauche → effacer, A → valider.
 import { S } from './state.js';
 import { $ } from './utils.js';
 import { keysOf, press } from './input.js';
 import { t } from './i18n.js';
+import { FEATURES } from './config.js';
 
 // Boutons de la disposition standard (manette Xbox)
 const A = 0, B = 1, X = 2, Y = 3, RT = 7, VIEW = 8, START = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
@@ -28,6 +32,7 @@ let toastTimer = 0;
 const down = (gp, i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > .5));
 
 const blank = () => ({ left: false, right: false, up: false, down: false, jump: false, fire: false, ok: false, hero: false, audio: false, pause: false, any: false });
+let wasPlay = false;               // pour ne pas tirer/sauter avec le bouton qui a validé le menu
 
 // Manettes branchées, dans l'ordre de branchement
 const connected = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(g => g && g.connected);
@@ -37,13 +42,16 @@ function read(pads) {
   const a = blank();
   for (const gp of pads) {
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-    a.left  ||= down(gp, LEFT)  || ax < -DEAD;
-    a.right ||= down(gp, RIGHT) || ax > DEAD;
-    a.up    ||= down(gp, UP)    || ay < -DEAD;
-    a.down  ||= down(gp, DOWN)  || ay > DEAD;
+    // croix rapportée en axes 6/7 par certaines manettes non standard
+    const hat = FEATURES.padMenu && gp.mapping !== 'standard' && gp.axes.length >= 8;
+    const hx = hat ? gp.axes[6] || 0 : 0, hy = hat ? gp.axes[7] || 0 : 0;
+    a.left  ||= down(gp, LEFT)  || ax < -DEAD || hx < -DEAD;
+    a.right ||= down(gp, RIGHT) || ax > DEAD  || hx > DEAD;
+    a.up    ||= down(gp, UP)    || ay < -DEAD || hy < -DEAD;
+    a.down  ||= down(gp, DOWN)  || ay > DEAD  || hy > DEAD;
     a.jump  ||= down(gp, A);
     a.fire  ||= down(gp, X) || down(gp, B) || down(gp, RT);
-    a.ok    ||= down(gp, A) || down(gp, START);
+    a.ok    ||= down(gp, A) || down(gp, START) || (FEATURES.padMenu && down(gp, X));
     a.hero  ||= down(gp, Y);
     a.audio ||= down(gp, VIEW);
     a.pause ||= down(gp, START);
@@ -96,10 +104,13 @@ export function pollGamepad() {
   const now = performance.now(), edge = k => a[k] && !prev[k];
 
   if (S.state === 'play') {
+    const fresh = !wasPlay && FEATURES.padMenu; wasPlay = true;
     route(pads).forEach((list, i) => {
       if (i >= S.players.length) return;
       const r = read(list), h = held[i], ks = keysOf(i);
       for (const k of ['left', 'right', 'jump', 'fire']) {
+        // en arrivant en jeu, un bouton encore tenu (celui qui a validé) ne compte qu'une fois relâché
+        if (fresh && (k === 'jump' || k === 'fire')) { h[k] = r[k]; continue; }
         if (r[k] && !h[k]) press(k, i);
         else if (!r[k] && h[k]) ks[k] = false;
         h[k] = r[k];
@@ -109,6 +120,7 @@ export function pollGamepad() {
     if (edge('pause')) key('KeyP'); // Start : pause
     prev = a; return;
   }
+  wasPlay = false;
   release();
 
   const sel = !$('sel').hidden, form = !$('hf').hidden && !$('msg').hidden;
@@ -119,6 +131,7 @@ export function pollGamepad() {
     if (!grid.contains(document.activeElement)) (grid.children[grid.id === 'heroes' ? S.hero : grid.id === 'perks' ? 0 : S.wpn] || grid.children[0]).focus({ preventScroll: true });
     if (dir) key(dir, document.activeElement);
     if (edge('ok')) document.activeElement.click();
+    else if (FEATURES.padMenu && edge('hero') && (!$('weapons').hidden || !$('shop').hidden)) key('Escape'); // Y : retour
   } else if (form) {
     const nm = $('nm');
     if (document.activeElement !== nm) nm.focus({ preventScroll: true });
