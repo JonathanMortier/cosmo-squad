@@ -143,7 +143,8 @@ function openScreen(i, m, choices = []) {
     fitSel();
   };
   relabel();
-  cards[0].el.focus({ preventScroll: true });
+  // sac d'artefacts (fin de niveau) : curseur sur « Garder les miens » pour ne rien remplacer par mégarde
+  (done && m === 'art' ? cards[cards.length - 1] : cards[0]).el.focus({ preventScroll: true });
   openAt = performance.now();
 }
 
