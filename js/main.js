@@ -70,6 +70,11 @@ initChoosers(); initShop(); initFit(); initRpg(); if (FEATURES.fs) initFullscree
 initScores();
 initScreens();
 
+// Mode hors connexion (bêta) : sw.js garde une copie du jeu (seulement en https ou en local, pas dans Claude)
+if (FEATURES.offline && 'serviceWorker' in navigator && !window.claude && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
 // Dans Claude : garde la partie en cours quand la page est mise à jour.
 window.claude?.hot?.snapshot?.(() => ({ state: S.state, hero: S.hero, wpn: S.wpn, level: S.level, score: S.score, coins: S.coinN, lives: S.lives, ammo: S.ammo }));
 const boot = () => window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
