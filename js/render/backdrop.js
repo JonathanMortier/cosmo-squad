@@ -1,4 +1,5 @@
-// Décor de fond animé (bêta, FEATURES.parallax) : châteaux de l'espace, satellites et étoiles filantes.
+// Décor de fond animé (bêta, FEATURES.parallax) : satellites et étoiles filantes ;
+// avec FEATURES.castle, le château du boss au loin et la salle du château des niveaux de boss.
 // Dessiné par drawBg (world.js) entre la planète et les collines, avec sa propre vitesse de parallaxe.
 // Tout est tiré de hash() à partir de la position : le même endroit du niveau montre toujours le même décor.
 import { S } from '../state.js';
@@ -6,7 +7,6 @@ import { hash } from '../utils.js';
 import { ctx } from './canvas.js';
 import { T, FEATURES } from '../config.js';
 
-const CASTLE_PAR = .12, CASTLE_GAP = 640; // châteaux : défilent 8 fois moins vite que le niveau, un emplacement tous les 640 px
 const SAT_PAR = .05;                      // satellites : encore plus loin
 let lastT = 0;
 const meteors = [];                       // étoiles filantes en cours
@@ -15,71 +15,6 @@ const meteors = [];                       // étoiles filantes en cours
 function shade(hex, k) {
   const n = parseInt(hex.slice(1, 7), 16), f = c => Math.max(0, Math.min(255, Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k))));
   return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
-}
-
-// ---------- Châteaux de l'espace ----------
-
-// Une tour : corps, toit pointu ou dôme, fenêtres allumées, antenne avec feu clignotant
-function tower(x, base, w, h, roof, seed, col, lit) {
-  ctx.fillStyle = col;
-  ctx.fillRect(x, base - h, w, h);
-  // créneaux
-  for (let i = 0; i < w; i += 6) if ((i / 6) % 2 === 0) ctx.fillRect(x + i, base - h - 4, Math.min(4, w - i), 4);
-  const top = base - h - 4;
-  if (roof === 0) { // toit pointu
-    ctx.beginPath(); ctx.moveTo(x - 3, top + 4); ctx.lineTo(x + w / 2, top - w * 1.1); ctx.lineTo(x + w + 3, top + 4); ctx.fill();
-  } else if (roof === 1) { // dôme de verre
-    ctx.beginPath(); ctx.arc(x + w / 2, top + 4, w / 2 + 2, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = lit + '55'; ctx.beginPath(); ctx.arc(x + w / 2, top + 4, w / 2 - 1, Math.PI, 0); ctx.fill(); ctx.fillStyle = col;
-  }
-  // antenne et feu
-  const ay = roof === 0 ? top - w * 1.1 : roof === 1 ? top - w / 2 - 2 : top;
-  ctx.fillRect(x + w / 2 - .5, ay - 10, 1.5, 10);
-  if (Math.sin(S.t * 3 + seed * 9) > .3) { ctx.fillStyle = '#ff4d6d'; ctx.fillRect(x + w / 2 - 1.5, ay - 13, 4, 4); ctx.fillStyle = col; }
-  // fenêtres
-  ctx.fillStyle = lit;
-  for (let r = 0; r < Math.floor((h - 10) / 14); r++) for (let c = 0; c < Math.floor(w / 9); c++)
-    if (hash(seed * 31 + r, c * 7 + 3) < .45) ctx.fillRect(x + 3 + c * 9, base - h + 6 + r * 14, 3, 5);
-  ctx.fillStyle = col;
-}
-
-// Un château : donjon et tours autour ; flottant sur un rocher (qui ondule) ou posé derrière les collines
-function castle(cx, base, k, col, lit) {
-  const n = 2 + Math.floor(hash(k, 11) * 3), keepW = 26 + hash(k, 12) * 14, keepH = 50 + hash(k, 13) * 40;
-  const parts = [];
-  for (let i = 0; i < n; i++) {
-    const side = i % 2 ? 1 : -1, dist = keepW / 2 + 6 + Math.floor(i / 2) * 22;
-    parts.push({ x: cx + side * dist - (side < 0 ? 16 : 0), w: 14 + hash(k, 20 + i) * 6, h: keepH * (.45 + hash(k, 30 + i) * .45), roof: Math.floor(hash(k, 40 + i) * 3) });
-  }
-  // remparts entre les tours
-  const x0 = Math.min(...parts.map(p => p.x)), x1 = Math.max(...parts.map(p => p.x + p.w));
-  ctx.fillStyle = col; ctx.fillRect(x0, base - keepH * .3, x1 - x0, keepH * .3);
-  for (const p of parts) tower(p.x, base, p.w, p.h, p.roof, k * 13 + p.x, col, lit);
-  tower(cx - keepW / 2, base, keepW, keepH, Math.floor(hash(k, 14) * 2), k * 7, col, lit);
-  return [x0, x1];
-}
-
-function drawCastles(Wd, gy, ex) {
-  const col = shade(S.W.hills[0], .12), lit = S.W.i === 1 ? '#ffd34d' : '#ffe9a0';
-  const off = S.cam.x * CASTLE_PAR, k0 = Math.floor((off - 200) / CASTLE_GAP), k1 = Math.floor((off + Wd + 200) / CASTLE_GAP);
-  ctx.save(); ctx.globalAlpha = .7;
-  for (let k = k0; k <= k1; k++) {
-    const kk = k + 1013 * S.level;              // d'autres châteaux à chaque niveau
-    if (hash(kk, 5) > .7) continue;              // emplacement vide
-    const cx = k * CASTLE_GAP + 120 + hash(kk, 6) * (CASTLE_GAP - 240) - off;
-    if (Math.abs(cx - ex) < 120) continue;       // jamais devant la planète
-    if (hash(kk, 7) < .45) { // château flottant sur un rocher
-      const y = Math.max(110, gy * .45) + hash(kk, 8) * 40 + Math.sin(S.t * .8 + k) * 6;
-      const [x0, x1] = castle(cx, y, kk, col, lit);
-      ctx.fillStyle = shade(S.W.hills[0], -.1); ctx.beginPath(); ctx.moveTo(x0 - 8, y);
-      const steps = 7;
-      for (let i = 1; i < steps; i++) ctx.lineTo(x0 - 8 + (x1 - x0 + 16) * i / steps, y + 10 + (1 - Math.abs(i / steps - .5) * 2) * 40 + hash(kk, 50 + i) * 10);
-      ctx.lineTo(x1 + 8, y); ctx.fill();
-      // petits cailloux qui flottent dessous
-      for (let i = 0; i < 3; i++) ctx.fillRect(cx - 20 + i * 18, y + 60 + i * 7 + Math.sin(S.t * 1.3 + i + k) * 4, 4, 4);
-    } else castle(cx, gy - 60, kk, col, lit); // bas caché par les collines
-  }
-  ctx.restore();
 }
 
 // ---------- Satellites ----------
@@ -130,7 +65,7 @@ function drawMeteors(Wd, Hh, gy) {
 }
 
 // Appelé par drawBg après la planète, avant les collines. gy : hauteur du sol à l'écran.
-// ex : position de la planète à l'écran (les châteaux l'évitent).
+// ex : position de la planète à l'écran (pas utilisée pour l'instant).
 // ---------- Le château du boss, au loin (FEATURES.castle) ----------
 // Visible dans les 4 niveaux avant chaque boss, sur une montagne à l'horizon ; il grossit à chaque
 // niveau (on s'en approche) et sa lueur devient plus forte. Il glisse d'un 5e de l'écran sur tout le niveau.
@@ -179,7 +114,6 @@ export function drawBackdrop(Wd, Hh, gy, ex) {
   if (FEATURES.castle) drawBossKeep(Wd, gy);
   drawMeteors(Wd, Hh, gy);
   drawSatellites(Wd, Hh, gy);
-  drawCastles(Wd, gy, ex);
 }
 
 // ---------- Niveaux de boss : l'intérieur d'un château de l'espace (FEATURES.castle) ----------

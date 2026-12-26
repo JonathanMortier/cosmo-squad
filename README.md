@@ -159,7 +159,7 @@ De nouveaux éléments apparaissent au fil des niveaux (pas dans les arènes de 
 
 Plus on avance, plus il y en a.
 
-**Décor de fond animé (bêta)** : derrière les collines défilent, plus lentement que le niveau (parallaxe), des châteaux de l'espace (posés ou flottant sur un rocher, fenêtres allumées et feux qui clignotent, différents à chaque niveau), des satellites qui dérivent et tournent doucement, et de temps en temps une étoile filante (`js/render/backdrop.js`).
+**Décor de fond animé (bêta)** : derrière les collines dérivent des satellites qui tournent doucement, et de temps en temps passe une étoile filante (`js/render/backdrop.js`).
 
 **Le château du boss au loin (bêta)** : dans les 4 niveaux avant chaque boss, on voit au loin, sur une montagne, le château où il attend (lueur aux couleurs du monde, drapeau rouge à couronne). Il grossit à chaque niveau, à mesure qu'on s'en approche, et sa lueur devient plus forte.
 
@@ -278,7 +278,7 @@ js/
   render/
     canvas.js         canevas et adaptation à l'écran
     world.js          dessin du décor et du niveau
-    backdrop.js       décor de fond animé : châteaux, satellites, étoiles filantes ; salle du château des boss (bêta)
+    backdrop.js       décor de fond animé : satellites, étoiles filantes, château du boss au loin et salle du château des boss (bêta)
     sprites.js        dessin des héros, des sbires et des armes
     hud.js            barre d'infos en jeu
   ui/
