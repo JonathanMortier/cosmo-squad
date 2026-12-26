@@ -248,10 +248,13 @@ export const difficulty = n => Math.min(5, 1 + Math.floor((n - 1) / 5));
 // ---------- Niveau secret (bêta, FEATURES.secret) ----------
 // Après chaque boss : un puits vertical à grimper de plateforme en plateforme, sans aucun sbire,
 // rempli de pièces. La fusée attend tout en haut. Toujours le même pour un boss donné.
-export const SECRET_ROWS = 90;
+// Plus difficile à chaque boss (k = 1, 2, 3…) : puits plus haut, plateformes plus étroites (jamais moins de 3 cases),
+// puis friables (k ≥ 2) et mobiles (k ≥ 3).
 function buildSecret(n) {
-  const R = rng(n * 4421 + 99), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
-  const ROWS2 = S.ROWS = SECRET_ROWS, W = 22;                       // largeur du puits (cases)
+  const R = rng(n * 4421 + 99), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), k = Math.max(1, n / 5);
+  const ROWS2 = S.ROWS = Math.min(150, 70 + 15 * k), W = 22;         // hauteur (cases) ; largeur du puits
+  const wMin = 3, wMax = Math.max(wMin, 5 - Math.floor((k - 1) / 2)); // largeur des plateformes (5 cases, puis 3 au plus)
+  const pCrumble = k >= 2 ? Math.min(.5, (k - 1) * .12) : 0, pLift = k >= 3 ? Math.min(.4, (k - 2) * .1) : 0;
   const COLS = S.COLS = Math.max(W + 6, Math.ceil(S.view.w / T) + 2), L = Math.floor((COLS - W) / 2), Rt = L + W - 1;
   const grid = S.grid = Array.from({ length: ROWS2 }, () => Array(COLS).fill(' '));
   const fill = (x0, x1, y0, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = Math.max(0, x0); x <= Math.min(COLS - 1, x1); x++) grid[y][x] = c; };
@@ -263,13 +266,18 @@ function buildSecret(n) {
   const TOP = 8; // la fusée attend vers le haut (et de la place au-dessus pour le ciel)
   let x = L + 1, pw = 2, y = ROWS2 - 5, dir = 1;
   while (y > TOP + 3) {
-    const w = ri(3, 5);
+    const w = ri(wMin, wMax);
     // jamais au-dessus de la précédente (on s'y cognerait la tête) : 1 ou 2 cases de vide entre les deux (Bolt, le moins agile, y arrive sans élan)
     const at = d => d > 0 ? x + pw + ri(1, 2) : x - ri(1, 2) - w;
     let nx = at(dir);
     if (nx < L + 1 || nx + w > Rt) { dir = -dir; nx = at(dir); }
     if (nx < L + 1 || nx + w > Rt) nx = dir > 0 ? Rt - w : L + 1; // (puits trop étroit : contre le mur)
-    fill(nx, nx + w - 1, y, y, '=');
+    const r = y < ROWS2 - 5 ? R() : 1; // (la première, depuis le sol, reste simple)
+    if (r < pLift) { // plateforme mobile, qui va et vient de 1 ou 2 cases de chaque côté
+      const ax = ri(1, 2) * T * .9;
+      const x0 = Math.max(L * T + ax, Math.min((Rt + 1 - w) * T - ax, nx * T));
+      S.lifts.push({ x0, y0: y * T, ax, ay: 0, w: w * T, h: 12, f: .9 + R() * .5, ph: R() * 6.28 });
+    } else fill(nx, nx + w - 1, y, y, r < pLift + pCrumble ? 'C' : '='); // friable : tombe peu après qu'on s'y pose
     for (let i = 0; i < w; i++) coin(nx + i, y - 1);                           // pièces sur la plateforme
     if (R() < .5) { const cx = Math.round((x + nx + w / 2) / 2); coin(cx, y - 2); coin(cx, y - 3); } // pièces sur le trajet
     // de temps en temps, une petite plateforme bonus de l'autre côté, couverte de pièces

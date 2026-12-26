@@ -44,7 +44,7 @@ La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si
 
 ## Niveau secret (bêta)
 
-Après chaque boss, le bouton « Niveau secret » (Entrée) emmène dans un niveau caché : un grand puits **vertical**, **sans aucun sbire**, à grimper de plateforme en plateforme jusqu'à la fusée tout en haut. Il est rempli de pièces : les étoiles de fin dépendent de la part des pièces ramassées. Tomber ne coûte rien (on retombe plus bas, sans perdre de vie). « Changer de héros » (H) le passe. Toujours le même pour un boss donné ; pas sur 2 téléphones.
+Après chaque boss, le bouton « Niveau secret » (Entrée) emmène dans un niveau caché : un grand puits **vertical**, **sans aucun sbire**, à grimper de plateforme en plateforme jusqu'à la fusée tout en haut. Il devient plus difficile à chaque boss : puits plus haut (85 cases au 1er, jusqu'à 150), plateformes plus étroites (5 cases, puis 3), plateformes friables à partir du 2e boss et plateformes mobiles à partir du 3e. Il est rempli de pièces : les étoiles de fin dépendent de la part des pièces ramassées. Tomber ne coûte rien (on retombe plus bas, sans perdre de vie). « Changer de héros » (H) le passe. Toujours le même pour un boss donné ; pas sur 2 téléphones.
 
 ## Sauvegardes (bêta)
 
