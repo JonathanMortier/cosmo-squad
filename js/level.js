@@ -25,7 +25,9 @@ export function buildLevel(n) {
   // Facile : certains sbires ne sont pas placés ; Difficile : certains ont un compagnon à côté
   const keep = () => M.count >= 1 || RM() < M.count, extra = () => M.count > 1 && RM() < M.count - 1;
   const isBoss = n % 5 === 0;
-  const COLS = S.COLS = isBoss ? 46 : Math.min(260, 120 + n * 6);
+  // longueur (cases) : 120 + 6 par niveau, plafonnée à 260 (niveau 23).
+  // bêta (FEATURES.longer) : à partir du niveau 11, +9 par niveau, jusqu'à 480 (niveau 43) ; niveaux 1 à 10 inchangés
+  const COLS = S.COLS = isBoss ? 46 : FEATURES.longer ? Math.min(480, 120 + n * 6 + Math.max(0, n - 10) * 3) : Math.min(260, 120 + n * 6);
   const grid = S.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
 
   const fill = (x0, x1, y0, y1, c) => {
