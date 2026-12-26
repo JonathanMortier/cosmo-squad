@@ -76,7 +76,7 @@ export function updatePlayer(dt) {
   p.run += Math.abs(p.vx) * dt;
 
   // chute dans le vide
-  if (p.y > ROWS * T + 80) { p.inv = 0; hurt(true); return false; }
+  if (p.y > S.ROWS * T + 80) { p.inv = 0; hurt(true); return false; }
 
   if (keys.fire && p.cd <= 0) fire();
   if (S.cur === 0) setFireEnabled(S.ammo > 0 || H.sword || p.big > 0); // bouton tactile du joueur 1

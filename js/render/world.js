@@ -15,14 +15,14 @@ for (let l = 0; l < 3; l++) for (let i = 0; i < 90; i++) stars[l].push([Math.ran
 
 // Ciel étoilé, planète et collines en parallaxe
 function drawBg(){
-  const Wd=S.view.w,Hh=S.view.h,gy=12*T-S.cam.y;
+  const Wd=S.view.w,Hh=S.view.h,gy=(S.secret?S.ROWS-2:12)*T-S.cam.y; // sol à l'écran (niveau secret : tout en bas)
   if(castleOn()){drawHall(Wd,Hh,gy);return;} // niveau de boss : dans un château de l'espace (bêta)
   const g=ctx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,S.W.sky[0]);g.addColorStop(.6,S.W.sky[1]);g.addColorStop(1,S.W.sky[2]);
   ctx.fillStyle=g;ctx.fillRect(0,0,Wd,Hh);
   stars.forEach((L,l)=>{const par=.03+l*.05;for(const[sx,sy,b]of L){const x=((sx-S.cam.x*par)%1600+1600)%1600;if(x>Wd)continue;
     const tw=.5+.5*Math.sin(S.t*2+b*30);ctx.globalAlpha=.35+.65*b*tw;ctx.fillStyle=b>.85?'#ffe7b0':'#fff';const s=l===2?2:1.2;ctx.fillRect(x,sy*(Hh/600),s,s)}});
   ctx.globalAlpha=1;
-  const ex=Wd*.78-S.cam.x*.02,ey=Math.max(60,gy*.28),er=38;
+  const ex=Wd*.78-S.cam.x*.02,ey=Math.max(60,Math.min(gy*.28,Hh*.35)),er=38;
   if(S.W.earth){
     ctx.fillStyle='#4f9dff33';ctx.beginPath();ctx.arc(ex,ey,er+10,0,7);ctx.fill();
     ctx.fillStyle='#2d6fe0';ctx.beginPath();ctx.arc(ex,ey,er,0,7);ctx.fill();
@@ -231,7 +231,8 @@ export function draw(){
   ctx.save();ctx.translate(-Math.round(S.cam.x)+sx,-Math.round(S.cam.y)+sy);
   for(const z of S.zones)if(z.x1>S.cam.x&&z.x0<S.cam.x+S.view.w)drawZone(z);
   const c0=Math.max(0,Math.floor(S.cam.x/T)),c1=Math.min(S.COLS-1,Math.ceil((S.cam.x+S.view.w)/T));
-  for(let ty=0;ty<ROWS;ty++)for(let tx=c0;tx<=c1;tx++){const c=S.grid[ty][tx];if(c!==' ')drawTile(c,tx*T,ty*T,tx,ty)}
+  const r0=Math.max(0,Math.floor(S.cam.y/T)),r1=Math.min(S.ROWS-1,Math.ceil((S.cam.y+S.view.h)/T));
+  for(let ty=r0;ty<=r1;ty++)for(let tx=c0;tx<=c1;tx++){const c=S.grid[ty][tx];if(c!==' ')drawTile(c,tx*T,ty*T,tx,ty)}
   drawCheckpoint();drawRocket();
   for(const l of S.lifts)if(l.x+l.w>S.cam.x-20&&l.x<S.cam.x+S.view.w+20)drawLift(l);
   for(const s of S.springs)if(s.x+s.w>S.cam.x-20&&s.x<S.cam.x+S.view.w+20)drawSpring(s);

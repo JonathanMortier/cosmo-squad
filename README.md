@@ -42,6 +42,10 @@ La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si
 - **Game over** : le nom du dernier record est déjà rempli. Sur téléphone, le clavier ne s'ouvre que si on touche le champ : un seul « OK » suffit.
 - **Commandes tactiles** : on peut glisser le doigt de ◀ à ▶ sans le lever. Au premier niveau joué sur téléphone, des bulles montrent une seule fois à quoi servent les boutons.
 
+## Niveau secret (bêta)
+
+Après chaque boss, le bouton « Niveau secret » (Entrée) emmène dans un niveau caché : un grand puits **vertical**, **sans aucun sbire**, à grimper de plateforme en plateforme jusqu'à la fusée tout en haut. Il est rempli de pièces : les étoiles de fin dépendent de la part des pièces ramassées. Tomber ne coûte rien (on retombe plus bas, sans perdre de vie). « Changer de héros » (H) le passe. Toujours le même pour un boss donné ; pas sur 2 téléphones.
+
 ## Sauvegardes (bêta)
 
 - **Sauvegarder** : en pause, bouton « 💾 Sauvegarder » (touche S, ou Y à la manette). Un nom est proposé (héros et niveau) ; on peut le changer, puis OK. La date et l'heure sont enregistrées avec. Une sauvegarde du même nom est remplacée ; 12 sauvegardes au plus (les plus anciennes partent).
@@ -261,7 +265,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus, le mode Xtrem, le décor de fond animé, les boss dans un château, le mode hors connexion et les sauvegardes (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus, le mode Xtrem, le décor de fond animé, les boss dans un château, le mode hors connexion, les sauvegardes et le niveau secret (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code

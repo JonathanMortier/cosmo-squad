@@ -27,7 +27,7 @@ export function hud(){
     else if(S.coop)w+=10;
     return w});
   const xEnd=pd+w0+pl.reduce((a,b)=>a+b,0);
-  const lab=(S.level%5===0?t('hudBoss'):t('hudLvl'))+' '+S.level;
+  const lab=S.secret?t('hudSecret'):(S.level%5===0?t('hudBoss'):t('hudLvl'))+' '+S.level;
   const narrow=ux&&VW<560;
   // téléphone : ligne 1 = pièces, vies, munitions, chrono … score ; ligne 2 = niveau (et le chrono s'il ne tient pas)
   let L=null,lines=1;
@@ -98,7 +98,7 @@ export function hud(){
   if(S.banner){
     ctx.globalAlpha=Math.min(1,S.banner.t*2);ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='26px "Press Start 2P",monospace';ctx.fillStyle='#000a';ctx.fillText(S.banner.a,VW/2+3,VH*.36+3);
-    ctx.fillStyle=S.level%5===0?'#ff3b5c':'#fff';ctx.fillText(S.banner.a,VW/2,VH*.36);
+    ctx.fillStyle=S.secret?'#ffd34d':S.level%5===0?'#ff3b5c':'#fff';ctx.fillText(S.banner.a,VW/2,VH*.36);
     ctx.font='12px "Press Start 2P",monospace';ctx.fillStyle='#d6d0ff';ctx.fillText(S.banner.b,VW/2,VH*.36+34);
     if(S.banner.c){ // « Difficulté » suivi de 5 étoiles (pleines selon le niveau)
       ctx.font='10px "Press Start 2P",monospace';const lw=ctx.measureText(S.banner.c).width,sw=16,tw=lw+10+5*sw,x0=VW/2-tw/2,yy=VH*.36+60;

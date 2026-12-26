@@ -30,7 +30,7 @@ function store(a) {
 export function saveGame(name) {
   const lvl = S.timer || 0, gained = (S.coinN - (S.coin0 ?? S.coinN));
   const e = {
-    name: name.slice(0, 24), at: Date.now(), level: S.level, mode: S.mode, coop: !!S.coop,
+    name: name.slice(0, 24), at: Date.now(), level: S.level, secret: !!S.secret, mode: S.mode, coop: !!S.coop,
     score: S.score0 ?? S.score, coinN: S.coin0 ?? S.coinN, coinAll: Math.max(0, S.coinAll - gained),
     lives: S.lives, total: Math.max(0, S.total - lvl),
     players: S.players.map(q => Object.fromEntries(SLOT_KEYS.map(k => [k, q[k]]))),

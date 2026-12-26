@@ -1,6 +1,6 @@
 // Écrans (titre, fin de niveau, game over, jeu à 2 téléphones) et enchaînement des niveaux.
 import { S, startAmmo, setTeam } from '../state.js';
-import { FEATURES, KEYS, MODE_IDS, HEROES, modeOf } from '../config.js';
+import { FEATURES, KEYS, MODE_IDS, HEROES, modeOf, T } from '../config.js';
 import { $, save, loadStr } from '../utils.js';
 import { buildLevel, difficulty } from '../level.js';
 import { newPlayer } from '../player.js';
@@ -59,10 +59,12 @@ function nextLevel(n, pickHero) {
   run(0);
 }
 
-export function startLevel(n) {
+export function startLevel(n, secret = false) {
+  S.secret = secret; // niveau secret (bêta) : vertical, après un boss
   buildLevel(n);
   S.players.forEach((q, i) => {
     use(i); q.wait = 0; newPlayer();
+    if (S.secret) Object.assign(S.p, S.secretStart);
     if (i === 1) S.p.x -= 40; // le joueur 2 part juste derrière
     if (q.out) S.p.hidden = true; // éliminé : revient dès que l'équipe regagne une vie
     // avec la boutique, les munitions se gardent d'un niveau à l'autre ; on en offre seulement la moitié d'une dotation
@@ -71,9 +73,11 @@ export function startLevel(n) {
   use(0);
   if (S.coop && S.boss) S.boss.hp = S.boss.max = Math.round(S.boss.max * 1.5); // boss plus solide à deux
   S.timer = 0; S.cam.x = 0; S.state = 'play';
+  if (S.secret) S.cam.y = Math.max(0, S.ROWS * T - S.view.h); // niveau secret : on part d'en bas
   S.score0 = S.score; S.coin0 = S.coinN; // pour le décompte de fin de niveau
   msg.hidden = true; hideChoosers(); showQR(false);
-  S.banner = n % 5 === 0
+  S.banner = S.secret ? { t: 2.6, a: t('secretT'), b: t('secretB') }
+    : n % 5 === 0
     ? { t: 2.4, a: t('boss'), b: t('bossNames')[S.boss ? S.boss.type || 0 : 0] + ' · ' + t('level', n) + ' · ' + t('worlds')[S.W.i] }
     : { t: 2, a: t('level', n), b: (S.coop ? S.players.map(q => q.H.n).join(' & ') : S.H.n + ' · ' + t('weapons')[S.wpn][0]) + ' · ' + t('worlds')[S.W.i] };
   S.banner.c = t('diff') + (FEATURES.modes ? ' (' + t('modes')[MODE_IDS.indexOf(S.mode)] + ')' : ''); S.banner.k = difficulty(n); // étoiles de difficulté (1 à 5)
@@ -183,7 +187,7 @@ function paintSaves() {
     b.addEventListener('click', () => {
       restore(e); paintModes();
       const s0 = S.score0, c0 = S.coin0;
-      startLevel(e.level);
+      startLevel(e.level, !!e.secret);
       S.score0 = s0; S.coin0 = c0;
       if (e.world && restoreWorld(e)) { S.banner = null; hideTips(); pauseGame(); } // point exact : on arrive en pause, prêt à reprendre
     });
@@ -202,8 +206,10 @@ export function showWin() {
   let k = ux ? 0 : 1;
   const c0 = S.coin0 ?? S.coinN, s0 = S.score0 ?? S.score, at = (a, b) => Math.round(a + (b - a) * k);
   const text = () => t('coinsScore', at(c0, S.coinN), num(at(s0, S.score))) + ' · ' + t('timeIs', clock(S.timer)) + (next % 5 === 0 ? t('bossNext') : '');
-  overlay(() => t('levelDone', S.level), text,
-    'nextLevel', () => nextLevel(next, false), false,
+  // bêta : après un boss, la fusée emmène d'abord au niveau secret (le 2e bouton permet de le passer)
+  const secretNext = secretOn() && S.level % 5 === 0 && !S.secret;
+  overlay(() => S.secret ? t('secretDone') : t('levelDone', S.level), text,
+    secretNext ? 'secretGo' : 'nextLevel', secretNext ? () => startLevel(S.level, true) : () => nextLevel(next, false), false,
     { k: 'changeHero', key: 'H', fn: () => nextLevel(next, true) });
   if (ux) reward(text, v => k = v);
   sendScreen('win');
@@ -212,6 +218,7 @@ export function showWin() {
 // Étoiles de fin de niveau : 3 si on a fait vite, selon la longueur du niveau et la vitesse du héros
 // (niveau de boss : selon la durée du combat)
 export function starsFor(level = S.level, time = S.timer, cols = S.COLS || 120, run = (HEROES[S.hero] || HEROES[0]).run) {
+  if (S.secret) { const f = 1 - S.coins.length / Math.max(1, S.secretCoins); return f >= .9 ? 3 : f >= .6 ? 2 : 1; } // niveau secret : selon les pièces ramassées
   if (level % 5 === 0) return time <= 45 ? 3 : time <= 90 ? 2 : 1;
   const straight = cols * 32 / run; // secondes pour traverser le niveau sans s'arrêter
   return time <= straight * 2 ? 3 : time <= straight * 3.5 ? 2 : 1;
@@ -341,7 +348,9 @@ function setMode(m) {
 onLang(paintModes);
 
 // Musique du niveau en cours
-export function levelMusic() { music(S.level % 5 === 0 ? 'boss' : 'w' + (Math.floor((S.level - 1) / 5) % 5)); }
+const secretOn = () => FEATURES.secret && !S.net;
+
+export function levelMusic() { music(S.secret ? 'title' : S.level % 5 === 0 ? 'boss' : 'w' + (Math.floor((S.level - 1) / 5) % 5)); }
 
 // ---------- Pause (bêta) ----------
 // Bouton ⏸, touche P ou Échap, Start à la manette, et automatiquement quand on quitte l'appli.

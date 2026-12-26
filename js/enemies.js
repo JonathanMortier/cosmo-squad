@@ -20,7 +20,7 @@ export function updateEnemies(dt) {
     else if (e.kind === 'bounce') bounce(e, dt);
     else if (e.kind === 'spit') spit(e, dt);
     else walk(e, dt);
-    if (e.y > ROWS * T + 50) e.dead = -1;
+    if (e.y > S.ROWS * T + 50) e.dead = -1;
   }
   S.enemies = S.enemies.filter(e => e.dead >= 0);
 }

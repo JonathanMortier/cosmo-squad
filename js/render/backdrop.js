@@ -78,7 +78,7 @@ function spireTower(x, base, w, h, col) {
 }
 
 function drawBossKeep(Wd, gy) {
-  const d = S.level % 5; if (!d) return;
+  const d = S.level % 5; if (!d || S.secret) return;
   // plus petit sur un écran étroit (téléphone en portrait)
   const s = BOSS_SCALE[d] * Math.min(1, Wd / 820), W = S.W, acc = W.planet, col = shade(W.hills[0], -.3);
   const cx = Wd * (.42 - .2 * Math.min(1, S.cam.x / Math.max(1, S.COLS * T - Wd))), base = Math.min(gy - 40, Math.max(gy - 70 - 70 * s, (Wd < 600 ? 100 : 46) + 262 * s)); // drapeau toujours dans l'écran
@@ -120,7 +120,7 @@ export function drawBackdrop(Wd, Hh, gy, ex) {
 // Mur de pierre aux grandes fenêtres en arc (on voit l'espace dehors), bannières aux couleurs du monde,
 // piliers plus proches avec des torches d'énergie, voûte au plafond. Le sol devient des dalles (castleTile).
 
-export const castleOn = () => FEATURES.castle && S.level % 5 === 0;
+export const castleOn = () => FEATURES.castle && S.level % 5 === 0 && !S.secret;
 
 const WALL_PAR = .3, PILLAR_PAR = .6, WIN_GAP = 300, PIL_GAP = 300;
 

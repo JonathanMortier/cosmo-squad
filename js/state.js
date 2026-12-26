@@ -50,7 +50,8 @@ export const S = {
   get ammo() { return this.pl.ammo; },   set ammo(v) { this.pl.ammo = v; },
 
   // Niveau (rempli par buildLevel)
-  W: WORLDS[0], COLS: 0, grid: null,
+  W: WORLDS[0], COLS: 0, ROWS: 14, grid: null,
+  secret: false, // niveau secret (bêta) : vertical, sans sbires, après chaque boss
   coins: [], enemies: [], items: [], bullets: [], plasma: [], lifts: [],
   springs: [], zones: [], crumbles: [], // décor (bêta) : ressorts, zones de basse gravité, plateformes friables qui tombent
   parts: [], texts: [], crates: [],

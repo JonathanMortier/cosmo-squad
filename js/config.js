@@ -95,7 +95,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: true, lifts: true, bosses: true, decor: true, shop: true, fs: true, ux: true, pause: true, rpg: true, drops: true, artBag: LAB, padMenu: LAB, xtrem: LAB, parallax: LAB, castle: LAB, offline: LAB, saves: LAB }; // coop à 2, jeu sur 2 téléphones, artefacts rangés jusqu'à la fin du niveau, X/Y dans les menus à la manette, mode Xtrem, décor de fond animé, boss dans un château, hors connexion, sauvegardes (bêta) ; tout le reste partout
+export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: true, lifts: true, bosses: true, decor: true, shop: true, fs: true, ux: true, pause: true, rpg: true, drops: true, artBag: LAB, padMenu: LAB, xtrem: LAB, parallax: LAB, castle: LAB, offline: LAB, saves: LAB, secret: LAB }; // coop à 2, jeu sur 2 téléphones, artefacts rangés jusqu'à la fin du niveau, X/Y dans les menus à la manette, mode Xtrem, décor de fond animé, boss dans un château, hors connexion, sauvegardes, niveau secret après chaque boss (bêta) ; tout le reste partout
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),

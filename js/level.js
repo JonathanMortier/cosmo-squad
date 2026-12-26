@@ -6,7 +6,7 @@ import { rng } from './utils.js';
 // Une case est-elle solide ? Les bords gauche et droit du niveau sont des murs.
 export function solid(tx, ty) {
   if (tx < 0 || tx >= S.COLS) return true;
-  if (ty < 0 || ty >= ROWS) return false;
+  if (ty < 0 || ty >= S.ROWS) return false;
   return SOLID.has(S.grid[ty][tx]);
 }
 
@@ -16,6 +16,8 @@ export function buildLevel(n) {
   S.coins = []; S.enemies = []; S.parts = []; S.items = []; S.bullets = [];
   S.plasma = []; S.texts = []; S.boss = null; S.checkpoint = null; S.crates = []; S.lifts = [];
   S.springs = []; S.zones = []; S.crumbles = [];
+  S.ROWS = ROWS;
+  if (S.secret) return buildSecret(n);
 
   const R = rng(n * 7919 + 13), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   // mode de difficulté ; ses tirages (nombre de sbires) ont leur propre suite, pour que le décor ne change pas
@@ -228,10 +230,52 @@ export function buildLevel(n) {
   // Champi cosmique : un bloc « ? » du niveau le cache (en bêta). Tirage à part, pour ne pas changer les niveaux.
   if (FEATURES.mush) {
     const qs = [];
-    for (let y = 0; y < ROWS; y++) for (let xx = 20; xx < COLS - 20; xx++) if (grid[y][xx] === '?') qs.push([xx, y]);
+    for (let y = 0; y < S.ROWS; y++) for (let xx = 20; xx < COLS - 20; xx++) if (grid[y][xx] === '?') qs.push([xx, y]);
     if (qs.length) { const [mx, my] = qs[(n * 7919 + 13) % qs.length]; grid[my][mx] = 'M'; }
   }
 }
 
 // Niveau de difficulté affiché (1 à 5 étoiles) : une étoile de plus à chaque monde.
 export const difficulty = n => Math.min(5, 1 + Math.floor((n - 1) / 5));
+
+// ---------- Niveau secret (bêta, FEATURES.secret) ----------
+// Après chaque boss : un puits vertical à grimper de plateforme en plateforme, sans aucun sbire,
+// rempli de pièces. La fusée attend tout en haut. Toujours le même pour un boss donné.
+export const SECRET_ROWS = 90;
+function buildSecret(n) {
+  const R = rng(n * 4421 + 99), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const ROWS2 = S.ROWS = SECRET_ROWS, W = 22;                       // largeur du puits (cases)
+  const COLS = S.COLS = Math.max(W + 6, Math.ceil(S.view.w / T) + 2), L = Math.floor((COLS - W) / 2), Rt = L + W - 1;
+  const grid = S.grid = Array.from({ length: ROWS2 }, () => Array(COLS).fill(' '));
+  const fill = (x0, x1, y0, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = Math.max(0, x0); x <= Math.min(COLS - 1, x1); x++) grid[y][x] = c; };
+  const coin = (x, y) => S.coins.push({ x: x * T + 16, y: y * T + 16, t: R() * 6 });
+  fill(0, L - 1, 0, ROWS2 - 1, 'R'); fill(Rt + 1, COLS - 1, 0, ROWS2 - 1, 'R'); // murs
+  fill(L, Rt, ROWS2 - 2, ROWS2 - 1, '#');                                      // sol
+  for (let i = 0; i < 6; i++) coin(L + 3 + i * 3, ROWS2 - 4);                  // pièces de départ
+  // plateformes en zigzag, 3 cases plus haut à chaque fois (tous les héros y arrivent d'un saut)
+  const TOP = 8; // la fusée attend vers le haut (et de la place au-dessus pour le ciel)
+  let x = L + 1, pw = 2, y = ROWS2 - 5, dir = 1;
+  while (y > TOP + 3) {
+    const w = ri(3, 5);
+    // jamais au-dessus de la précédente (on s'y cognerait la tête) : 1 ou 2 cases de vide entre les deux (Bolt, le moins agile, y arrive sans élan)
+    const at = d => d > 0 ? x + pw + ri(1, 2) : x - ri(1, 2) - w;
+    let nx = at(dir);
+    if (nx < L + 1 || nx + w > Rt) { dir = -dir; nx = at(dir); }
+    if (nx < L + 1 || nx + w > Rt) nx = dir > 0 ? Rt - w : L + 1; // (puits trop étroit : contre le mur)
+    fill(nx, nx + w - 1, y, y, '=');
+    for (let i = 0; i < w; i++) coin(nx + i, y - 1);                           // pièces sur la plateforme
+    if (R() < .5) { const cx = Math.round((x + nx + w / 2) / 2); coin(cx, y - 2); coin(cx, y - 3); } // pièces sur le trajet
+    // de temps en temps, une petite plateforme bonus de l'autre côté, couverte de pièces
+    if (R() < .3) { const bx = dir > 0 ? L + 1 : Rt - 3; if (Math.abs(bx - nx) > 5 && (bx + 3 < x - 1 || bx > x + pw)) { fill(bx, bx + 2, y - 1, y - 1, '='); for (let i = 0; i < 3; i++) { coin(bx + i, y - 2); coin(bx + i, y - 3); } } }
+    x = nx; pw = w; y -= 3; if (R() < .25) dir = -dir;
+  }
+  // grande plateforme d'arrivée avec la fusée, 3 cases au-dessus de la dernière, sur le côté le plus large
+  // (jamais juste au-dessus : on se cognerait la tête), et une rangée de pièces
+  const top = y, right = Rt - (x + pw + 2), left = (x - 3) - (L + 1);
+  const a = right >= left ? x + pw + 2 : L + 1, b = right >= left ? Rt : x - 3;
+  fill(a, b, top, top, '=');
+  for (let i = a; i <= b; i++) coin(i, top - 1);
+  S.rocket = { x: (Math.floor((a + b) / 2) - 1) * T, y: top * T - 150, ty: top * T - 150, w: 64, h: 150, vy: 0, go: false, show: true };
+  S.secretCoins = S.coins.length;                                               // pour les étoiles de fin
+  S.secretStart = { x: (L + 3) * T, y: (ROWS2 - 2) * T - 30 };
+}

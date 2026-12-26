@@ -147,7 +147,7 @@ function updateCoins(dt) {
 }
 
 function moveItems(dt) {
-  S.items = S.items.filter(it => it.t < 10 && it.y < ROWS * T + 40);
+  S.items = S.items.filter(it => it.t < 10 && it.y < S.ROWS * T + 40);
   for (const it of S.items) {
     if (it.type !== 'art') it.t += dt; // un artefact ne disparaît pas
     it.vy += G * dt;
@@ -196,7 +196,7 @@ function checkCheckpoint() {
 // Entrer dans la fusée termine le niveau (bonus de temps).
 function checkRocket() {
   const r = S.rocket, p = S.p;
-  if (r.show && r.y >= r.ty && p.x + p.w > r.x + 8 && p.x < r.x + r.w - 8 && p.y + p.h > r.y + 60) {
+  if (r.show && r.y >= r.ty && p.x + p.w > r.x + 8 && p.x < r.x + r.w - 8 && p.y + p.h > r.y + 60 && p.y < r.y + r.h) { // (pas par-dessous : niveau secret vertical)
     S.state = 'win'; S.winT = 0; r.go = true;
     for (const q of S.players) if (q.p) q.p.hidden = true; // toute l'équipe embarque
     S.score += 1000 + Math.max(0, 300 - Math.floor(S.timer)) * 10;
@@ -210,5 +210,9 @@ export function camera(dt) {
   const want = S.coop && ps.length ? ps.reduce((a, p) => a + p.x + p.w / 2, 0) / ps.length - view.w / 2 : S.players[0].p.x - (view.anchor ?? view.w * .38);
   const tx = Math.max(0, Math.min(S.COLS * T - view.w, want));
   cam.x += (tx - cam.x) * Math.min(1, dt * 6);
-  cam.y = ROWS * T - view.h;
+  if (S.secret) { // niveau secret vertical : la caméra suit aussi en hauteur
+    const ys = ps.length ? ps.map(p => p.y + p.h / 2) : [S.players[0].p.y + 15], my = ys.reduce((a, b) => a + b, 0) / ys.length;
+    const ty = Math.max(0, Math.min(S.ROWS * T - view.h, my - view.h * .55));
+    cam.y += (ty - cam.y) * Math.min(1, dt * 6);
+  } else cam.y = ROWS * T - view.h;
 }
