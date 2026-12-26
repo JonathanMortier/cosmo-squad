@@ -4,6 +4,7 @@
 import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { ctx } from './canvas.js';
+import { T, FEATURES } from '../config.js';
 
 const CASTLE_PAR = .12, CASTLE_GAP = 640; // châteaux : défilent 8 fois moins vite que le niveau, un emplacement tous les 640 px
 const SAT_PAR = .05;                      // satellites : encore plus loin
@@ -134,4 +135,94 @@ export function drawBackdrop(Wd, Hh, gy, ex) {
   drawMeteors(Wd, Hh, gy);
   drawSatellites(Wd, Hh, gy);
   drawCastles(Wd, gy, ex);
+}
+
+// ---------- Niveaux de boss : l'intérieur d'un château de l'espace (FEATURES.castle) ----------
+// Mur de pierre aux grandes fenêtres en arc (on voit l'espace dehors), bannières aux couleurs du monde,
+// piliers plus proches avec des torches d'énergie, voûte au plafond. Le sol devient des dalles (castleTile).
+
+export const castleOn = () => FEATURES.castle && S.level % 5 === 0;
+
+const WALL_PAR = .3, PILLAR_PAR = .6, WIN_GAP = 300, PIL_GAP = 300;
+
+function bricks(x0, y0, w, h, ox, col, line) {
+  ctx.fillStyle = col; ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = line;
+  const bh = 18, bw = 44;
+  for (let r = 0, y = y0; y < y0 + h; r++, y += bh) {
+    ctx.fillRect(x0, y, w, 2);
+    const shift = (r % 2 ? bw / 2 : 0) - (ox % bw);
+    for (let x = x0 + shift - bw; x < x0 + w; x += bw) ctx.fillRect(Math.round(x), y, 2, bh);
+  }
+}
+
+function archPath(x, top, w, bottom) {
+  ctx.beginPath(); ctx.moveTo(x, bottom); ctx.lineTo(x, top + w / 2); ctx.arc(x + w / 2, top + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w, bottom); ctx.closePath();
+}
+
+export function drawHall(Wd, Hh, gy) {
+  const W = S.W, wall = shade(W.body, -.6), line = shade(W.body, -.75), trim = shade(W.body, -.35), acc = W.planet;
+  // mur du fond
+  const ow = S.cam.x * WALL_PAR;
+  bricks(0, 0, Wd, Hh, ow, wall, line);
+  // grandes fenêtres : l'espace dehors (ciel du monde, étoiles, et la planète dans l'une d'elles)
+  const wTop = Math.max(70, gy * .18), wBot = gy - 70, ww = 110;
+  for (let k = Math.floor((ow - ww) / WIN_GAP); k <= Math.floor((ow + Wd) / WIN_GAP); k++) {
+    const x = k * WIN_GAP + 95 - ow;
+    ctx.save(); archPath(x, wTop, ww, wBot); ctx.clip();
+    const g = ctx.createLinearGradient(0, wTop, 0, wBot); g.addColorStop(0, W.sky[0]); g.addColorStop(1, W.sky[2]);
+    ctx.fillStyle = g; ctx.fillRect(x, wTop, ww, wBot - wTop);
+    for (let i = 0; i < 26; i++) { const sx = x + hash(k, i) * ww, sy = wTop + hash(i, k + 3) * (wBot - wTop);
+      ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(S.t * 1.5 + i)); ctx.fillStyle = '#fff'; ctx.fillRect(sx, sy, 1.6, 1.6); }
+    ctx.globalAlpha = 1;
+    if (((k % 3) + 3) % 3 === 1) { ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(x + ww * .62, wTop + (wBot - wTop) * .38, 24, 0, 7); ctx.fill();
+      ctx.fillStyle = '#0006'; ctx.beginPath(); ctx.arc(x + ww * .62 + 9, wTop + (wBot - wTop) * .38 + 5, 24, 0, 7); ctx.fill(); }
+    // reflet sur la vitre
+    ctx.fillStyle = '#ffffff10'; ctx.beginPath(); ctx.moveTo(x + 10, wBot); ctx.lineTo(x + 40, wTop); ctx.lineTo(x + 58, wTop); ctx.lineTo(x + 28, wBot); ctx.fill();
+    ctx.restore();
+    // encadrement et croisillons
+    ctx.strokeStyle = trim; ctx.lineWidth = 8; archPath(x, wTop, ww, wBot); ctx.stroke();
+    ctx.fillStyle = trim; ctx.fillRect(x + ww / 2 - 2, wTop + 6, 4, wBot - wTop); ctx.fillRect(x, wTop + ww / 2 + (wBot - wTop - ww / 2) * .45, ww, 4);
+    ctx.fillRect(x - 10, wBot, ww + 20, 8); // rebord
+  }
+  // voûte : arcs sombres au plafond
+  const oc = S.cam.x * PILLAR_PAR;
+  ctx.fillStyle = line; ctx.fillRect(0, 0, Wd, 26);
+  ctx.strokeStyle = shade(W.body, -.5); ctx.lineWidth = 10;
+  for (let k = Math.floor((oc - PIL_GAP) / PIL_GAP); k <= Math.floor((oc + Wd) / PIL_GAP) + 1; k++) {
+    const x = k * PIL_GAP - oc; ctx.beginPath(); ctx.arc(x + PIL_GAP / 2, 26, PIL_GAP / 2, 0, Math.PI); ctx.stroke();
+  }
+  // piliers plus proches, avec une torche d'énergie
+  for (let k = Math.floor((oc - 60) / PIL_GAP); k <= Math.floor((oc + Wd) / PIL_GAP) + 1; k++) {
+    const x = k * PIL_GAP - oc - 22;
+    ctx.fillStyle = shade(W.body, -.45); ctx.fillRect(x, 20, 44, gy - 20);
+    ctx.fillStyle = shade(W.body, -.3); ctx.fillRect(x + 6, 20, 6, gy - 20);
+    ctx.fillStyle = shade(W.body, -.6); ctx.fillRect(x + 34, 20, 10, gy - 20);
+    ctx.fillStyle = trim; ctx.fillRect(x - 6, 20, 56, 12); ctx.fillRect(x - 6, gy - 14, 56, 14);
+    // bannière accrochée au pilier, qui ondule un peu ; emblème : un œil de Glorb
+    const bx = x + 6, by = 34, bh = Math.max(60, Math.min(130, gy * .3)), sw = Math.sin(S.t * 1.4 + k) * 3;
+    ctx.fillStyle = shade(acc, -.25); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 32, by); ctx.lineTo(bx + 32 + sw, by + bh); ctx.lineTo(bx + 16 + sw, by + bh - 14); ctx.lineTo(bx + sw, by + bh); ctx.fill();
+    ctx.fillStyle = shade(acc, .35); ctx.fillRect(bx, by + 6, 32, 4);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx + 16 + sw * .5, by + bh * .45, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = '#120d33'; ctx.beginPath(); ctx.arc(bx + 16 + sw * .5, by + bh * .45, 4, 0, 7); ctx.fill();
+    // torche
+    const ty = Math.max(by + bh + 40, gy * .62), f = .8 + .2 * Math.sin(S.t * 13 + k * 3) + .1 * Math.sin(S.t * 31 + k);
+    ctx.fillStyle = '#6b5a3a'; ctx.fillRect(x + 16, ty, 12, 16); ctx.fillRect(x + 12, ty, 20, 4);
+    const fg = ctx.createRadialGradient(x + 22, ty - 6, 2, x + 22, ty - 6, 46 * f);
+    fg.addColorStop(0, acc + 'aa'); fg.addColorStop(1, acc + '00'); ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(x + 22, ty - 6, 46 * f, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.moveTo(x + 15, ty); ctx.quadraticCurveTo(x + 22, ty - 26 * f, x + 29, ty); ctx.fill();
+    ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(x + 18, ty); ctx.quadraticCurveTo(x + 22, ty - 15 * f, x + 26, ty); ctx.fill();
+  }
+}
+
+// Sol des niveaux de boss : grandes dalles de pierre, bordure du haut plus claire. Renvoie true si dessiné.
+export function castleTile(x, y, top, tx, ty) {
+  const W = S.W;
+  ctx.fillStyle = shade(W.body, -.35); ctx.fillRect(x, y, T + .5, T + .5);
+  ctx.fillStyle = shade(W.body, -.55); ctx.fillRect(x, y + T - 2, T + .5, 2);
+  if ((tx + ty) % 2 === 0) ctx.fillRect(x + T - 2, y, 2, T);
+  if (hash(tx, ty) > .7) { ctx.fillStyle = shade(W.body, -.45); ctx.fillRect(x + 6, y + 12, 10, 3); }
+  if (top) { ctx.fillStyle = W.top2; ctx.fillRect(x, y, T + .5, 6); ctx.fillStyle = shade(W.planet, -.2); ctx.fillRect(x, y + 6, T + .5, 3); }
+  return true;
 }

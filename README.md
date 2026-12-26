@@ -161,6 +161,8 @@ Plus on avance, plus il y en a.
 
 **Décor de fond animé (bêta)** : derrière les collines défilent, plus lentement que le niveau (parallaxe), des châteaux de l'espace (posés ou flottant sur un rocher, fenêtres allumées et feux qui clignotent, différents à chaque niveau), des satellites qui dérivent et tournent doucement, et de temps en temps une étoile filante (`js/render/backdrop.js`).
 
+**Boss dans un château (bêta)** : les niveaux de boss (tous les 5 niveaux) se passent à l'intérieur d'un château de l'espace : mur de pierre avec de grandes fenêtres en arc qui donnent sur l'espace, piliers avec bannières à l'œil de Glorb et torches d'énergie, voûte au plafond et sol en dalles, aux couleurs du monde.
+
 ## RPG : Lv du héros, améliorations et artefacts
 
 - **XP** : chaque sbire battu rapporte de l'XP au joueur qui l'a battu (10 à 15, +5 pour un sbire blindé ou coriace). Battre un boss en donne à toute l'équipe. La jauge violette sous « Lv » dans la barre d'infos montre la progression.
@@ -244,7 +246,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus, le mode Xtrem et le décor de fond animé (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus, le mode Xtrem, le décor de fond animé et les boss dans un château (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -274,7 +276,7 @@ js/
   render/
     canvas.js         canevas et adaptation à l'écran
     world.js          dessin du décor et du niveau
-    backdrop.js       décor de fond animé : châteaux, satellites, étoiles filantes (bêta)
+    backdrop.js       décor de fond animé : châteaux, satellites, étoiles filantes ; salle du château des boss (bêta)
     sprites.js        dessin des héros, des sbires et des armes
     hud.js            barre d'infos en jeu
   ui/

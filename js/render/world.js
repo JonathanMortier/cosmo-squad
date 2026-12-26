@@ -1,6 +1,6 @@
 // Dessin du niveau : décor, cases, pièces, personnages, tirs et particules.
 import { T, ROWS, WPN, PCOL, ARTS, FEATURES } from '../config.js';
-import { drawBackdrop } from './backdrop.js';
+import { drawBackdrop, drawHall, castleOn, castleTile } from './backdrop.js';
 import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { solid } from '../level.js';
@@ -16,6 +16,7 @@ for (let l = 0; l < 3; l++) for (let i = 0; i < 90; i++) stars[l].push([Math.ran
 // Ciel étoilé, planète et collines en parallaxe
 function drawBg(){
   const Wd=S.view.w,Hh=S.view.h,gy=12*T-S.cam.y;
+  if(castleOn()){drawHall(Wd,Hh,gy);return;} // niveau de boss : dans un château de l'espace (bêta)
   const g=ctx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,S.W.sky[0]);g.addColorStop(.6,S.W.sky[1]);g.addColorStop(1,S.W.sky[2]);
   ctx.fillStyle=g;ctx.fillRect(0,0,Wd,Hh);
   stars.forEach((L,l)=>{const par=.03+l*.05;for(const[sx,sy,b]of L){const x=((sx-S.cam.x*par)%1600+1600)%1600;if(x>Wd)continue;
@@ -48,6 +49,7 @@ function drawTile(c,x,y,tx,ty){
   if(drawDecorTile(c,x,y))return;
   if(c==='#'){
     const top=!solid(tx,ty-1);
+    if(castleOn())return castleTile(x,y,top,tx,ty);
     ctx.fillStyle=S.W.body;ctx.fillRect(x,y,T+.5,T+.5);
     if(top){ctx.fillStyle=S.W.top;ctx.fillRect(x,y,T+.5,6);ctx.fillStyle=S.W.top2;ctx.fillRect(x,y+6,T+.5,4)}
     const h=hash(tx,ty);
