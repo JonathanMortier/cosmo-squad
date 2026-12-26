@@ -13,11 +13,13 @@ import { showShop, firstWeapon } from './shop.js';
 import { bagChoice } from '../rpg.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
 import { showQR, drawQR, gameUrl } from './qr.js';
+import { savesOn, listSaves, saveGame, deleteSave, restore, saveDate } from './saves.js';
 
 const modesEl = $('modes');
 const msg = $('msg'), mt = $('mt'), mp = $('mp'), mb = $('mb'), mb2 = $('mb2'), mb3 = $('mb3'), mb4 = $('mb4');
 const hf = $('hf'), nm = $('nm'), hsw = $('hsw'), hsnote = $('hsnote');
 const netx = $('netx'), netw = $('netw'), netqr = $('netqr'), netcode = $('netcode'), netst = $('netst'), jf = $('jf'), jc = $('jc');
+const mbs = $('mbs'), svf = $('svf'), svn = $('svn'), svl = $('svl');
 let action = newGame;  // action du bouton principal
 let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 
@@ -26,7 +28,7 @@ let second = null;     // 2e bouton : { k: clé du texte, key: touche, fn }
 // coop : 2 joueurs (même écran, ou 2 téléphones si S.net) ; vies communes : 5 au lieu de 3
 export function newGame(coop = S.coop) {
   setTeam(coop);
-  S.score = 0; S.coinN = S.coinAll = 0; S.lives = (coop ? 5 : 3) - (3 - (modeOf(S.mode).lives || 3)); // Xtrem : une vie de moins S.total = 0;
+  S.score = 0; S.coinN = S.coinAll = 0; S.lives = (coop ? 5 : 3) - (3 - (modeOf(S.mode).lives || 3)); S.total = 0; // Xtrem : une vie de moins
   nextLevel(1, true);
 }
 
@@ -112,6 +114,7 @@ function overlay(title, text, btn, fn, showHS, b2 = null) {
   hsw.hidden = !showHS; msg.hidden = false; msg.scrollTop = 0; msg.classList.remove('title');
   hideChoosers(); showQR(false); // QR code d'accueil : seulement sur l'écran titre
   showCancel(null); modesEl.hidden = true; $('stars').hidden = true;
+  mbs.hidden = svf.hidden = svl.hidden = true; mbsFn = null;
   S.overAt = performance.now();
 }
 
@@ -140,6 +143,50 @@ export function showTitle() {
   modesEl.hidden = !FEATURES.modes; paintModes();
   msg.classList.add('title'); // écran titre (mise en page compacte sur téléphone)
   showQR(true);
+  if (savesOn() && listSaves().length) showMbs('load', loadMenu); // bêta : reprendre une partie sauvegardée
+}
+
+// ---------- Sauvegardes (bêta) ----------
+let mbsFn = null;
+function showMbs(k, fn) { mbsFn = fn; mbs.hidden = false; hint(mbs, (k === 'save' ? '💾 ' : '📂 ') + t(k), 'S'); mbs.dataset.k = k; }
+onLang(() => { if (!mbs.hidden) hint(mbs, (mbs.dataset.k === 'save' ? '💾 ' : '📂 ') + t(mbs.dataset.k), 'S'); });
+
+// Pause → « Sauvegarder » : on choisit un nom (proposé : héros et niveau), la date est ajoutée
+function askSaveName() {
+  svf.hidden = false; svn.value = t('saveDef', S.coop ? S.players.map(q => q.H.n).join(' & ') : S.H.n, S.level);
+  svn.focus(); svn.select();
+}
+function doSave() {
+  const name = svn.value.trim().replace(/\s+/g, ' ') || t('saveDef', S.H.n, S.level);
+  const ok = saveGame(name);
+  svf.hidden = true; svn.blur();
+  mp.textContent = ok ? t('saved', name) : t('saveFail'); snd(880, .12, 'triangle', 1320);
+  S.overAt = performance.now(); mb.focus({ preventScroll: true });
+}
+
+// Écran titre → « Charger » : liste des sauvegardes (nom, date, niveau, héros), ✕ pour en supprimer une
+function loadMenu() {
+  overlay(() => t('loadTitle'), () => t('loadInfo'), 'back', showTitle, false);
+  svl.hidden = false; paintSaves();
+}
+function paintSaves() {
+  const all = listSaves();
+  svl.replaceChildren();
+  if (!all.length) { const p = document.createElement('p'); p.className = 'none'; p.textContent = t('noSaves'); svl.append(p); mb.focus({ preventScroll: true }); return; }
+  for (const e of all) {
+    const row = document.createElement('div'); row.className = 'row';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'svi';
+    const heroes = (e.players || []).map(p => (HEROES[p.hero] || HEROES[0]).n).join(' & ');
+    const nm = document.createElement('b'); nm.textContent = e.name;
+    const d = document.createElement('span'); d.textContent = t('saveLine', saveDate(e.at), e.level, heroes) + (e.mode && e.mode !== 'normal' && MODE_IDS.includes(e.mode) ? ' · ' + t('modes')[MODE_IDS.indexOf(e.mode)] : '');
+    b.append(nm, d);
+    b.addEventListener('click', () => { restore(e); paintModes(); startLevel(e.level); });
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'svd'; x.textContent = '✕';
+    x.setAttribute('aria-label', t('delSave') + ' : ' + e.name); x.title = t('delSave');
+    x.addEventListener('click', () => { deleteSave(e.at); paintSaves(); });
+    row.append(b, x); svl.append(row);
+  }
+  svl.querySelector('.svi').focus({ preventScroll: true });
 }
 
 export function showWin() {
@@ -298,6 +345,7 @@ export function pauseGame() {
   S.state = 'pause'; music(null); hideTips();
   for (const i of [0, 1]) { const k = keysOf(i); for (const x in k) k[x] = false; } // plus de touche « coincée »
   overlay(() => t('pause'), () => t('pauseInfo', S.level), 'resume', resumeGame, false, { k: 'quit', key: 'Q', fn: showTitle });
+  if (savesOn()) showMbs('save', askSaveName);
 }
 export function resumeGame() {
   if (S.state !== 'pause') return;
@@ -308,7 +356,7 @@ export function initScreens() {
   if (FEATURES.pause) {
     $('pauseb').addEventListener('click', e => { pauseGame(); e.currentTarget.blur(); });
     addEventListener('keydown', e => {
-      if (e.repeat || (e.code !== 'KeyP' && e.code !== 'Escape') || e.target === nm) return;
+      if (e.repeat || (e.code !== 'KeyP' && e.code !== 'Escape') || e.target === nm || e.target === svn) return;
       if (S.state === 'play') { e.preventDefault(); pauseGame(); }
       else if (S.state === 'pause') { e.preventDefault(); resumeGame(); }
     });
@@ -326,6 +374,15 @@ export function initScreens() {
   mb4.addEventListener('click', () => netMenu());
   mb2.addEventListener('click', () => second && second.fn());
   mb.addEventListener('click', () => action && action());
+  mbs.addEventListener('click', () => mbsFn && mbsFn());
+  svf.addEventListener('submit', e => { e.preventDefault(); doSave(); });
+  svn.addEventListener('keydown', e => { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); svf.hidden = true; svn.blur(); mb.focus({ preventScroll: true }); } });
+  // flèches dans la liste des sauvegardes
+  svl.addEventListener('keydown', e => {
+    const items = [...svl.querySelectorAll('button')], i = items.indexOf(document.activeElement);
+    const m = { ArrowDown: 2, ArrowUp: -2, ArrowRight: 1, ArrowLeft: -1 }[e.code];
+    if (m && i >= 0) { e.preventDefault(); const j = i + m; if (items[j]) items[j].focus(); }
+  });
   netx.addEventListener('click', () => cancelFn && cancelFn());
 
   hf.addEventListener('submit', async e => {
@@ -344,7 +401,8 @@ export function initScreens() {
   // Raccourcis des menus : M (son), L (langue), Entrée/Espace (bouton principal),
   // touche du 2e bouton (H : changer de héros, J : rejoindre), 2 (jouer à 2), 3 (2 téléphones)
   addEventListener('keydown', e => {
-    if (e.target === nm || e.target === jc) return;
+    if (e.target === nm || e.target === jc || e.target === svn) return;
+    if (e.target instanceof Node && svl.contains(e.target) && (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter')) return; // carte de sauvegarde : son propre clic
     if (S.state === 'play' && KM[e.code]) return; // touche de jeu
     if (e.code === 'KeyM' && !e.repeat) { cycleAudio(); return; }
     if (e.code === 'KeyL' && !e.repeat) { nextLang(); return; }
@@ -358,5 +416,7 @@ export function initScreens() {
     else if (second && !mb2.hidden && e.code === 'Key' + second.key) { e.preventDefault(); mb2.click(); }
     else if ((e.code === 'Digit2' || e.code === 'Numpad2') && !mb3.hidden) { e.preventDefault(); mb3.click(); }
     else if ((e.code === 'Digit3' || e.code === 'Numpad3') && !mb4.hidden) { e.preventDefault(); mb4.click(); }
+    else if (e.code === 'KeyS' && !mbs.hidden && svf.hidden) { e.preventDefault(); mbs.click(); }
+    else if (e.code === 'Escape' && !svl.hidden) { e.preventDefault(); mb.click(); }
   });
 }

@@ -154,8 +154,19 @@ export function pollGamepad() {
     if (document.activeElement !== nm) nm.focus({ preventScroll: true });
     if (dir) editName(dir);
     if (edge('ok')) { if (!nm.value.trim()) nm.value = 'JOUEUR'; $('hf').requestSubmit(); }
+  } else if (!$('svl').hidden && $('svl').querySelector('.svi')) {
+    // liste des sauvegardes : croix pour choisir, A pour charger, Y ou B pour revenir
+    const items = [...$('svl').querySelectorAll('button')];
+    if (!items.includes(document.activeElement) && document.activeElement !== $('mb')) items[0].focus({ preventScroll: true });
+    if (dir) key(dir, document.activeElement);
+    if (edge('ok')) document.activeElement.click();
+    else if (edge('hero')) $('mb').click();
+  } else if (!$('svf').hidden) {
+    if (edge('ok')) $('svf').requestSubmit(); // nom proposé déjà rempli : A pour sauvegarder
   } else {
     if (edge('ok')) key('Enter');
+    // Y : sauvegarder en pause ; sur l'écran titre, charger (sauf si Y sert déjà à « Jouer à 2 »)
+    if (edge('hero') && !$('mbs').hidden && (S.state === 'pause' || $('mb3').hidden)) { $('mbs').click(); prev = a; return; }
     if (edge('hero')) { if (!$('mb2').hidden) $('mb2').click(); else if (!$('mb3').hidden) key('Digit2'); }
   }
   if (edge('audio')) key('KeyM');

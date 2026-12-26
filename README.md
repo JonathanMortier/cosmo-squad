@@ -42,6 +42,12 @@ La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si
 - **Game over** : le nom du dernier record est déjà rempli. Sur téléphone, le clavier ne s'ouvre que si on touche le champ : un seul « OK » suffit.
 - **Commandes tactiles** : on peut glisser le doigt de ◀ à ▶ sans le lever. Au premier niveau joué sur téléphone, des bulles montrent une seule fois à quoi servent les boutons.
 
+## Sauvegardes (bêta)
+
+- **Sauvegarder** : en pause, bouton « 💾 Sauvegarder » (touche S, ou Y à la manette). Un nom est proposé (héros et niveau) ; on peut le changer, puis OK. La date et l'heure sont enregistrées avec. Une sauvegarde du même nom est remplacée ; 12 sauvegardes au plus (les plus anciennes partent).
+- **Charger** : sur l'écran titre, bouton « 📂 Charger » (touche S) quand il y a des sauvegardes. La liste montre le nom, la date, le niveau, les héros et le mode ; ✕ supprime une sauvegarde. La partie reprend **au début du niveau** sauvegardé, avec le score, les pièces et les vies du début de ce niveau, et les héros, armes, munitions, Lv, améliorations et artefacts de chaque joueur.
+- Les sauvegardes restent dans le navigateur de l'appareil (`js/ui/saves.js`). Pas de sauvegarde sur 2 téléphones.
+
 ## Plein écran
 
 Le bouton ⛶ à côté du son (ou la touche **F**) passe le jeu en plein écran ; la touche Échap ou le même bouton en sortent. Sur ordinateur, le jeu prend alors tout l'écran et les boutons langue, son et plein écran se rangent en bas à droite.
@@ -255,7 +261,7 @@ Blaster (15 tirs), Triple (8 salves en éventail), Laser (6 rayons qui transperc
 - Les nouveautés se font sur la branche `develop` ; chaque envoi sur `develop` met à jour la bêta.
 - Quand la bêta est prête, on fusionne `develop` dans `main` pour la publier.
 - Le jeu détecte tout seul qu'il tourne depuis `/beta/` : il affiche un badge « Bêta » et garde ses réglages et ses meilleurs scores à part (clés `cosmo-squad-beta-…` dans le navigateur).
-- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus, le mode Xtrem, le décor de fond animé, les boss dans un château et le mode hors connexion (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
+- Certaines fonctions ne sont actives que sur la bêta, le temps de les tester : la coop à 2, le jeu sur 2 téléphones, le sac d'artefacts, les boutons X/Y de la manette dans les menus, le mode Xtrem, le décor de fond animé, les boss dans un château, le mode hors connexion et les sauvegardes (`FEATURES` dans `js/config.js`). En local (`localhost`), elles sont actives ; ajoute `?main` à l'adresse pour voir le jeu comme sur `main`.
 - Le site est assemblé par GitHub Actions (`.github/workflows/pages.yml`). Réglage nécessaire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
 ## Organisation du code
@@ -295,6 +301,7 @@ js/
     fullscreen.js     plein écran (et aide pour l'iPhone)
     scores.js         meilleurs scores
     qr.js             QR codes (écran d'accueil, jeu sur 2 téléphones)
+    saves.js          sauvegardes : enregistrer depuis la pause, charger depuis l'écran titre (bêta)
   vendor/qrcode.mjs   bibliothèque QR code (Kazuhiko Arase, licence MIT)
   vendor/peerjs.min.js  PeerJS 1.5.5, liaison WebRTC (licence MIT, voir peerjs.LICENSE)
 ```

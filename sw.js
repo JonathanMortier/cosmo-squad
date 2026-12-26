@@ -9,7 +9,7 @@
 //
 // Quand on ajoute un fichier au jeu, l'ajouter à FILES (sinon il ne marche hors connexion
 // qu'après avoir été chargé une fois en ligne), et changer VERSION.
-const VERSION = 1;
+const VERSION = 2;
 const FILES = [
   './', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png', 'css/style.css',
   'js/main.js', 'js/config.js', 'js/state.js', 'js/utils.js', 'js/i18n.js', 'js/audio.js', 'js/input.js',
@@ -17,7 +17,7 @@ const FILES = [
   'js/enemies.js', 'js/combat.js', 'js/weapons.js', 'js/game.js', 'js/net.js', 'js/rpg.js',
   'js/render/canvas.js', 'js/render/world.js', 'js/render/backdrop.js', 'js/render/sprites.js', 'js/render/hud.js',
   'js/ui/screens.js', 'js/ui/choosers.js', 'js/ui/shop.js', 'js/ui/fit.js', 'js/ui/fullscreen.js',
-  'js/ui/qr.js', 'js/ui/scores.js',
+  'js/ui/qr.js', 'js/ui/scores.js', 'js/ui/saves.js',
   'js/vendor/qrcode.mjs', 'js/vendor/peerjs.min.js'
 ];
 const SCOPE = self.registration.scope;                  // …/cosmo-squad/ ou …/cosmo-squad/beta/

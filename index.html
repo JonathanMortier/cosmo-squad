@@ -37,6 +37,12 @@
      <input id="nm" name="nm" maxlength="12" spellcheck="false" enterkeyhint="done">
      <button type="submit">OK</button>
     </form>
+    <form id="svf" hidden autocomplete="off">
+     <label for="svn" data-i18n="saveName">Nom de la sauvegarde :</label>
+     <input id="svn" name="svn" maxlength="24" spellcheck="false" enterkeyhint="done">
+     <button type="submit">OK</button>
+    </form>
+    <div id="svl" hidden></div>
     <div id="hsw">
      <h3 data-i18n="highScores">Meilleurs scores</h3>
      <ol id="hs"></ol>
@@ -53,7 +59,7 @@
      <p id="netst" role="status"></p>
     </div>
     <div id="modes" role="radiogroup" hidden><span id="model" data-i18n="diff">Difficulté</span><button type="button" role="radio" data-m="easy"></button><button type="button" role="radio" data-m="normal"></button><button type="button" role="radio" data-m="hard"></button><button type="button" role="radio" data-m="xtrem" hidden></button></div>
-    <div id="btns"><button id="mb" type="button">Jouer</button><button id="mb2" type="button" hidden>Changer de héros</button><button id="mb3" type="button" hidden>Jouer à 2</button><button id="mb4" type="button" hidden>2 téléphones</button></div>
+    <div id="btns"><button id="mb" type="button">Jouer</button><button id="mb2" type="button" hidden>Changer de héros</button><button id="mb3" type="button" hidden>Jouer à 2</button><button id="mb4" type="button" hidden>2 téléphones</button><button id="mbs" type="button" hidden>Sauvegarder</button></div>
    </div>
   </div>
   <button id="netx" type="button" hidden>Annuler</button>
