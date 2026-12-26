@@ -13,7 +13,7 @@ import { showShop, firstWeapon } from './shop.js';
 import { bagChoice } from '../rpg.js';
 import { renderHS, clearMine, qualifies, saveScore } from './scores.js';
 import { showQR, drawQR, gameUrl } from './qr.js';
-import { savesOn, listSaves, saveGame, deleteSave, restore, saveDate } from './saves.js';
+import { savesOn, listSaves, saveGame, deleteSave, restore, restoreWorld, saveDate } from './saves.js';
 
 const modesEl = $('modes');
 const msg = $('msg'), mt = $('mt'), mp = $('mp'), mb = $('mb'), mb2 = $('mb2'), mb3 = $('mb3'), mb4 = $('mb4');
@@ -180,7 +180,13 @@ function paintSaves() {
     const nm = document.createElement('b'); nm.textContent = e.name;
     const d = document.createElement('span'); d.textContent = t('saveLine', saveDate(e.at), e.level, heroes) + (e.mode && e.mode !== 'normal' && MODE_IDS.includes(e.mode) ? ' · ' + t('modes')[MODE_IDS.indexOf(e.mode)] : '');
     b.append(nm, d);
-    b.addEventListener('click', () => { restore(e); paintModes(); startLevel(e.level); });
+    b.addEventListener('click', () => {
+      restore(e); paintModes();
+      const s0 = S.score0, c0 = S.coin0;
+      startLevel(e.level);
+      S.score0 = s0; S.coin0 = c0;
+      if (e.world && restoreWorld(e)) { S.banner = null; hideTips(); pauseGame(); } // point exact : on arrive en pause, prêt à reprendre
+    });
     const x = document.createElement('button'); x.type = 'button'; x.className = 'svd'; x.textContent = '✕';
     x.setAttribute('aria-label', t('delSave') + ' : ' + e.name); x.title = t('delSave');
     x.addEventListener('click', () => { deleteSave(e.at); paintSaves(); });

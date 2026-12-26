@@ -45,7 +45,7 @@ La manette marche en USB ou en Bluetooth sur Chrome, Edge, Firefox et Safari. Si
 ## Sauvegardes (bêta)
 
 - **Sauvegarder** : en pause, bouton « 💾 Sauvegarder » (touche S, ou Y à la manette). Un nom est proposé (héros et niveau) ; on peut le changer, puis OK. La date et l'heure sont enregistrées avec. Une sauvegarde du même nom est remplacée ; 12 sauvegardes au plus (les plus anciennes partent).
-- **Charger** : sur l'écran titre, bouton « 📂 Charger » (touche S) quand il y a des sauvegardes. La liste montre le nom, la date, le niveau, les héros et le mode ; ✕ supprime une sauvegarde. La partie reprend **au début du niveau** sauvegardé, avec le score, les pièces et les vies du début de ce niveau, et les héros, armes, munitions, Lv, améliorations et artefacts de chaque joueur.
+- **Charger** : sur l'écran titre, bouton « 📂 Charger » (touche S) quand il y a des sauvegardes. La liste montre le nom, la date, le niveau, les héros et le mode ; ✕ supprime une sauvegarde. La partie reprend **au point exact** de la sauvegarde, en pause (Reprendre pour continuer) : position des joueurs, sbires et boss, pièces déjà ramassées, blocs frappés, bonus au sol, chrono, score, pièces, vies, et pour chaque joueur héros, arme, munitions, Lv, améliorations et artefacts.
 - Les sauvegardes restent dans le navigateur de l'appareil (`js/ui/saves.js`). Pas de sauvegarde sur 2 téléphones.
 
 ## Plein écran
