@@ -131,7 +131,52 @@ function drawMeteors(Wd, Hh, gy) {
 
 // Appelé par drawBg après la planète, avant les collines. gy : hauteur du sol à l'écran.
 // ex : position de la planète à l'écran (les châteaux l'évitent).
+// ---------- Le château du boss, au loin (FEATURES.castle) ----------
+// Visible dans les 4 niveaux avant chaque boss, sur une montagne à l'horizon ; il grossit à chaque
+// niveau (on s'en approche) et sa lueur devient plus forte. Il glisse d'un 5e de l'écran sur tout le niveau.
+const BOSS_SCALE = [0, .4, .6, .85, 1.15]; // selon le niveau dans le monde (1 à 4)
+
+function spireTower(x, base, w, h, col) {
+  ctx.fillStyle = col; ctx.fillRect(x, base - h, w, h);
+  for (let i = 0; i < w; i += 6) if ((i / 6) % 2 === 0) ctx.fillRect(x + i, base - h - 5, Math.min(4, w - i), 5);
+  ctx.beginPath(); ctx.moveTo(x - 4, base - h); ctx.lineTo(x + w / 2, base - h - w * 1.6); ctx.lineTo(x + w + 4, base - h); ctx.fill();
+}
+
+function drawBossKeep(Wd, gy) {
+  const d = S.level % 5; if (!d) return;
+  // plus petit sur un écran étroit (téléphone en portrait)
+  const s = BOSS_SCALE[d] * Math.min(1, Wd / 820), W = S.W, acc = W.planet, col = shade(W.hills[0], -.3);
+  const cx = Wd * (.42 - .2 * Math.min(1, S.cam.x / Math.max(1, S.COLS * T - Wd))), base = Math.min(gy - 40, Math.max(gy - 70 - 70 * s, (Wd < 600 ? 100 : 46) + 262 * s)); // drapeau toujours dans l'écran
+  // lueur menaçante derrière
+  const pulse = .85 + .15 * Math.sin(S.t * 2), r = 150 * s * pulse;
+  const g = ctx.createRadialGradient(cx, base - 60 * s, 4, cx, base - 60 * s, r);
+  g.addColorStop(0, acc + (d >= 3 ? '66' : '44')); g.addColorStop(1, acc + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, base - 60 * s, r, 0, 7); ctx.fill();
+  // montagne
+  ctx.fillStyle = shade(W.hills[0], -.2); ctx.beginPath(); ctx.moveTo(cx - 230 * s - 60, gy); ctx.lineTo(cx - 60 * s, base + 4);
+  ctx.lineTo(cx + 60 * s, base + 4); ctx.lineTo(cx + 230 * s + 60, gy); ctx.fill();
+  // château : donjon à flèche, tours, remparts (dessiné à l'échelle s)
+  ctx.save(); ctx.translate(cx, base); ctx.scale(s, s);
+  spireTower(-100, 0, 22, 70, col); spireTower(78, 0, 22, 70, col);
+  ctx.fillStyle = col; ctx.fillRect(-100, -40, 200, 40);
+  spireTower(-62, 0, 28, 110, col); spireTower(34, 0, 28, 110, col);
+  spireTower(-22, 0, 44, 160, col);
+  // porte et fenêtres qui luisent
+  const lit = shade(acc, .3), f = .7 + .3 * Math.sin(S.t * 3);
+  ctx.fillStyle = '#000a'; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-12, -22); ctx.arc(0, -22, 12, Math.PI, 0); ctx.lineTo(12, 0); ctx.fill();
+  ctx.globalAlpha = f; ctx.fillStyle = lit;
+  for (const [x, y] of [[-14, -140], [6, -140], [-14, -112], [6, -112], [-4, -84], [-54, -90], [-54, -64], [42, -90], [42, -64], [-93, -55], [85, -55]]) ctx.fillRect(x, y, 8, 12);
+  ctx.globalAlpha = 1;
+  // drapeau du boss avec une couronne, qui flotte
+  const fy = -160 - 44 * 1.6, wv = Math.sin(S.t * 4) * 3;
+  ctx.fillStyle = '#c9b46a'; ctx.fillRect(-1, fy - 30, 3, 32);
+  ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(2, fy - 30); ctx.lineTo(34, fy - 24 + wv); ctx.lineTo(2, fy - 14); ctx.fill();
+  ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.moveTo(8, fy - 19); ctx.lineTo(8, fy - 26); ctx.lineTo(12, fy - 22); ctx.lineTo(15, fy - 27); ctx.lineTo(18, fy - 22); ctx.lineTo(22, fy - 26); ctx.lineTo(22, fy - 19); ctx.fill();
+  ctx.restore();
+}
+
 export function drawBackdrop(Wd, Hh, gy, ex) {
+  if (FEATURES.castle) drawBossKeep(Wd, gy);
   drawMeteors(Wd, Hh, gy);
   drawSatellites(Wd, Hh, gy);
   drawCastles(Wd, gy, ex);

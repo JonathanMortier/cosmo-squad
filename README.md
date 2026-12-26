@@ -161,6 +161,8 @@ Plus on avance, plus il y en a.
 
 **Décor de fond animé (bêta)** : derrière les collines défilent, plus lentement que le niveau (parallaxe), des châteaux de l'espace (posés ou flottant sur un rocher, fenêtres allumées et feux qui clignotent, différents à chaque niveau), des satellites qui dérivent et tournent doucement, et de temps en temps une étoile filante (`js/render/backdrop.js`).
 
+**Le château du boss au loin (bêta)** : dans les 4 niveaux avant chaque boss, on voit au loin, sur une montagne, le château où il attend (lueur aux couleurs du monde, drapeau rouge à couronne). Il grossit à chaque niveau, à mesure qu'on s'en approche, et sa lueur devient plus forte.
+
 **Boss dans un château (bêta)** : les niveaux de boss (tous les 5 niveaux) se passent à l'intérieur d'un château de l'espace : mur de pierre avec de grandes fenêtres en arc qui donnent sur l'espace, piliers avec bannières à l'œil de Glorb et torches d'énergie, voûte au plafond et sol en dalles, aux couleurs du monde.
 
 ## RPG : Lv du héros, améliorations et artefacts
