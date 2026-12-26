@@ -1,5 +1,6 @@
 // Dessin du niveau : décor, cases, pièces, personnages, tirs et particules.
-import { T, ROWS, WPN, PCOL, ARTS } from '../config.js';
+import { T, ROWS, WPN, PCOL, ARTS, FEATURES } from '../config.js';
+import { drawBackdrop } from './backdrop.js';
 import { S } from '../state.js';
 import { hash } from '../utils.js';
 import { solid } from '../level.js';
@@ -35,6 +36,7 @@ function drawBg(){
     ctx.fillStyle='#0007';ctx.beginPath();ctx.arc(ex+16,ey+10,er,0,7);ctx.fill();ctx.restore();
     ctx.strokeStyle=S.W.planet;ctx.beginPath();ctx.ellipse(ex,ey,er*1.7,er*.45,-.3,0,Math.PI);ctx.stroke();
   }
+  if(FEATURES.parallax)drawBackdrop(Wd,Hh,gy,ex); // châteaux de l'espace, satellites, étoiles filantes (bêta)
   for(const[par,off,col,amp]of[[.2,120,S.W.hills[0],38],[.45,60,S.W.hills[1],26]]){
     ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,Hh);
     for(let x=0;x<=Wd+20;x+=20){const wx=x+S.cam.x*par;ctx.lineTo(x,gy-off+Math.sin(wx*.006)*amp+Math.sin(wx*.017+1)*amp*.4)}
