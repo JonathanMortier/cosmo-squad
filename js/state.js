@@ -1,5 +1,5 @@
 // État partagé de la partie. Tous les modules lisent et modifient cet objet unique.
-import { HEROES, WORLDS, WPN, KEYS, ARTS, modeOf } from './config.js';
+import { HEROES, WORLDS, WPN, KEYS, ARTS, FEATURES, modeOf } from './config.js';
 import { loadInt } from './utils.js';
 
 // Un emplacement par joueur : héros, arme, munitions et corps (p).
@@ -12,14 +12,17 @@ export function mkSlot(hero, wpn) {
 
 // Caractéristiques du héros d'un joueur : celles de son héros, plus ses améliorations et ses artefacts (bêta)
 export function heroStats(q) {
-  const base = HEROES[q.hero], u = q.ups || {}, H = Object.assign({}, base);
+  const base = HEROES[q.hero], u = q.ups || {}, H = Object.assign({}, base), tune = FEATURES.tune;
+  // bêta (FEATURES.tune) : sauts moins hauts (environ 5 cases au lieu de 5½, Kiko et les bottes 6½ au lieu de 8),
+  // juste assez pour monter sur les blocs puis sur les plateformes hautes
+  if (tune) H.jump = H.jump >= 700 ? 680 : Math.max(575, H.jump - 45);
   for (const a of q.arts || []) {
     const fl = (ARTS.find(x => x.id === a) || {}).fl;
-    if (fl === 'boots') H.jump = Math.max(H.jump, 760);
+    if (fl === 'boots') H.jump = Math.max(H.jump, tune ? 680 : 760);
     else if (fl) H[fl] = H[fl] || 1;
   }
   H.run = Math.round(H.run * (1 + .08 * (u.speed || 0)));
-  H.jump = Math.round(H.jump * (1 + .06 * (u.jump || 0)));
+  H.jump = Math.round(H.jump * (1 + (tune ? .03 : .06) * (u.jump || 0))); // bêta : +3 % par niveau au lieu de +6 %
   return H;
 }
 // Pouvoir déjà donné par le héros lui-même (son artefact ne servirait à rien)

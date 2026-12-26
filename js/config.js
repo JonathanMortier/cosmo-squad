@@ -16,7 +16,7 @@ export const xpNeed = lv => 40 + 25 * (lv - 1);
 // Améliorations proposées à chaque Lv (3 au hasard parmi celles qui ne sont pas au maximum)
 export const PERKS = [
   { id: 'speed', ic: '👟', max: 5 },  // +8 % de vitesse
-  { id: 'jump',  ic: '⬆️', max: 4 },  // +6 % de hauteur de saut
+  { id: 'jump',  ic: '⬆️', max: 4 },  // saut plus haut (bêta : +3 % de vitesse, soit environ +6 % de hauteur comme annoncé)
   { id: 'heart', ic: '❤️', max: 99 }, // +1 vie tout de suite
   { id: 'ammo',  ic: '🔋', max: 3 },  // +30 % de munitions (départ, recharges, maximum)
   { id: 'power', ic: '💥', max: 3 },  // +1 dégât sur les boss
@@ -95,7 +95,7 @@ WORLDS.forEach((w, i) => { w.i = i; }); // index (nom traduit dans i18n.js)
 export const BETA = typeof location !== 'undefined' && /\/beta(\/|$)/.test(location.pathname);
 // Fonctions pas encore validées : seulement en bêta (et en local pour les tests, sauf avec ?main)
 const LAB = BETA || (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]main\b/.test(location.search));
-export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: true, lifts: true, bosses: true, decor: true, shop: true, fs: true, ux: true, pause: true, rpg: true, drops: true, artBag: LAB, padMenu: LAB, xtrem: LAB, parallax: LAB, castle: LAB, offline: LAB, saves: LAB, secret: LAB }; // coop à 2, jeu sur 2 téléphones, artefacts rangés jusqu'à la fin du niveau, X/Y dans les menus à la manette, mode Xtrem, décor de fond animé, boss dans un château, hors connexion, sauvegardes, niveau secret après chaque boss (bêta) ; tout le reste partout
+export const FEATURES = { pad: true, coop: LAB, net: LAB, mush: true, modes: true, lifts: true, bosses: true, decor: true, shop: true, fs: true, ux: true, pause: true, rpg: true, drops: true, artBag: LAB, padMenu: LAB, xtrem: LAB, parallax: LAB, castle: LAB, offline: LAB, saves: LAB, secret: LAB, tune: LAB }; // coop à 2, jeu sur 2 téléphones, artefacts rangés jusqu'à la fin du niveau, X/Y dans les menus à la manette, mode Xtrem, décor de fond animé, boss dans un château, hors connexion, sauvegardes, niveau secret après chaque boss, sauts moins hauts et pas de pièces à hauteur des blocs (bêta) ; tout le reste partout
 
 // Modes de difficulté : vitesse des sbires, nombre de sbires, part de sbires blindés,
 // points de vie (sbires coriaces en Difficile), vie du boss, munitions (au départ et par recharge),

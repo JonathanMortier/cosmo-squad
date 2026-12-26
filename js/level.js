@@ -233,6 +233,13 @@ export function buildLevel(n) {
     for (let y = 0; y < S.ROWS; y++) for (let xx = 20; xx < COLS - 20; xx++) if (grid[y][xx] === '?') qs.push([xx, y]);
     if (qs.length) { const [mx, my] = qs[(n * 7919 + 13) % qs.length]; grid[my][mx] = 'M'; }
   }
+
+  // bêta (FEATURES.tune) : pas de pièces à la hauteur des blocs et des caisses (3 cases autour)
+  if (FEATURES.tune) S.coins = S.coins.filter(c => {
+    const cx = Math.floor(c.x / T), cy = Math.floor(c.y / T);
+    for (let xx = cx - 3; xx <= cx + 3; xx++) if ('?!MB'.includes((grid[cy] || [])[xx] || ' ')) return false;
+    return true;
+  });
 }
 
 // Niveau de difficulté affiché (1 à 5 étoiles) : une étoile de plus à chaque monde.
