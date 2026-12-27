@@ -77,7 +77,7 @@ export function buildLevel(n) {
     S.boss = { x: 32 * T, y: 12 * T - 70, w: 72, h: 70, vx: 0, vy: 0, dir: -1, k, hp: 3 + 6 * k, max: 3 + 6 * k, inv: 0, flash: 0, on: false,
       spd: Math.min(210, 70 + 25 * k), fireI: Math.max(.7, 2.6 - .35 * k), fireT: 2.5, jumpI: Math.max(1.4, 3.6 - .3 * k), jumpT: 3,
       spawnT: 5, wake: 1.8, dead: 0 };
-    S.boss.hp = S.boss.max = Math.round(S.boss.max * M.boss); S.boss.spd *= M.spd;
+    S.boss.hp = S.boss.max = Math.round(S.boss.max * M.boss * (FEATURES.bossHp ? 2 : 1)); S.boss.spd *= M.spd; // bêta : 2 fois plus de points de vie
     // un boss différent par monde (bêta) ; l'Empereur (5e monde) commence par la charge
     Object.assign(S.boss, { type: FEATURES.bosses ? S.W.i : 0, sub: 0, subT: 6, st: null, stT: 0, alpha: 1 });
     S.rocket = { x: 40 * T, y: -200, ty: 12 * T - 150, w: 64, h: 150, vy: 0, go: false, show: false };

@@ -219,7 +219,7 @@ export function showWin() {
 // (niveau de boss : selon la durée du combat)
 export function starsFor(level = S.level, time = S.timer, cols = S.COLS || 120, run = (HEROES[S.hero] || HEROES[0]).run) {
   if (S.secret) { const f = 1 - S.coins.length / Math.max(1, S.secretCoins); return f >= .9 ? 3 : f >= .6 ? 2 : 1; } // niveau secret : selon les pièces ramassées
-  if (level % 5 === 0) return time <= 45 ? 3 : time <= 90 ? 2 : 1;
+  if (level % 5 === 0) { const f = FEATURES.bossHp ? 1.6 : 1; return time <= 45 * f ? 3 : time <= 90 * f ? 2 : 1; } // (boss 2 fois plus résistants : un peu plus de temps)
   const straight = cols * 32 / run; // secondes pour traverser le niveau sans s'arrêter
   return time <= straight * 2 ? 3 : time <= straight * 3.5 ? 2 : 1;
 }
